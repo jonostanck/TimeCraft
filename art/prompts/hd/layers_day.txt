@@ -1,0 +1,7 @@
+Original artwork for a cozy block-building adventure game for kids aged 4-8; flat orthogonal 2D side view (NOT isometric, no perspective). Detailed but clean pixel art in the style, palette and warm lighting of the attached references, at a FINER pixel density than the references: small 4x4 px texels, so shapes get more detail (wood grain, leaf clusters, soft dithered shading) while staying readable. No text, no labels, no borders, no grid lines. Hard pixel edges, no anti-aliasing, no blur; every texel is a perfectly square block of identical colour.
+Canvas 1536x1024. Background solid flat pure magenta #FF00FF wherever nothing is drawn (including all sky areas).
+Layout: 4 horizontal bands stacked top to bottom, each band one parallax layer filling the full canvas width edge to edge (384 texels wide), separated by magenta gaps. DAYTIME colours.
+Band 1 (about 70 texels tall): distant mountain range with snowy peaks and a small waterfall, soft low-contrast blues; bottom edge fully filled.
+Band 2 (about 80 texels tall): mid-distance forest treeline of rounded blocky oak and spruce trees of varied heights, darker foliage filling the bottom edge.
+Band 3 (about 75 texels tall): near meadow: grass top edge with small flowers, tall grass tufts, two red mushrooms, a short flat stone path; the lower third is a grass-to-dirt cross-section.
+Band 4 (about 70 texels tall): underground cross-section: dirt with roots at the top, then stone blocks with four embedded ore clusters (light-blue diamonds, gold nuggets, green emeralds, black coal).

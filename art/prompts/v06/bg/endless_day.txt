@@ -1,0 +1,8 @@
+Original artwork for a cozy block-building adventure game for kids aged 4-8 (do not copy any existing game); flat orthogonal 2D side view (NOT isometric, no perspective). Match EXACTLY the pixel density, art style, detail level, outline and lighting of the attached reference (image 1), which shows our PLAINS world as 4 parallax bands. No text, no labels, no borders, no grid lines; hard pixel edges, no blur.
+Canvas 1024x1536 (portrait). Background solid flat pure magenta #FF00FF wherever nothing is drawn (including all sky areas).
+Layout exactly like image 1: 4 horizontal bands stacked top to bottom, each filling the full canvas width edge to edge, bottom edge of each band fully filled, separated by magenta gaps. DAYTIME colours.
+Draw the ENDLESS world: Starfall Isles.
+Band 1: pastel floating islands far away (no sky drawn: the game draws its own sky).
+Band 2: mid-distance floating islands of silver-blue cratered moon rock with glowing lilac crystal trees, cloud bridges.
+Band 3: near ground: silver-blue moon-rock island top with crystal sprouts and tiny star flowers; lower third moon-rock cross-section with a soft glow.
+Band 4: underground: lilac Purpura rock with clusters of star crystals, moonstones and amethyst. IMPORTANT: draw NO sky at all - no sky colour, no moon, no stars behind the shapes: every sky or empty area stays pure flat magenta #FF00FF.

@@ -1,0 +1,8 @@
+Original artwork for a cozy block-building adventure game for kids aged 4-8 (do not copy any existing game); flat orthogonal 2D side view (NOT isometric, no perspective). Match EXACTLY the pixel density, art style, detail level, outline and lighting of the attached reference (image 1), which shows our PLAINS world as 4 parallax bands. No text, no labels, no borders, no grid lines; hard pixel edges, no blur.
+Canvas 1024x1536 (portrait). Background solid flat pure magenta #FF00FF wherever nothing is drawn (including all sky areas).
+Layout exactly like image 1: 4 horizontal bands stacked top to bottom, each filling the full canvas width edge to edge, bottom edge of each band fully filled, separated by magenta gaps. DAYTIME colours.
+Draw the FOREST world.
+Band 1: distant rolling hills covered with dark-green forest under a soft sky haze.
+Band 2: dense mid-distance forest of tall oaks and birches with layered leafy canopies, a small wooden bridge.
+Band 3: forest floor: mossy grass top edge, ferns, fallen logs, mushrooms, a berry bush; lower third grass-to-dirt cross-section.
+Band 4: underground: dark soil with thick tree roots, then stone with clusters of coal, iron and green emeralds.

@@ -1,0 +1,28 @@
+{
+ "cols": 7,
+ "rows": 3,
+ "size": "1536x1024",
+ "ids": [
+  "creepy_idle",
+  "zombie_idle",
+  "skeleton_idle",
+  "wanderman_idle",
+  "spider_idle",
+  "slimey_idle",
+  "villager_idle",
+  "creepy_react",
+  "zombie_react",
+  "skeleton_react",
+  "wanderman_react",
+  "spider_react",
+  "slimey_react",
+  "villager_react",
+  "creepy_portrait",
+  "zombie_portrait",
+  "skeleton_portrait",
+  "wanderman_portrait",
+  "spider_portrait",
+  "slimey_portrait",
+  "villager_portrait"
+ ]
+}

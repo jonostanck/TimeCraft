@@ -1,0 +1,5 @@
+Pixel-art character sheet for an ORIGINAL cozy kids smartwatch game (block-building adventure theme; do not copy any existing game).
+Match EXACTLY the hero of the attached board (image 1): the same chibi boy, 16x16 pixel full body, brown messy hair, light skin, big dark eyes, yellow-orange t-shirt, blue shorts, brown shoes, thick dark outline, same palette and shading, front view, standing. Strict 16x16 grid of big square pixels, all the same size, no anti-aliasing, no blur.
+Canvas 1536x1024, a strict grid of 3 columns x 2 rows, one figure centred in each cell, the figure about 256x256 px (16 big pixels of 16 px), at least 60 px of background around it. Background: solid flat pure magenta #FF00FF. No text, no labels, no frames, no shadows, no magenta inside the figures.
+row 1: the hero in his casual clothes; the hero wearing a full wooden armour set (brown helmet, chestplate, leggings, boots); the hero wearing a full stone armour set (grey);
+row 2: the hero wearing a full iron armour set (light silver); the hero wearing a full diamond armour set (cyan); the hero's head only (front, same face), 16x16.

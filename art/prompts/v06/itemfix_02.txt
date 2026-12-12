@@ -1,0 +1,6 @@
+Pixel-art sprite sheet for an ORIGINAL cozy watchface game for kids aged 4-8 (block-building adventure theme inspired by the genre; do not copy any existing game, its characters or its art).
+Image 1 is the STYLE reference: match exactly its art style, palette, outline weight, shading and level of detail.
+Canvas 1536x1024, a strict grid of 6 columns x 4 rows, one subject centred in each cell with at least 25 px of background around it. Background: solid flat pure magenta #FF00FF. No text, no labels, no numbers, no frames, no grid lines, no shadows on the background, no magenta inside the sprites.
+Every icon is chunky readable pixel art on a coarse grid of about 22x22 big square pixels, dark outline, soft top-left light, front-facing. Blocks are the flat front face of a square block; items, plants, food and treasures are front-facing item icons.
+Cells, left to right, top to bottom:
+row 1: Neverite Sword: 'Embersteel': deep copper-bronze metal with one thin glowing orange seam; ingot = rounded bar with seam, tools/armour bronze with orange edge trim. Not: dark charcoal/purple-grey ingots and armour, the netherite name in..

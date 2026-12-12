@@ -1,0 +1,4 @@
+// right eye: remove the brown column next to it (same defect as idle_0)
+16,13 #FCC885
+16,14 #FCC885
+16,15 #FCC885

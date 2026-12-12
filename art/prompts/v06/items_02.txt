@@ -1,0 +1,12 @@
+Pixel-art sprite sheet for an ORIGINAL cozy watchface game for kids aged 4-8 (block-building adventure theme inspired by the genre; do not copy any existing game, its characters or its art).
+Image 1 is the STYLE reference: match exactly its art style, palette, outline weight, shading and level of detail.
+Image 2 is a rough CONTENT guide with the same grid: in each cell it shows WHAT that cell depicts (an old low-quality draft). Use it only to know the subject; redraw everything in the style of image 1, never copy the draft pixels.
+Canvas 1536x1024, a strict grid of 8 columns x 6 rows, one subject centred in each cell with at least 25 px of background around it. Background: solid flat pure magenta #FF00FF. No text, no labels, no numbers, no frames, no grid lines, no shadows on the background, no magenta inside the sprites.
+Every icon is chunky readable pixel art on a coarse grid of about 22x22 big square pixels, dark outline, soft top-left light, front-facing. Blocks are the flat front face of a square block; items, plants, food and treasures are front-facing item icons.
+Cells, left to right, top to bottom:
+row 1: Weathered Deepslate; Weathered Obsidian; Weathered Stone; Weathered Stone Bricks; White Terracotta; Ancient Debris; Nether Quartz; Obsidian.
+row 2: Acacia Planks; Birch Planks; Bricks; Copper Ingot; Crimson Planks; Dark Oak Planks; Diamond Block; Emerald Block.
+row 3: Glass; Gold Block; Gold Ingot; Jungle Planks; Mangrove Planks; Netherite Ingot; Netherite Scrap; Spruce Planks.
+row 4: String; Torch; Warped Planks; White Feather; Wool; Agate; Amber; Amethyst.
+row 5: Black Pearl; Citrine; Coral Crystal; Desert Rose; Fire Crystal; Fluorite; Garnet; Green Calcite.
+row 6: Hematite; Ice Crystal; Jade; Jasper; Lava Crystal; Magnetite; Malachite; Moonstone.

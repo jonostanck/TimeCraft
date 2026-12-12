@@ -1,0 +1,5 @@
+// right eye was 2 texels wide (brown column at x=16) and shorter than the left one
+16,12 #FBC47C
+16,13 #FBC47C
+15,14 #12120D
+16,14 #FBC47C

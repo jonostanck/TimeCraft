@@ -1,0 +1,9 @@
+Create a NEW pixel-art sprite sheet in exactly the same art style as the attached reference sheet (same chunky 16x16 texel look, same warm saturated palette, same top-left lighting, same soft darker outlines in each object's own hue, no thick black outlines). Do not copy any labels, frames or layout from the reference.
+
+Strict output format for a game engine:
+- Canvas 1024x1024, background solid flat pure magenta #FF00FF everywhere, no gradient, no shadow, no texture, no text, no labels, no borders, no grid lines.
+- Exactly 4 columns x 4 rows of equal 256x256 cells. In the center of each cell ONE icon drawn on a 16x16 texel grid where every texel is a perfectly square 12x12 block of identical color (icon area 192x192, centered, 32 px magenta margin). Hard pixel edges, no anti-aliasing, no blur, no sub-texel detail, at most 8 colors per icon.
+Row 1: wooden pickaxe, stone pickaxe, iron pickaxe, diamond pickaxe (cyan head).
+Row 2: wooden axe, iron shovel, fishing rod with red-white bobber, shears.
+Row 3: coal lump, iron ingot, gold ingot, cut diamond gem (cyan rhombus).
+Row 4: emerald gem (tall green hexagon), red apple, loaf of bread, carrot.

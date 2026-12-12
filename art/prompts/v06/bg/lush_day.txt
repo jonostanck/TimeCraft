@@ -1,0 +1,8 @@
+Original artwork for a cozy block-building adventure game for kids aged 4-8 (do not copy any existing game); flat orthogonal 2D side view (NOT isometric, no perspective). Match EXACTLY the pixel density, art style, detail level, outline and lighting of the attached reference (image 1), which shows our PLAINS world as 4 parallax bands. No text, no labels, no borders, no grid lines; hard pixel edges, no blur.
+Canvas 1024x1536 (portrait). Background solid flat pure magenta #FF00FF wherever nothing is drawn (including all sky areas).
+Layout exactly like image 1: 4 horizontal bands stacked top to bottom, each filling the full canvas width edge to edge, bottom edge of each band fully filled, separated by magenta gaps. DAYTIME colours.
+Draw the LUSH CAVE world.
+Band 1: far cave wall draped with hanging vines and glowing berry clusters.
+Band 2: mid cave: big umbrella-shaped Droopleaf plants, moss-covered rocks, a little underground pond.
+Band 3: mossy cave floor: soft moss, azalea bushes with pink flowers, glowing mushrooms; lower third moss-to-clay cross-section.
+Band 4: underground: clay and stone with clusters of copper, emeralds and glowing crystals.

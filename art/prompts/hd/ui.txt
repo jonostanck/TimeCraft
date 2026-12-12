@@ -1,0 +1,11 @@
+Original artwork for a cozy block-building adventure game for kids aged 4-8; flat orthogonal 2D side view (NOT isometric, no perspective). Detailed but clean pixel art in the style, palette and warm lighting of the attached references, at a FINER pixel density than the references: small 4x4 px texels, so shapes get more detail (wood grain, leaf clusters, soft dithered shading) while staying readable. No text, no labels, no borders, no grid lines. Hard pixel edges, no anti-aliasing, no blur; every texel is a perfectly square block of identical colour.
+Canvas 1024x1024, background solid flat pure magenta #FF00FF everywhere outside the objects. Layout: 3 columns x 3 rows of equal cells, one object per cell, centred.
+(1) Big green game button, rounded rectangle about 80x22 texels, bright grass-green face with a lighter top bevel and darker bottom edge, a crossed pickaxe-and-shovel icon on the left part, the right part plain (text is added later).
+(2) The same button pressed: darker green, bevel inverted, 1 texel lower.
+(3) Wooden sign plaque about 64x18 texels: dark wood board with plank grain and two small square posts at the ends, plain centre (text added later).
+(4) Round smiling-free plain sun, yellow-orange with short square rays, about 30 texels.
+(5) Crescent moon, pale yellow, about 24 texels.
+(6) Fluffy white-blue cloud, about 44x20 texels.
+(7) Red heart (well-being), about 15x13 texels, with a light highlight and dark red outline.
+(8) The same heart empty: dark grey-purple.
+(9) Small golden sparkle star, about 7x7 texels.

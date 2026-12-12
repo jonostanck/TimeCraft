@@ -1,0 +1,9 @@
+Original artwork for a cozy block-building adventure game for kids aged 4-8 (do not copy any existing game); flat orthogonal 2D side view (NOT isometric, no perspective). Match EXACTLY the pixel density, art style, detail level, outline and lighting of the attached reference (image 1), which shows our PLAINS world as 4 parallax bands. No text, no labels, no borders, no grid lines; hard pixel edges, no blur.
+Canvas 1024x1536 (portrait). Background solid flat pure magenta #FF00FF wherever nothing is drawn (no sky anywhere: this world is deep UNDERGROUND).
+Layout exactly like image 1: 4 horizontal bands stacked top to bottom, each filling the full canvas width edge to edge, bottom edge of each band fully filled, separated by magenta gaps.
+Draw the NEVER world: a deep underground LAVA cavern, everything strongly lit red-orange by lava and its glow (warm red, orange and amber light everywhere, dark red-brown shadows), friendly and cozy, not scary.
+Band 1: far cavern: dark red-brown rock walls and basalt columns with bright lavafalls pouring down and a glowing lava lake.
+Band 2: mid-distance: basalt pillars and rock arches glowing red-orange, lava streams, Glowrock clusters.
+Band 3: near ground: dark red-brown Cinder Stone ground with glowing orange lava cracks, Ember Vines with glowing buds, small lava pools at the sides; lower third cinder-to-basalt cross-section with lava veins.
+Band 4: underground: dark cinder stone with glowing lava veins, clusters of orange Ember Geodes and Glowrock nuggets.
+Avoid: red diamond-pattern rock texture, blue flames, skulls, scary mood.

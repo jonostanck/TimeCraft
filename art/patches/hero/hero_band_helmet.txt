@@ -1,0 +1,5 @@
+// hero screen head band (art/sprites/hero/hero_band_helmet.png, 2x pixels), applied by hand in v0.6.18:
+// plain frame: the right eye was one texel wide, a texel too long and had olive stray pixels
+// -> 4x10 like the left eye (rectangle 50,36 53,45 #080502), the extra rows skin (50,46 51,47 #F9B965)
+// diamond frame: a notch on the left eye (340,44 341,45) -> skin #F8B865
+// wooden frame: right eye half brown -> rectangle 126,38 129,47 #090603; diamond frame: both eyes greyish -> rectangles 336,38 339,47 and 352,38 355,47 #090603

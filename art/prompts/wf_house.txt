@@ -1,0 +1,7 @@
+Original artwork for a cozy block-building adventure game for kids; flat orthogonal 2D side view (NOT isometric, no perspective), chunky low-res pixel art in exactly the style, palette and lighting of the attached reference. No text, no labels, no borders, no grid lines, no drop shadows on the background. Hard pixel edges, no anti-aliasing, no blur; every texel is a perfectly square block of identical colour.
+Canvas 1024x1024, background solid flat pure magenta #FF00FF everywhere outside the objects.
+Layout: 2 columns x 2 rows of equal 512x512 cells, one object per cell, centred, standing on the bottom of its cell. Texel grid 8x8 px.
+Cell 1 (top-left): cozy small log cabin, front view, stone chimney with no smoke, wooden door, two windows with dark glass, small porch with fence, DAYTIME colours; max 56 texels wide, 44 texels tall.
+Cell 2 (top-right): the EXACT same cabin at NIGHT: moonlit cool palette, windows and door gap glowing warm amber, small lantern by the door lit.
+Cell 3 (bottom-left): wooden lantern post with an unlit lantern, day colours; max 12 texels wide, 30 texels tall.
+Cell 4 (bottom-right): the same lantern post at night with the lantern glowing warm.

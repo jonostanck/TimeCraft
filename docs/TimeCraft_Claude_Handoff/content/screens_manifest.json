@@ -1,0 +1,1205 @@
+[
+  {
+    "id": "watch_day",
+    "phase": "P1",
+    "title": "Day Watchface",
+    "layout": "Time, date, steps, battery, home and pet",
+    "states": [
+      "normal",
+      "low_battery",
+      "customized"
+    ],
+    "reference": "art/screen-reference/watchface.png",
+    "production_layout": "art/production/screens/watch_day.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.watch_day.title",
+    "layout_definition": "content/screen_layouts.json#watch_day",
+    "preview_states": 3
+  },
+  {
+    "id": "watch_night",
+    "phase": "P1",
+    "title": "Night Watchface",
+    "layout": "Night backdrop and lighting",
+    "states": [
+      "normal",
+      "customized"
+    ],
+    "reference": "art/screen-reference/watchface.png",
+    "production_layout": "art/production/screens/watch_night.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.watch_night.title",
+    "layout_definition": "content/screen_layouts.json#watch_night",
+    "preview_states": 2
+  },
+  {
+    "id": "watch_aod",
+    "phase": "P0",
+    "title": "AOD",
+    "layout": "Minimal time and date",
+    "states": [
+      "normal",
+      "unsupported"
+    ],
+    "reference": null,
+    "production_layout": "art/production/screens/watch_aod.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.watch_aod.title",
+    "layout_definition": "content/screen_layouts.json#watch_aod",
+    "preview_states": 2
+  },
+  {
+    "id": "cooldown",
+    "phase": "P1",
+    "title": "Cooldown",
+    "layout": "Return time and whole minutes",
+    "states": [
+      "cooldown",
+      "quiet",
+      "daily_lock",
+      "manual_lock"
+    ],
+    "reference": "art/screen-reference/cooldown.png",
+    "production_layout": "art/production/screens/cooldown.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.cooldown.title",
+    "layout_definition": "content/screen_layouts.json#cooldown",
+    "preview_states": 4
+  },
+  {
+    "id": "hub",
+    "phase": "P1",
+    "title": "My World",
+    "layout": "Module tiles, emerald balance and back",
+    "states": [
+      "initial",
+      "unlocked",
+      "scroll"
+    ],
+    "reference": "art/screen-reference/hub.png",
+    "production_layout": "art/production/screens/hub.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.hub.title",
+    "layout_definition": "content/screen_layouts.json#hub",
+    "preview_states": 3
+  },
+  {
+    "id": "mine",
+    "phase": "P1",
+    "title": "Mine",
+    "layout": "4x6 tiles, tools, biome",
+    "states": [
+      "normal",
+      "cracked",
+      "wrong_tool",
+      "broken_tool",
+      "empty"
+    ],
+    "reference": "art/screen-reference/mine.png",
+    "production_layout": "art/production/screens/mine.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.mine.title",
+    "layout_definition": "content/screen_layouts.json#mine",
+    "preview_states": 5
+  },
+  {
+    "id": "loot",
+    "phase": "P1",
+    "title": "Discovery",
+    "layout": "Icon, quantity, saved result",
+    "states": [
+      "common",
+      "new_discovery"
+    ],
+    "reference": "art/screen-reference/loot.png",
+    "production_layout": "art/production/screens/loot.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.loot.title",
+    "layout_definition": "content/screen_layouts.json#loot",
+    "preview_states": 2
+  },
+  {
+    "id": "inventory",
+    "phase": "P1",
+    "title": "Inventory",
+    "layout": "Filters, slots and quantities",
+    "states": [
+      "normal",
+      "empty",
+      "detail"
+    ],
+    "reference": "art/screen-reference/inventory.png",
+    "production_layout": "art/production/screens/inventory.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.inventory.title",
+    "layout_definition": "content/screen_layouts.json#inventory",
+    "preview_states": 3
+  },
+  {
+    "id": "craft",
+    "phase": "P1",
+    "title": "Workshop",
+    "layout": "Grid, recipe and craft action",
+    "states": [
+      "ready",
+      "missing",
+      "success"
+    ],
+    "reference": "art/screen-reference/craft.png",
+    "production_layout": "art/production/screens/craft.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.craft.title",
+    "layout_definition": "content/screen_layouts.json#craft",
+    "preview_states": 3
+  },
+  {
+    "id": "repair",
+    "phase": "P1",
+    "title": "Repair",
+    "layout": "Tool, durability and ingredient",
+    "states": [
+      "ready",
+      "missing",
+      "full"
+    ],
+    "reference": "art/screen-reference/craft.png",
+    "production_layout": "art/production/screens/repair.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.repair.title",
+    "layout_definition": "content/screen_layouts.json#repair",
+    "preview_states": 3
+  },
+  {
+    "id": "market_buy",
+    "phase": "P1",
+    "title": "Buy",
+    "layout": "Visible offer, price and quantity",
+    "states": [
+      "normal",
+      "insufficient",
+      "confirm"
+    ],
+    "reference": "art/screen-reference/market.png",
+    "production_layout": "art/production/screens/market_buy.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.market_buy.title",
+    "layout_definition": "content/screen_layouts.json#market_buy",
+    "preview_states": 3
+  },
+  {
+    "id": "market_sell",
+    "phase": "P1",
+    "title": "Sell",
+    "layout": "Visible price and quantity selection",
+    "states": [
+      "normal",
+      "protected_item",
+      "confirm"
+    ],
+    "reference": "art/screen-reference/market.png",
+    "production_layout": "art/production/screens/market_sell.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.market_sell.title",
+    "layout_definition": "content/screen_layouts.json#market_sell",
+    "preview_states": 3
+  },
+  {
+    "id": "chest",
+    "phase": "P1",
+    "title": "Traveller's Chest",
+    "layout": "Free chest and resources",
+    "states": [
+      "available",
+      "opened",
+      "unavailable",
+      "disabled"
+    ],
+    "reference": "art/screen-reference/chest.png",
+    "production_layout": "art/production/screens/chest.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.chest.title",
+    "layout_definition": "content/screen_layouts.json#chest",
+    "preview_states": 4
+  },
+  {
+    "id": "book",
+    "phase": "P1",
+    "title": "Explorer's Book",
+    "layout": "Categories and collection",
+    "states": [
+      "normal",
+      "empty",
+      "unknown"
+    ],
+    "reference": "art/screen-reference/book.png",
+    "production_layout": "art/production/screens/book.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.book.title",
+    "layout_definition": "content/screen_layouts.json#book",
+    "preview_states": 3
+  },
+  {
+    "id": "book_detail",
+    "phase": "P1",
+    "title": "Discovery Card",
+    "layout": "Icon, description and source",
+    "states": [
+      "known",
+      "unknown"
+    ],
+    "reference": "art/screen-reference/book.png",
+    "production_layout": "art/production/screens/book_detail.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.book_detail.title",
+    "layout_definition": "content/screen_layouts.json#book_detail",
+    "preview_states": 2
+  },
+  {
+    "id": "steps",
+    "phase": "P1",
+    "title": "Explorer's Walk",
+    "layout": "Resources obtained while walking",
+    "states": [
+      "summary",
+      "disabled"
+    ],
+    "reference": "art/screen-reference/steps.png",
+    "production_layout": "art/production/screens/steps.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.steps.title",
+    "layout_definition": "content/screen_layouts.json#steps",
+    "preview_states": 2
+  },
+  {
+    "id": "food",
+    "phase": "P1",
+    "title": "Food",
+    "layout": "Food and energy",
+    "states": [
+      "normal",
+      "full",
+      "empty"
+    ],
+    "reference": null,
+    "production_layout": "art/production/screens/food.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.food.title",
+    "layout_definition": "content/screen_layouts.json#food",
+    "preview_states": 3
+  },
+  {
+    "id": "summary",
+    "phase": "P1",
+    "title": "Session Summary",
+    "layout": "Short sentences and numbers",
+    "states": [
+      "loot",
+      "no_loot",
+      "limit"
+    ],
+    "reference": "art/screen-reference/loot.png",
+    "production_layout": "art/production/screens/summary.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.summary.title",
+    "layout_definition": "content/screen_layouts.json#summary",
+    "preview_states": 3
+  },
+  {
+    "id": "parent_pin_setup",
+    "phase": "P0",
+    "title": "PIN Setup",
+    "layout": "Set and confirm PIN",
+    "states": [
+      "entry",
+      "confirm",
+      "error"
+    ],
+    "reference": "art/screen-reference/parent.png",
+    "production_layout": "art/production/screens/parent_pin_setup.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.parent_pin_setup.title",
+    "layout_definition": "content/screen_layouts.json#parent_pin_setup",
+    "preview_states": 3
+  },
+  {
+    "id": "parent_pin",
+    "phase": "P0",
+    "title": "PIN",
+    "layout": "Numeric keypad",
+    "states": [
+      "entry",
+      "error",
+      "locked"
+    ],
+    "reference": "art/screen-reference/parent.png",
+    "production_layout": "art/production/screens/parent_pin.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.parent_pin.title",
+    "layout_definition": "content/screen_layouts.json#parent_pin",
+    "preview_states": 3
+  },
+  {
+    "id": "parent",
+    "phase": "P1",
+    "title": "Parent Panel",
+    "layout": "Vertical settings",
+    "states": [
+      "normal",
+      "locked",
+      "scroll"
+    ],
+    "reference": "art/screen-reference/parent.png",
+    "production_layout": "art/production/screens/parent.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.parent.title",
+    "layout_definition": "content/screen_layouts.json#parent",
+    "preview_states": 3
+  },
+  {
+    "id": "parent_limits",
+    "phase": "P1",
+    "title": "Time and Breaks",
+    "layout": "Budget, cooldown and daily cap",
+    "states": [
+      "edit",
+      "confirm"
+    ],
+    "reference": "art/screen-reference/parent.png",
+    "production_layout": "art/production/screens/parent_limits.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.parent_limits.title",
+    "layout_definition": "content/screen_layouts.json#parent_limits",
+    "preview_states": 2
+  },
+  {
+    "id": "parent_quiet",
+    "phase": "P1",
+    "title": "Quiet Hours",
+    "layout": "Start and end",
+    "states": [
+      "enabled",
+      "disabled",
+      "edit"
+    ],
+    "reference": "art/screen-reference/parent.png",
+    "production_layout": "art/production/screens/parent_quiet.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.parent_quiet.title",
+    "layout_definition": "content/screen_layouts.json#parent_quiet",
+    "preview_states": 3
+  },
+  {
+    "id": "parent_modules",
+    "phase": "P1",
+    "title": "Chapters and Features",
+    "layout": "Module toggles",
+    "states": [
+      "manual",
+      "automatic",
+      "dependency"
+    ],
+    "reference": "art/screen-reference/parent.png",
+    "production_layout": "art/production/screens/parent_modules.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.parent_modules.title",
+    "layout_definition": "content/screen_layouts.json#parent_modules",
+    "preview_states": 3
+  },
+  {
+    "id": "parent_locale",
+    "phase": "P1",
+    "title": "Language",
+    "layout": "Language list",
+    "states": [
+      "pl",
+      "en",
+      "long_labels"
+    ],
+    "reference": "art/screen-reference/parent.png",
+    "production_layout": "art/production/screens/parent_locale.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.parent_locale.title",
+    "layout_definition": "content/screen_layouts.json#parent_locale",
+    "preview_states": 3
+  },
+  {
+    "id": "parent_motion",
+    "phase": "P3",
+    "title": "Sensors",
+    "layout": "Consent and mode",
+    "states": [
+      "unsupported",
+      "off",
+      "on"
+    ],
+    "reference": "art/screen-reference/parent.png",
+    "production_layout": "art/production/screens/parent_motion.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.parent_motion.title",
+    "layout_definition": "content/screen_layouts.json#parent_motion",
+    "preview_states": 3
+  },
+  {
+    "id": "quests",
+    "phase": "P1",
+    "title": "Quests",
+    "layout": "Active tasks, swap and claim",
+    "states": [
+      "empty",
+      "active",
+      "ready",
+      "claimed"
+    ],
+    "reference": "art/screen-reference/quests.png",
+    "production_layout": "art/production/screens/quests.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.quests.title",
+    "layout_definition": "content/screen_layouts.json#quests",
+    "preview_states": 4
+  },
+  {
+    "id": "quest_detail",
+    "phase": "P1",
+    "title": "Quest Details",
+    "layout": "Goal, materials and trophy",
+    "states": [
+      "active",
+      "ready",
+      "missing"
+    ],
+    "reference": "art/screen-reference/quests.png",
+    "production_layout": "art/production/screens/quest_detail.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.quest_detail.title",
+    "layout_definition": "content/screen_layouts.json#quest_detail",
+    "preview_states": 3
+  },
+  {
+    "id": "quest_reward",
+    "phase": "P1",
+    "title": "Quest Reward",
+    "layout": "Unique trophy and emeralds",
+    "states": [
+      "success"
+    ],
+    "reference": "art/screen-reference/quest_reward.png",
+    "production_layout": "art/production/screens/quest_reward.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.quest_reward.title",
+    "layout_definition": "content/screen_layouts.json#quest_reward",
+    "preview_states": 1
+  },
+  {
+    "id": "mission_trophies",
+    "phase": "P2",
+    "title": "Mission Trophies",
+    "layout": "Mission list and trophies",
+    "states": [
+      "empty",
+      "owned",
+      "detail"
+    ],
+    "reference": "art/screen-reference/trophies.png",
+    "production_layout": "art/production/screens/mission_trophies.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.mission_trophies.title",
+    "layout_definition": "content/screen_layouts.json#mission_trophies",
+    "preview_states": 3
+  },
+  {
+    "id": "achievements",
+    "phase": "P2",
+    "title": "Achievements",
+    "layout": "Milestones",
+    "states": [
+      "empty",
+      "owned",
+      "detail"
+    ],
+    "reference": "art/screen-reference/trophies.png",
+    "production_layout": "art/production/screens/achievements.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.achievements.title",
+    "layout_definition": "content/screen_layouts.json#achievements",
+    "preview_states": 3
+  },
+  {
+    "id": "friends",
+    "phase": "P2",
+    "title": "Friends",
+    "layout": "Habitats and eggs",
+    "states": [
+      "empty",
+      "owned"
+    ],
+    "reference": "art/screen-reference/friends.png",
+    "production_layout": "art/production/screens/friends.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.friends.title",
+    "layout_definition": "content/screen_layouts.json#friends",
+    "preview_states": 2
+  },
+  {
+    "id": "hatch",
+    "phase": "P2",
+    "title": "Hatching",
+    "layout": "Egg and destination habitat",
+    "states": [
+      "ready",
+      "animation",
+      "duplicate"
+    ],
+    "reference": "art/screen-reference/friends.png",
+    "production_layout": "art/production/screens/hatch.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.hatch.title",
+    "layout_definition": "content/screen_layouts.json#hatch",
+    "preview_states": 3
+  },
+  {
+    "id": "pet",
+    "phase": "P2",
+    "title": "Pet",
+    "layout": "Feed, pet and select for watchface",
+    "states": [
+      "normal",
+      "missing_food",
+      "full",
+      "react"
+    ],
+    "reference": "art/screen-reference/chicken.png",
+    "production_layout": "art/production/screens/pet.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.pet.title",
+    "layout_definition": "content/screen_layouts.json#pet",
+    "preview_states": 4
+  },
+  {
+    "id": "habitat",
+    "phase": "P2",
+    "title": "Habitats",
+    "layout": "Scene and pet selection",
+    "states": [
+      "farm",
+      "forest",
+      "garden",
+      "jungle",
+      "winter",
+      "special"
+    ],
+    "reference": "art/screen-reference/chicken.png",
+    "production_layout": "art/production/screens/habitat.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.habitat.title",
+    "layout_definition": "content/screen_layouts.json#habitat",
+    "preview_states": 6
+  },
+  {
+    "id": "aquarium",
+    "phase": "P2",
+    "title": "Aquarium",
+    "layout": "Fish and axolotls",
+    "states": [
+      "empty",
+      "normal",
+      "feed"
+    ],
+    "reference": "art/screen-reference/aquarium.png",
+    "production_layout": "art/production/screens/aquarium.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.aquarium.title",
+    "layout_definition": "content/screen_layouts.json#aquarium",
+    "preview_states": 3
+  },
+  {
+    "id": "build",
+    "phase": "P2",
+    "title": "Building",
+    "layout": "8x12 grid, palette and undo",
+    "states": [
+      "normal",
+      "painting",
+      "missing",
+      "undo"
+    ],
+    "reference": "art/screen-reference/build.png",
+    "production_layout": "art/production/screens/build.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.build.title",
+    "layout_definition": "content/screen_layouts.json#build",
+    "preview_states": 4
+  },
+  {
+    "id": "build_zoom",
+    "phase": "P2",
+    "title": "Zoom",
+    "layout": "4x6 grid and navigation",
+    "states": [
+      "normal",
+      "painting"
+    ],
+    "reference": "art/screen-reference/build.png",
+    "production_layout": "art/production/screens/build_zoom.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.build_zoom.title",
+    "layout_definition": "content/screen_layouts.json#build_zoom",
+    "preview_states": 2
+  },
+  {
+    "id": "build_preview",
+    "phase": "P2",
+    "title": "Preview",
+    "layout": "Save and apply to watchface",
+    "states": [
+      "normal",
+      "confirm"
+    ],
+    "reference": "art/screen-reference/build.png",
+    "production_layout": "art/production/screens/build_preview.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.build_preview.title",
+    "layout_definition": "content/screen_layouts.json#build_preview",
+    "preview_states": 2
+  },
+  {
+    "id": "appearance",
+    "phase": "P2",
+    "title": "Watchface Appearance",
+    "layout": "Digit textures, backdrop, pet and trophy",
+    "states": [
+      "locked",
+      "selected",
+      "preview"
+    ],
+    "reference": "art/screen-reference/watchface.png",
+    "production_layout": "art/production/screens/appearance.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.appearance.title",
+    "layout_definition": "content/screen_layouts.json#appearance",
+    "preview_states": 3
+  },
+  {
+    "id": "world",
+    "phase": "P3",
+    "title": "Biomes",
+    "layout": "Location list",
+    "states": [
+      "known",
+      "locked",
+      "available"
+    ],
+    "reference": "art/screen-reference/world.png",
+    "production_layout": "art/production/screens/world.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.world.title",
+    "layout_definition": "content/screen_layouts.json#world",
+    "preview_states": 3
+  },
+  {
+    "id": "travel",
+    "phase": "P3",
+    "title": "Minecart",
+    "layout": "Track, jump and loot",
+    "states": [
+      "normal",
+      "jump",
+      "slow",
+      "assist"
+    ],
+    "reference": "art/screen-reference/travel.png",
+    "production_layout": "art/production/screens/travel.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.travel.title",
+    "layout_definition": "content/screen_layouts.json#travel",
+    "preview_states": 4
+  },
+  {
+    "id": "travel_result",
+    "phase": "P3",
+    "title": "Adventure Results",
+    "layout": "Collected items",
+    "states": [
+      "normal",
+      "early_exit"
+    ],
+    "reference": "art/screen-reference/loot.png",
+    "production_layout": "art/production/screens/travel_result.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.travel_result.title",
+    "layout_definition": "content/screen_layouts.json#travel_result",
+    "preview_states": 2
+  },
+  {
+    "id": "academy",
+    "phase": "P3",
+    "title": "Academy",
+    "layout": "Game list and difficulty",
+    "states": [
+      "normal",
+      "level_select"
+    ],
+    "reference": null,
+    "production_layout": "art/production/screens/academy.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.academy.title",
+    "layout_definition": "content/screen_layouts.json#academy",
+    "preview_states": 2
+  },
+  {
+    "id": "academy_count",
+    "phase": "P3",
+    "title": "Number Shop",
+    "layout": "Counting and arithmetic",
+    "states": [
+      "question",
+      "correct",
+      "hint",
+      "finished"
+    ],
+    "reference": "art/screen-reference/count.png",
+    "production_layout": "art/production/screens/academy_count.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.academy_count.title",
+    "layout_definition": "content/screen_layouts.json#academy_count",
+    "preview_states": 4
+  },
+  {
+    "id": "academy_clock",
+    "phase": "P3",
+    "title": "Village Clock",
+    "layout": "Hours and minutes",
+    "states": [
+      "question",
+      "correct",
+      "hint",
+      "finished"
+    ],
+    "reference": "art/screen-reference/clock_quiz.png",
+    "production_layout": "art/production/screens/academy_clock.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.academy_clock.title",
+    "layout_definition": "content/screen_layouts.json#academy_clock",
+    "preview_states": 4
+  },
+  {
+    "id": "academy_read",
+    "phase": "P3",
+    "title": "Reading Signs",
+    "layout": "Words and sentences",
+    "states": [
+      "question",
+      "correct",
+      "hint",
+      "finished"
+    ],
+    "reference": null,
+    "production_layout": "art/production/screens/academy_read.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.academy_read.title",
+    "layout_definition": "content/screen_layouts.json#academy_read",
+    "preview_states": 4
+  },
+  {
+    "id": "academy_patterns",
+    "phase": "P3",
+    "title": "Blacksmith Patterns",
+    "layout": "Sequences",
+    "states": [
+      "question",
+      "correct",
+      "hint",
+      "finished"
+    ],
+    "reference": null,
+    "production_layout": "art/production/screens/academy_patterns.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.academy_patterns.title",
+    "layout_definition": "content/screen_layouts.json#academy_patterns",
+    "preview_states": 4
+  },
+  {
+    "id": "academy_memory",
+    "phase": "P3",
+    "title": "Chest Memory",
+    "layout": "Matching pairs",
+    "states": [
+      "closed",
+      "open",
+      "matched",
+      "finished"
+    ],
+    "reference": null,
+    "production_layout": "art/production/screens/academy_memory.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.academy_memory.title",
+    "layout_definition": "content/screen_layouts.json#academy_memory",
+    "preview_states": 4
+  },
+  {
+    "id": "academy_robot",
+    "phase": "P3",
+    "title": "Robot Path",
+    "layout": "Commands and directions",
+    "states": [
+      "edit",
+      "run",
+      "hint",
+      "finished"
+    ],
+    "reference": null,
+    "production_layout": "art/production/screens/academy_robot.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.academy_robot.title",
+    "layout_definition": "content/screen_layouts.json#academy_robot",
+    "preview_states": 4
+  },
+  {
+    "id": "academy_sort",
+    "phase": "P3",
+    "title": "Sorting",
+    "layout": "Matching and categorization",
+    "states": [
+      "question",
+      "correct",
+      "hint",
+      "finished"
+    ],
+    "reference": null,
+    "production_layout": "art/production/screens/academy_sort.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.academy_sort.title",
+    "layout_definition": "content/screen_layouts.json#academy_sort",
+    "preview_states": 4
+  },
+  {
+    "id": "academy_mosaic",
+    "phase": "P3",
+    "title": "Mosaic",
+    "layout": "Recreate a pattern",
+    "states": [
+      "preview",
+      "paint",
+      "finished"
+    ],
+    "reference": null,
+    "production_layout": "art/production/screens/academy_mosaic.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.academy_mosaic.title",
+    "layout_definition": "content/screen_layouts.json#academy_mosaic",
+    "preview_states": 3
+  },
+  {
+    "id": "academy_balance",
+    "phase": "P3",
+    "title": "Crystal Balance",
+    "layout": "Motion or touch control",
+    "states": [
+      "calibrate",
+      "normal",
+      "finished",
+      "fallback"
+    ],
+    "reference": "art/screen-reference/balance.png",
+    "production_layout": "art/production/screens/academy_balance.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.academy_balance.title",
+    "layout_definition": "content/screen_layouts.json#academy_balance",
+    "preview_states": 4
+  },
+  {
+    "id": "motion_mine",
+    "phase": "P3",
+    "title": "Motion Mining",
+    "layout": "Block selection and calibration",
+    "states": [
+      "calibrate",
+      "active",
+      "finished",
+      "fallback"
+    ],
+    "reference": "art/screen-reference/mine.png",
+    "production_layout": "art/production/screens/motion_mine.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.motion_mine.title",
+    "layout_definition": "content/screen_layouts.json#motion_mine",
+    "preview_states": 4
+  },
+  {
+    "id": "fishing",
+    "phase": "P3",
+    "title": "Fishing",
+    "layout": "Cast and reel in",
+    "states": [
+      "ready",
+      "bubble",
+      "loot",
+      "fallback"
+    ],
+    "reference": null,
+    "production_layout": "art/production/screens/fishing.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.fishing.title",
+    "layout_definition": "content/screen_layouts.json#fishing",
+    "preview_states": 4
+  },
+  {
+    "id": "motion_feed",
+    "phase": "P3",
+    "title": "Motion Feeding",
+    "layout": "Selected food",
+    "states": [
+      "ready",
+      "react",
+      "fallback"
+    ],
+    "reference": "art/screen-reference/chicken.png",
+    "production_layout": "art/production/screens/motion_feed.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.motion_feed.title",
+    "layout_definition": "content/screen_layouts.json#motion_feed",
+    "preview_states": 3
+  },
+  {
+    "id": "compass",
+    "phase": "P3",
+    "title": "Compass",
+    "layout": "Cardinal directions",
+    "states": [
+      "calibrate",
+      "normal",
+      "fallback"
+    ],
+    "reference": null,
+    "production_layout": "art/production/screens/compass.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.compass.title",
+    "layout_definition": "content/screen_layouts.json#compass",
+    "preview_states": 3
+  },
+  {
+    "id": "storage_error",
+    "phase": "P0",
+    "title": "Storage Error",
+    "layout": "Clock only and parent information",
+    "states": [
+      "error",
+      "recovered"
+    ],
+    "reference": null,
+    "production_layout": "art/production/screens/storage_error.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.storage_error.title",
+    "layout_definition": "content/screen_layouts.json#storage_error",
+    "preview_states": 2
+  },
+  {
+    "id": "confirm",
+    "phase": "P1",
+    "title": "Confirmation",
+    "layout": "Confirm or cancel",
+    "states": [
+      "normal",
+      "destructive"
+    ],
+    "reference": null,
+    "production_layout": "art/production/screens/confirm.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.confirm.title",
+    "layout_definition": "content/screen_layouts.json#confirm",
+    "preview_states": 2
+  },
+  {
+    "id": "hero_customization",
+    "phase": "P3",
+    "title": "Hero Customization",
+    "layout": "Face, hair, outfit and armor selection",
+    "states": [
+      "faces",
+      "outfits",
+      "armor",
+      "preview"
+    ],
+    "reference": "art/reference/02_watchface_gameplay.png",
+    "production_layout": "art/production/screens/hero_customization.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.hero_customization.title",
+    "layout_definition": "content/screen_layouts.json#hero_customization",
+    "preview_states": 4
+  },
+  {
+    "id": "mob_book",
+    "phase": "P3",
+    "title": "Creature Guide",
+    "layout": "Peaceful creature encounters and portraits",
+    "states": [
+      "known",
+      "unknown"
+    ],
+    "reference": "art/reference/02_watchface_gameplay.png",
+    "production_layout": "art/production/screens/mob_book.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.mob_book.title",
+    "layout_definition": "content/screen_layouts.json#mob_book",
+    "preview_states": 2
+  },
+  {
+    "id": "mine_hybrid",
+    "phase": "P3",
+    "title": "Mine Hybrid",
+    "layout": "Side view and 4x6 tile selection; shared mining state",
+    "states": [
+      "normal",
+      "cracked",
+      "wrong_tool"
+    ],
+    "reference": "art/reference/02_watchface_gameplay.png",
+    "production_layout": "art/production/screens/mine_hybrid.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.mine_hybrid.title",
+    "layout_definition": "content/screen_layouts.json#mine_hybrid",
+    "preview_states": 3
+  },
+  {
+    "id": "watch_layout_preview",
+    "phase": "P3",
+    "title": "TimeCraft Watchface",
+    "layout": "Original logo-led watch layout with personal scene",
+    "states": [
+      "day",
+      "night",
+      "customized"
+    ],
+    "reference": "art/reference/02_watchface_gameplay.png",
+    "production_layout": "art/production/screens/watch_layout_preview.png",
+    "status": "composed_layout_draft",
+    "width": 212,
+    "height": 520,
+    "title_key": "screen.watch_layout_preview.title",
+    "layout_definition": "content/screen_layouts.json#watch_layout_preview",
+    "preview_states": 3
+  }
+]

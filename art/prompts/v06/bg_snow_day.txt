@@ -1,0 +1,7 @@
+Original artwork for a cozy block-building adventure game for kids aged 4-8 (do not copy any existing game); flat orthogonal 2D side view (NOT isometric, no perspective). Match EXACTLY the pixel density, art style, palette treatment, outline and warm lighting of the attached reference (image 1), which shows the PLAINS world as 4 parallax bands. Draw the SNOW world in the same layout. No text, no labels, no borders, no grid lines; hard pixel edges, no blur.
+Canvas 1024x1536 (portrait). Background solid flat pure magenta #FF00FF wherever nothing is drawn (including all sky areas).
+Layout exactly like image 1: 4 horizontal bands stacked top to bottom, each filling the full canvas width edge to edge, separated by magenta gaps. DAYTIME colours.
+Band 1: distant tall snowy mountain range with icy blue shadows, soft low contrast; bottom edge fully filled.
+Band 2: mid-distance treeline of snow-covered spruce trees of varied heights, a frozen waterfall; bottom edge fully filled.
+Band 3: near ground: deep snow top edge with small snow drifts, a few icicle-covered rocks, a tiny snowman, blue ice patches; the lower third is a snow-to-frozen-dirt cross-section.
+Band 4: underground cross-section: packed ice and grey stone blocks with four embedded clusters (light-blue diamonds, white snow crystals, blue ice gems, silver iron).

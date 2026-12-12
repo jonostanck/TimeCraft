@@ -1,0 +1,8 @@
+Original artwork for a cozy block-building adventure game for kids aged 4-8 (do not copy any existing game); flat orthogonal 2D side view (NOT isometric, no perspective). Match EXACTLY the pixel density, art style, detail level, outline and lighting of the attached reference (image 1), which shows our PLAINS world as 4 parallax bands. No text, no labels, no borders, no grid lines; hard pixel edges, no blur.
+Canvas 1024x1536 (portrait). Background solid flat pure magenta #FF00FF wherever nothing is drawn (including all sky areas).
+Layout exactly like image 1: 4 horizontal bands stacked top to bottom, each filling the full canvas width edge to edge, bottom edge of each band fully filled, separated by magenta gaps. DAYTIME colours.
+Draw the DESERT world.
+Band 1: distant sand dunes and sandstone mesas under a warm sky haze.
+Band 2: mid-distance: palm trees by a small oasis, big cacti, a sandstone arch.
+Band 3: near ground: rippled sand top edge, small cacti, dry bushes, a sun-bleached bone-free rock pile; lower third sand-to-sandstone cross-section.
+Band 4: underground: layered sandstone and terracotta with clusters of gold, topaz and copper.

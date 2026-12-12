@@ -1,0 +1,32 @@
+{
+ "cols": 8,
+ "rows": 6,
+ "size": "1536x1024",
+ "ids": [
+  "sheep_light_blue_spawn_egg",
+  "sheep_light_gray_spawn_egg",
+  "sheep_lime_spawn_egg",
+  "sheep_magenta_spawn_egg",
+  "sheep_orange_spawn_egg",
+  "sheep_pink_spawn_egg",
+  "sheep_purple_spawn_egg",
+  "sheep_red_spawn_egg",
+  "sheep_white_spawn_egg",
+  "sheep_yellow_spawn_egg",
+  "strider_spawn_egg",
+  "tropical_fish_blue_spawn_egg",
+  "tropical_fish_cyan_spawn_egg",
+  "tropical_fish_orange_spawn_egg",
+  "tropical_fish_pink_spawn_egg",
+  "tropical_fish_spotted_spawn_egg",
+  "tropical_fish_striped_spawn_egg",
+  "tropical_fish_white_spawn_egg",
+  "tropical_fish_yellow_spawn_egg",
+  "turtle_spawn_egg",
+  "wolf_black_spawn_egg",
+  "wolf_brown_spawn_egg",
+  "wolf_gray_spawn_egg",
+  "wolf_spotted_spawn_egg",
+  "wolf_white_spawn_egg"
+ ]
+}

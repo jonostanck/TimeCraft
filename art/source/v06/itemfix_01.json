@@ -1,0 +1,31 @@
+{
+ "cols": 6,
+ "rows": 4,
+ "size": "1536x1024",
+ "ids": [
+  "crimson_roots",
+  "small_dripleaf",
+  "spore_blossom",
+  "twisting_vines",
+  "warped_roots",
+  "weeping_vines",
+  "crimson_fungus",
+  "glow_berries",
+  "warped_fungus",
+  "crimson_gate",
+  "deepslate_slab",
+  "deepslate_stairs",
+  "end_stone_slab",
+  "end_stone_stairs",
+  "glowstone_lamp",
+  "purpur_slab",
+  "purpur_stairs",
+  "netherite_axe",
+  "netherite_pickaxe",
+  "netherite_shovel",
+  "netherite_boots",
+  "netherite_chestplate",
+  "netherite_helmet",
+  "netherite_leggings"
+ ]
+}

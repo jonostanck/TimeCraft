@@ -1,0 +1,4 @@
+Pixel-art backdrop for the TOP of a tall narrow smartwatch face (a children's game, cozy and friendly), in EXACTLY the art style, palette, pixel size and level of detail of image 1 (the same world's background sheet).
+Canvas 1024x1536, the art fills the WHOLE canvas edge to edge (no magenta, no frame, no border, no text).
+A big clock is drawn later over the upper-middle part of this picture, so keep the area from about 10% to 55% of the height calm, darker and low in contrast (soft texture only, no bright spots, no big shapes there); put the interesting details near the left and right edges and in the lower part.
+UNDERGROUND, inside a lush cave: NO sky at all. A cave ceiling and walls of dark mossy stone with hanging green vines, soft moss, small glowing berries and tiny glowing blue mushrooms near the edges; a few clusters of pale crystals. The lower part becomes a deeper green-blue cave hollow.

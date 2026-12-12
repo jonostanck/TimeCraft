@@ -1,0 +1,6 @@
+Pixel-art UI icon sheet for an ORIGINAL cozy kids smartwatch game (block-building adventure theme; do not copy any existing game).
+Match EXACTLY the art style of the attached boards (image 1 and image 2): the same chunky 16x16 pixel sprites, the same thick dark outline, the same saturated palette and simple top-left shading as the navigation icons there (MINE pickaxe, CRAFT anvil, BUILD house, BAG chest, the hero head). Each icon is drawn on a strict 16x16 grid of big square pixels, every pixel the same size, no anti-aliasing, no blur.
+Canvas 1536x1024, a strict grid of 4 columns x 3 rows, one icon centred in each cell, the icon about 200x200 px (16 big pixels of about 12 px), at least 60 px of background around it. Background: solid flat pure magenta #FF00FF. No text, no labels, no frames, no shadows on the background, no magenta inside the icons.
+row 1: a small house with a red roof (home), a pickaxe with a wooden handle and grey head (mine), a dark grey anvil (crafting), a wooden treasure chest with metal bands (bag);
+row 2: the hero's head (boy, brown messy hair, light skin, big eyes, front view), a cozy cottage with a red roof and a little green hill (world), a hammer crossed with a wrench (repair), a golden padlock (locked);
+row 3: a pale crescent moon with small z letters (rest), a green emerald gem, a red heart, a yellow lightning bolt.

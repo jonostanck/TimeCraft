@@ -1,0 +1,12 @@
+Pixel-art sprite sheet for an ORIGINAL cozy watchface game for kids aged 4-8 (block-building adventure theme inspired by the genre; do not copy any existing game, its characters or its art).
+Image 1 is the STYLE reference: match exactly its art style, palette, outline weight, shading and level of detail.
+Image 2 is a rough CONTENT guide with the same grid: in each cell it shows WHAT that cell depicts (an old low-quality draft). Use it only to know the subject; redraw everything in the style of image 1, never copy the draft pixels.
+Canvas 1536x1024, a strict grid of 8 columns x 6 rows, one subject centred in each cell with at least 25 px of background around it. Background: solid flat pure magenta #FF00FF. No text, no labels, no numbers, no frames, no grid lines, no shadows on the background, no magenta inside the sprites.
+Every icon is chunky readable pixel art on a coarse grid of about 22x22 big square pixels, dark outline, soft top-left light, front-facing. Blocks are the flat front face of a square block; items, plants, food and treasures are front-facing item icons. Interface icons are simple bold symbols.
+Cells, left to right, top to bottom:
+row 1: mission first mine trophy; mission stone helper trophy; mission wood helper trophy; mission tool switch trophy; mission first craft trophy; mission planks trophy; mission repair trophy; mission trade trophy.
+row 2: mission shop trophy; mission seed delivery trophy; mission first pet trophy; mission feed trophy; mission aquarium trophy; mission three friends trophy; mission first house trophy; mission windows trophy.
+row 3: mission decor trophy; mission travel trophy; mission travel find trophy; mission biomes trophy; mission book trophy; mission count trophy; mission read trophy; mission clock trophy.
+row 4: mission patterns trophy; dirt material texture tile; wood material texture tile; stone material texture tile; iron material texture tile; gold material texture tile; diamond material texture tile; emerald material texture tile.
+row 5: crystal material texture tile; snow material texture tile; cherry material texture tile; play (interface icon); home (interface icon); back (interface icon); next (interface icon); close (interface icon).
+row 6: confirm (interface icon); cancel (interface icon); lock (interface icon); unlock (interface icon); clock (interface icon); cooldown (interface icon); battery (interface icon); steps (interface icon).

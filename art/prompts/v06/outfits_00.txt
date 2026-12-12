@@ -1,0 +1,7 @@
+Pixel-art sprite sheet for an ORIGINAL cozy watchface game for kids aged 4-8 (block-building adventure theme inspired by the genre; do not copy any existing game, its characters or its art).
+Image 1 is the STYLE reference: match exactly its art style, palette, outline weight, shading and level of detail.
+Image 2 is a rough CONTENT guide with the same grid: in each cell it shows WHAT that cell depicts (an old low-quality draft). Use it only to know the subject; redraw everything in the style of image 1, never copy the draft pixels.
+Canvas 1536x1024, a strict grid of 7 columns x 1 rows, one subject centred in each cell with at least 25 px of background around it. Background: solid flat pure magenta #FF00FF. No text, no labels, no numbers, no frames, no grid lines, no shadows on the background, no magenta inside the sprites.
+The SAME chibi boy as in image 1 (same face, head size, body, pose, height; feet on one baseline), each copy wearing a different outfit that fits him perfectly. About 65 big pixels tall each.
+Cells, left to right, top to bottom:
+row 1: the boy wearing the builder outfit; the boy wearing the casual adventurer b outfit; the boy wearing the casual explorer a outfit; the boy wearing the creative outfit; the boy wearing the diamond armor outfit; the boy wearing the farmer outfit; the boy wearing the gold armor outfit.

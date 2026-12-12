@@ -1,0 +1,5 @@
+A sprite sheet of THREE cozy underground homes for a pixel-art children's game, side by side on a solid flat pure magenta #FF00FF background, in EXACTLY the art style, outline, palette, pixel size and scale of the log cabin in image 1 (each home about the same size as that cabin, standing on its bottom edge, a small step area in front of the door).
+1) MINE home: a cozy hollow dug into a rock and earth mound, framed by sturdy wooden mine beams, a round wooden door, a small window with warm light, a hanging lantern, a minecart wheel leaning on the side.
+2) LUSH CAVE home: a round hollow in a mossy boulder covered with vines and small glowing berries, a round green wooden door, a small round window with warm light, tiny glowing mushrooms by the door.
+3) NEVER home: a small shelter carved into dark basalt columns, a sturdy dark iron-banded door, warm orange window light, a little Glowrock crystal lamp, friendly not scary.
+No text, no ground strip under them, no magenta or pink inside the art, generous magenta space between the three homes.

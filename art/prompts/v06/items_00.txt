@@ -1,0 +1,9 @@
+Pixel-art item icon sheet for an ORIGINAL cozy kids watchface game (block-building adventure theme; do not copy any existing game).
+Match EXACTLY the art style, palette, outline and shading of the attached sprite sheet (image 1): chunky readable pixel art, each icon drawn on a coarse pixel grid of about 22x22 big square pixels, dark outline, soft top-left light. Blocks are shown as a flat front face of a square block (like the blocks in image 1), plants and items as front-facing item icons.
+Canvas 1536x1024, a strict grid of 8 columns x 6 rows, one icon centred in each cell (about 130 px, at least 30 px of background around it). Background: solid flat pure magenta #FF00FF. No text, no labels, no frames, no shadows on the background, no magenta inside the icons.
+row 1: Sand, Clay, Snow, Ice, Netherrack, Glowstone, Moss Block, Bamboo;
+row 2: Cherry Log, Prismarine, Packed Dirt, Rooted Dirt, Meadow Moss Block, Clay-rich Dirt, Birch Log, Dark Oak Log;
+row 3: Oak Leaves, Birch Leaves, Bark, Knotty Log, Granite, Diorite, Andesite, Deepslate;
+row 4: Tuff, Calcite, Basalt, Blackstone, Marble, Blue Clay Block, Light Moss, Azalea Roots;
+row 5: Dripstone, Packed Snow, Blue Ice, Spruce Log, Spruce Leaves, Jungle Log, Jungle Leaves, Bamboo Block;
+row 6: Vines, Red Sand, Sandstone, Red Sandstone, Raw Terracotta, Sea Gravel, Pearl Sand, Sponge;

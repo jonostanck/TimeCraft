@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# ImageMagick without PNG date chunks: it stamps date:create/date:modify/tIME into every PNG it
+# writes, so each build changed every committed sprite in art/sprites. Put on PATH by the build
+# scripts; runs the system magick with -define png:exclude-chunks=date,time.
+self=$(cd "$(dirname "$0")" && pwd)
+real=
+IFS=: read -ra dirs <<< "$PATH"
+for d in "${dirs[@]}"; do
+  [ -n "$d" ] && [ "$(cd "$d" 2>/dev/null && pwd)" != "$self" ] && [ -x "$d/magick" ] && { real=$d/magick; break; }
+done
+[ -n "$real" ] || { echo "magick not found" >&2; exit 127; }
+D=(-define png:exclude-chunks=date,time)
+case "${1:-}" in
+  identify|stream|display|animate|import) exec "$real" "$@" ;;
+  convert|mogrify|composite|montage|compare|conjure) exec "$real" "$1" "${D[@]}" "${@:2}" ;;
+  *) exec "$real" "${D[@]}" "$@" ;;
+esac

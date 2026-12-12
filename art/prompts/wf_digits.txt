@@ -1,0 +1,7 @@
+Original artwork for a cozy block-building adventure game for kids; flat orthogonal 2D side view (NOT isometric, no perspective), chunky low-res pixel art in exactly the style, palette and lighting of the attached reference. No text, no labels, no borders, no grid lines, no drop shadows on the background. Hard pixel edges, no anti-aliasing, no blur; every texel is a perfectly square block of identical colour.
+Canvas 1536x1024, background solid flat pure magenta #FF00FF everywhere outside the digits.
+Big chunky clock digits built from blocks. Layout: 5 columns x 4 rows of equal cells (307x256 px). Each cell holds ONE digit, centred, on a texel grid of 10x10 px texels; every digit exactly 16 texels wide and 20 texels tall, thick strokes 5 texels wide, readable at a glance.
+Row 1: digits 0 1 2 3 4 made of grey stone bricks with a thin bright grass layer on the top edges (daytime hour style).
+Row 2: digits 5 6 7 8 9 in the same stone-and-grass style.
+Row 3: digits 0 1 2 3 4 made of warm golden-orange wooden planks with subtle highlights (minute style).
+Row 4: digits 5 6 7 8 9 in the same golden plank style.

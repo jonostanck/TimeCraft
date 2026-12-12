@@ -1,0 +1,9 @@
+[package]
+name = "tc"
+version = "0.1.0"
+edition = "2021"
+description = "TimeCraft host tooling: LVGL image encoder and Band 10 .face packer"
+
+[dependencies]
+png = "0.17"
+anyhow = "1"

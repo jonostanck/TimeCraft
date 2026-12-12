@@ -1,0 +1,12 @@
+Pixel-art sprite sheet for an ORIGINAL cozy watchface game for kids aged 4-8 (block-building adventure theme inspired by the genre; do not copy any existing game, its characters or its art).
+Image 1 is the STYLE reference: match exactly its art style, palette, outline weight, shading and level of detail.
+Image 2 is a rough CONTENT guide with the same grid: in each cell it shows WHAT that cell depicts (an old low-quality draft). Use it only to know the subject; redraw everything in the style of image 1, never copy the draft pixels.
+Canvas 1536x1024, a strict grid of 8 columns x 6 rows, one subject centred in each cell with at least 25 px of background around it. Background: solid flat pure magenta #FF00FF. No text, no labels, no numbers, no frames, no grid lines, no shadows on the background, no magenta inside the sprites.
+Every icon is chunky readable pixel art on a coarse grid of about 22x22 big square pixels, dark outline, soft top-left light, front-facing. Blocks are the flat front face of a square block; items, plants, food and treasures are front-facing item icons.
+Cells, left to right, top to bottom:
+row 1: Gray Wool; Green Roof; Green Stained Glass Pane; Green Wool; Hanging Garden; Ice Pillar; Iron Bars; Lantern.
+row 2: Light Blue Stained Glass Pane; Light Blue Wool; Light Gray Stained Glass Pane; Light Gray Wool; Lime Stained Glass Pane; Lime Wool; Magenta Stained Glass Pane; Magenta Wool.
+row 3: Miniature Well; Moss Planter; Oak Beam; Oak Door; Oak Fence; Oak Fence Gate; Oak Slab; Oak Stairs.
+row 4: Oak Step; Oak Window; Orange Stained Glass Pane; Orange Wool; Pink Stained Glass Pane; Pink Wool; Purple Stained Glass Pane; Purple Wool.
+row 5: Purpur Slab; Purpur Stairs; Quartz Pillar; Quartz Slab; Quartz Stairs; Red Roof; Red Stained Glass Pane; Red Wool.
+row 6: Sandstone Pillar; Shell Lamp; Sign; Snow Lantern; Spruce Door; Stone Brick Slab; Stone Brick Stairs; Stone Bricks.

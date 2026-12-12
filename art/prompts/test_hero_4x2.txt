@@ -1,0 +1,9 @@
+Create a NEW pixel-art character animation sheet of the SAME friendly kid hero as in the attached reference (brown messy hair, blue t-shirt, brown trousers, small brown backpack, chibi proportions with a big head), same palette and top-left lighting. Original character, not from any existing game. No thick black outline: separate shapes by darker shades of their own colour. Keep a small, friendly, slightly rounded face (not a big square face), two dark eyes, tiny mouth.
+
+Strict output format for a game engine:
+- Canvas 1024x1024, background solid flat pure magenta #FF00FF everywhere, no shadow on the ground, no text, no labels, no borders, no grid lines.
+- Exactly 4 columns x 2 rows of equal cells, each cell 256 px wide x 512 px tall.
+- In each cell ONE full-body pose drawn on a texel grid: character is exactly 16 texels wide and at most 24 texels tall, every texel a perfectly square 11x11 block of identical colour. Feet of every pose stand on the same baseline (texel row 24 of the frame), horizontally centred. Whole head, hands, feet and tool must fit inside the frame. Hard pixel edges, no anti-aliasing, no blur.
+- All 8 frames must show the identical character: same hair shape, same colours, same proportions, only the pose changes.
+Row 1: (1) idle facing viewer, arms down; (2) idle facing viewer, breathing frame (shoulders and head 1 texel lower); (3) walking facing right, left foot forward; (4) walking facing right, feet together passing.
+Row 2: (5) walking facing right, right foot forward; (6) walking facing right, feet passing (mirror of 4); (7) facing right, holding a pickaxe raised high above the head with both hands; (8) facing right, pickaxe swung down in front, about to hit the ground.

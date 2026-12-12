@@ -1,0 +1,6 @@
+Redraw image 2 (a band of the farthest background layer of a pixel-art watchface; image 1 is the full sprite sheet it comes from) as ONE taller band, in EXACTLY the same art style, palette, pixel size, lighting and level of detail.
+Canvas 1024x1024. Solid flat pure magenta #FF00FF background above the band (no sky, no moon, no stars, no clouds). The band spans the FULL canvas width edge to edge.
+Top part: the same shapes as image 2 (same peaks and silhouettes, same colours), starting about 300 px from the top.
+Then continue the picture DOWNWARD: the cave continues down: dark rock walls with a few soft-glowing blue crystals, deeper and darker towards the bottom, so the band is about 650 px tall in total and reaches the bottom edge of the canvas.
+The bottom edge of the band is the bottom edge of the canvas, filled with detailed art (no magenta at the bottom, no flat empty colour areas, no stripes).
+No text, no frames, no magenta or pink inside the art.

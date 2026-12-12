@@ -1,0 +1,117 @@
+[
+  {
+    "file": "art/reference/01_sprite_atlas.png",
+    "sha256": "5381801872a49f23805c541ab882e5cbfe2fa35e19760cbde5351caa9b28f746",
+    "status": "approved_visual_reference"
+  },
+  {
+    "file": "art/reference/02_watchface_gameplay.png",
+    "sha256": "902d4cd5303ef5c694911987f4c08cf1fed25b35cf558a4c66f69bcc8d47281b",
+    "status": "approved_visual_reference"
+  },
+  {
+    "file": "art/reference/03_screen_library.png",
+    "sha256": "12fc03df3fa8492f4d928bbe4329216638985d33f19fbf1279e3732680ed929b",
+    "status": "approved_visual_reference"
+  },
+  {
+    "file": "art/reference/production_boards/art_bible.png",
+    "sha256": "ae6fe0ee10cac513d878d84c5a741821c24f27177dd3db1da63c37826203f7bd",
+    "status": "visual_reference_not_runtime_atlas"
+  },
+  {
+    "file": "art/reference/production_boards/core.png",
+    "sha256": "c4f8ef97fdb5614b2a1608c21e526f3ba6dbb8b230901dac44b36637b7bec767",
+    "status": "visual_reference_not_runtime_atlas"
+  },
+  {
+    "file": "art/reference/production_boards/core_original.png",
+    "sha256": "d049b606b2408c5f6e9ba0f5b5b2af69cb83d1d76ce7b1c78ebd9008ab58456f",
+    "status": "historical_reference"
+  },
+  {
+    "file": "art/reference/production_boards/environment.png",
+    "sha256": "7ba2e369ccb622069a3134d49666971210df4122c58e5d58ec8d2af9c3e129f4",
+    "status": "visual_reference_not_runtime_atlas"
+  },
+  {
+    "file": "art/reference/production_boards/environment_original.png",
+    "sha256": "b2b58bcf257b3e61b1d9b258ed30679e26ead669838ccfb65a64c45fccbe077e",
+    "status": "historical_reference"
+  },
+  {
+    "file": "art/reference/production_boards/extended.png",
+    "sha256": "b8cc075e8233907a114299975824eccdf983e487186c88b4b6bef10ba3d27133",
+    "status": "visual_reference_not_runtime_atlas"
+  },
+  {
+    "file": "art/reference/production_boards/extended_original.png",
+    "sha256": "5c478504913e68e99e9c75885c68cbbfd283b48f8d1ee876685712f399d19212",
+    "status": "historical_reference"
+  },
+  {
+    "file": "art/reference/production_boards/hero.png",
+    "sha256": "df4933d866a77ad03ac0be3280d5e1f1180d0df49bc4b17bc816deda1fb1e56b",
+    "status": "visual_reference_not_runtime_atlas"
+  },
+  {
+    "file": "art/reference/production_boards/hero_original.png",
+    "sha256": "7f85d7698d73644683d98e180ef590846f70c9185ef11d392ab3442cd26d1f4c",
+    "status": "historical_reference"
+  },
+  {
+    "file": "art/reference/production_boards/initial_extended.png",
+    "sha256": "12fc03df3fa8492f4d928bbe4329216638985d33f19fbf1279e3732680ed929b",
+    "status": "visual_reference_not_runtime_atlas"
+  },
+  {
+    "file": "art/reference/production_boards/initial_full.png",
+    "sha256": "1af072e8237ff66ccfde4d30b701942b3f5551ed419b70fa0032829adabef8da",
+    "status": "visual_reference_not_runtime_atlas"
+  },
+  {
+    "file": "art/reference/production_boards/initial_sprites.png",
+    "sha256": "5381801872a49f23805c541ab882e5cbfe2fa35e19760cbde5351caa9b28f746",
+    "status": "visual_reference_not_runtime_atlas"
+  },
+  {
+    "file": "art/reference/production_boards/initial_ui.png",
+    "sha256": "902d4cd5303ef5c694911987f4c08cf1fed25b35cf558a4c66f69bcc8d47281b",
+    "status": "visual_reference_not_runtime_atlas"
+  },
+  {
+    "file": "art/reference/production_boards/initial_watch.png",
+    "sha256": "c715c7a91a5add5e2591c7db48323496b52d94a11bac4a6812cee7d96b8885f9",
+    "status": "visual_reference_not_runtime_atlas"
+  },
+  {
+    "file": "art/reference/production_boards/items.png",
+    "sha256": "172c701bdc6916a7ea594c0d3cc4c32e2a924521474036267bb5bfa1a02c3d6c",
+    "status": "visual_reference_not_runtime_atlas"
+  },
+  {
+    "file": "art/reference/production_boards/items_meat.png",
+    "sha256": "c3ddd5f56f451467f0b0bc085ddc178a498dc73bf14e0b43dcba39bb0842ea30",
+    "status": "visual_reference_not_runtime_atlas"
+  },
+  {
+    "file": "art/reference/production_boards/items_original.png",
+    "sha256": "58c3c91edab70ecb7d1f2df83abde9d4d76fcc3c5733e41e6bfaed482abbd82c",
+    "status": "historical_reference"
+  },
+  {
+    "file": "art/reference/production_boards/pets.png",
+    "sha256": "ed123e4cfc4cbefabafd9c56d43f36b7def7233bd793ff508f13af866b1b212c",
+    "status": "visual_reference_not_runtime_atlas"
+  },
+  {
+    "file": "art/reference/production_boards/ui.png",
+    "sha256": "5a2b6b9fe713d992f5b7df763c8eaf863ef1c75fbb31c7589383340e860a4c07",
+    "status": "visual_reference_not_runtime_atlas"
+  },
+  {
+    "file": "art/reference/production_boards/ui_original.png",
+    "sha256": "0afc1d98dfbc75156bc8be4703c501f7475fa0d7b54754070bd53d5a02383d83",
+    "status": "historical_reference"
+  }
+]

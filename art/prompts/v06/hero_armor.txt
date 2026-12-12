@@ -1,0 +1,11 @@
+Pixel-art sprite sheet for an ORIGINAL cozy kids watchface game (block-building adventure theme; do not copy any existing game).
+Image 1 is our hero: a chibi boy with spiky brown hair, blue t-shirt, brown trousers, brown shoes and a small backpack, standing straight, seen from the front. Image 2 shows our armour item icons (rows: oak-plank wood, grey cobblestone, silver iron, cyan diamond; each row: helmet, chestplate, leggings, boots). Image 3 shows how well armour should fit a chibi character: the armour is part of the body silhouette, as if he was born in it.
+
+Draw FIVE copies of the SAME boy from image 1, side by side in one row, evenly spaced, each about 250 px wide and 470 px tall, all with EXACTLY the same pose, body proportions, head size, face, position and height, feet on the same baseline:
+1. the boy exactly as in image 1, no armour;
+2. the boy wearing the full WOODEN set from image 2 (helmet, chestplate, leggings, boots);
+3. the full COBBLESTONE set;
+4. the full IRON set;
+5. the full DIAMOND set.
+The armour must use the same design, materials, colours and details as its icons in image 2, but shaped to fit this boy perfectly and snugly, like image 3: the helmet wraps his head like a cap and covers all his hair, with his whole face (both eyes, cheeks, mouth) fully visible in a wide opening; the chestplate covers his torso and shoulders tightly and his arms come out of it naturally; the leggings cover his legs; the boots replace his shoes. Nothing floats, nothing is oversized, the body outline stays the same.
+Match exactly the art style, palette, outline weight and detail level of image 1 (clean pixel art, dark outline, soft shading). Background: solid flat pure magenta #FF00FF, at least 40 px of magenta between figures. No text, no labels, no shadows on the background, no magenta inside the sprites.

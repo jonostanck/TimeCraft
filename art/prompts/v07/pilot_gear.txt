@@ -1,0 +1,6 @@
+Pixel-art item icon sheet for an ORIGINAL cozy kids smartwatch game (block-building adventure theme; do not copy any existing game).
+Match EXACTLY the art style of the attached board (image 1): the same chunky 16x16 pixel sprites, thick dark outline, saturated palette and simple top-left shading as its TOOLS (pickaxes, shovels, axes) and ARMOR SETS (wood, stone, iron, diamond). Tools point diagonally up-right with a wooden handle, exactly like there. Each icon on a strict 16x16 grid of big square pixels, all pixels the same size, no anti-aliasing, no blur.
+Canvas 1024x1536, a strict grid of 4 columns x 8 rows, one icon centred in each cell, the icon about 144x144 px (16 big pixels of 9 px), at least 24 px of background around it. Background: solid flat pure magenta #FF00FF. No text, no labels, no frames, no shadows on the background, no magenta inside the icons.
+columns from left to right: wooden, stone, iron, diamond.
+row 1: pickaxes; row 2: shovels; row 3: axes; row 4: helmets; row 5: chestplates; row 6: leggings; row 7: boots;
+row 8: an open hand (light skin, palm facing the viewer), then three empty cells.
