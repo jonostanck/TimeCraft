@@ -237,6 +237,8 @@ return {
   f_row_56_gold = { 188, 56 },
   f_row_56_locked = { 188, 56 },
   f_modal = { 188, 210 },
+  f_window = { 188, 266 },
+  f_ok = { 120, 46 },
   xp_bar = { 160, 14 },
   xp_fill = { 156, 10 },
   f_row_sel = { 188, 52 },

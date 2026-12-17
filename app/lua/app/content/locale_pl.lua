@@ -5,7 +5,8 @@ return {
   tiles = { academy = 'AKADEMIA', mine = 'KOPALNIA', chop = 'DRWAL', fishing = 'ŁOWISKO', farm = 'FARMA', walk = 'SPACER',
     workshop = 'WARSZTAT', backpack = 'PLECAK', pets = 'ZWIERZAKI', home = 'DOM', hero = 'BOHATER', worlds = 'ŚWIATY',
     chest = 'SKRZYNIA', quests = 'ZADANIA', trophies = 'TROFEA', market = 'TARG', encyclopedia = 'ENCYKL.', settings = 'USTAW.' },
-  unlock = { 'ODBLOKUJESZ NA', 'POZIOMIE %d', '%s / %s XP', 'UCZ SIĘ I SPACERUJ!' }, -- a locked thing's window
+  unlock = { 'POZIOM %d', '%s / %s XP', 'UCZ SIĘ I SPACERUJ!' }, -- a locked thing's window
+  ok = 'OK',
   place = 'warsaw', -- the city for sunrise and sunset until the parent picks one (content/places)
   weekday_short = { 'ND', 'PON', 'WT', 'ŚR', 'CZW', 'PT', 'SOB' },
   weekday = { 'NIEDZIELA', 'PONIEDZIAŁEK', 'WTOREK', 'ŚRODA', 'CZWARTEK', 'PIĄTEK', 'SOBOTA' },

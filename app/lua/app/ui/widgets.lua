@@ -103,48 +103,50 @@ function M.new(P, assets, text, big)
     P.box(parent, 14, M.HEAD_Y + 22, W - 28, 2, 0x77698D)
     return l, img
   end
-  --- the window of a locked thing (sections package v3, owner 2026-12-17): over the screen, dimmed; its
-  --- picture with the padlock, its name, the level that opens it, the XP bar to that level; a tap
-  --- anywhere closes it. Make it last on its screen (it must be on top). w:show(pic, name, level, xp, need)
+  --- the window of a locked thing (sections package v3, owner 2026-12-17; board worlds_pl_locked_modal):
+  --- over the screen, dimmed; its picture with the padlock, its name, the level that opens it, the XP bar
+  --- to that level, OK. As much room above the picture and below OK as beside OK (owner 2026-12-18).
+  --- OK or a tap anywhere closes it. Make it last on its screen (it must be on top).
   function K.locked(parent, loc)
     local d = P.box(parent, 0, 0, W, H, 0x000000, 55)
     P.on(d, 'clicked', function() P.visible(d, false) end)
-    local mw = K.size('f_modal')
-    local x0 = (W - mw) // 2
-    P.image(d, x0, 150, 'f_modal')
-    local w = { box = d, pic = P.image(d, (W - 48) // 2, 158, 'm_lock') }
-    P.image(d, 115, 186, 'm_lock')
-    w.name = K.label(d, W // 2, 210, '')
-    w.l1 = K.label(d, W // 2, 230, '')
-    w.l2 = K.label(d, W // 2, 248, '', 'center', big)
-    w.bar = P.box(d, 0, 260, W, 50)
-    P.image(w.bar, 26, 6, 'xp_bar')
-    w.fill = P.box(w.bar, 28, 8, 0, 10)
+    local mw, mh = K.size('f_window')
+    local T = (H - mh) // 2
+    P.image(d, (W - mw) // 2, T, 'f_window')
+    local w = { box = d, pic = P.image(d, (W - 48) // 2, T + 34, 'm_lock') }
+    P.image(d, 115, T + 62, 'm_lock')
+    w.name = K.label(d, W // 2, T + 89, '')
+    w.level = K.label(d, W // 2, T + 114, '', 'center', big)
+    w.n1 = K.label(d, W // 2, T + 112, '') -- (a section switched off: two lines instead of the level and bar)
+    w.n2 = K.label(d, W // 2, T + 134, '')
+    w.bar = P.box(d, 0, T + 130, W, 54)
+    P.image(w.bar, 26, 0, 'xp_bar')
+    w.fill = P.box(w.bar, 28, 2, 0, 10)
     P.image(w.fill, 0, 0, 'xp_fill')
-    w.xp = K.label(w.bar, W // 2, 36, '')
-    w.tip = K.label(d, W // 2, 322, '')
+    w.xp = K.label(w.bar, W // 2, 28, '')
+    w.tip = K.label(w.bar, W // 2, 46, '')
+    local ok = P.box(d, (W - 120) // 2, T + 186, 120, 46)
+    P.image(ok, 0, 0, 'f_ok')
+    K.label(ok, 60, 23, loc.ok)
+    P.on(ok, 'clicked', function() P.visible(d, false) end)
     P.visible(d, false)
-    function w.show(pic, name, level, xp, need)
+    local function open(pic, name, level, l1, l2)
       P.src(w.pic, pic)
       w.name:set(name)
-      w.l1:set(loc.unlock[1])
-      w.l2:set(string.format(loc.unlock[2], level))
-      P.width(w.fill, K.size('xp_fill') * math.min(xp, need) // need)
-      w.xp:set(string.format(loc.unlock[3], Clock.group(xp), Clock.group(need)))
-      w.tip:set(loc.unlock[4])
-      P.visible(w.bar, true)
+      w.level:set(level)
+      w.n1:set(l1)
+      w.n2:set(l2)
+      P.visible(w.bar, level ~= '')
       P.visible(d, true)
+    end
+    function w.show(pic, name, level, xp, need)
+      P.width(w.fill, K.size('xp_fill') * math.min(xp, need) // need)
+      w.xp:set(string.format(loc.unlock[2], Clock.group(xp), Clock.group(need)))
+      w.tip:set(loc.unlock[3])
+      open(pic, name, string.format(loc.unlock[1], level), '', '')
     end
     --- a section the parent switched off (parent panel): its picture and name, why, no bar
-    function w.note(pic, name, l1, l2)
-      P.src(w.pic, pic)
-      w.name:set(name)
-      w.l1:set(l1)
-      w.l2:set(l2)
-      w.tip:set('')
-      P.visible(w.bar, false)
-      P.visible(d, true)
-    end
+    function w.note(pic, name, l1, l2) open(pic, name, '', l1, l2) end
     return w
   end
   -- one 44 px cell of the icon strip (blocks, items, emerald, hand, tools, armour)

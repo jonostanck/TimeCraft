@@ -5,7 +5,8 @@ return {
   tiles = { academy = 'ACADEMY', mine = 'MINE', chop = 'CHOPPING', fishing = 'FISHING', farm = 'FARM', walk = 'WALK',
     workshop = 'WORKSHOP', backpack = 'BACKPACK', pets = 'PETS', home = 'HOME', hero = 'HERO', worlds = 'WORLDS',
     chest = 'CHEST', quests = 'QUESTS', trophies = 'TROPHIES', market = 'MARKET', encyclopedia = 'ENCYC.', settings = 'SETTINGS' },
-  unlock = { 'UNLOCKS AT', 'LEVEL %d', '%s / %s XP', 'LEARN AND WALK!' }, -- a locked thing's window
+  unlock = { 'LEVEL %d', '%s / %s XP', 'LEARN AND WALK!' }, -- a locked thing's window
+  ok = 'OK',
   place = 'london', -- the city for sunrise and sunset until the parent picks one (content/places)
   weekday_short = { 'SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT' },
   weekday = { 'SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY' },

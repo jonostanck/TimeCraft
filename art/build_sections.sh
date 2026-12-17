@@ -10,7 +10,11 @@ x2() { magick "$C/$1.png" -sample 200% PNG32:"$O/$2.png"; }
 # with its XP bar (the fill a column repeated to its length)
 for w in plains forest mine lush snow jungle desert ocean cherry never endless; do x2 badge_$w badge_$w; done
 x2 f_row_56 f_row_56; x2 f_row_56_gold f_row_56_gold; x2 f_row_56_locked f_row_56_locked
-x2 f_modal f_modal; x2 xp_bar xp_bar; x2 xp_fill_column xp_fill
+x2 f_modal f_modal; x2 xp_bar xp_bar; x2 xp_fill_column xp_fill; x2 f_ok f_ok
+# the locked thing's window: the same frame 28 art px taller (its flat middle row repeated), so the OK
+# button has as much room below it as beside it (owner 2026-12-18)
+magick "$C/f_modal.png" \( -clone 0 -crop 94x52+0+0 \) \( -clone 0 -crop 94x1+0+52 -scale 94x29! \) \
+  \( -clone 0 -crop 94x52+0+53 \) -delete 0 +repage -append -sample 200% PNG32:"$O/f_window.png"
 # the bar's fill: its column repeated across the bar's inside (78 art px), shown through a window as long as the XP
 magick "$C/xp_fill_column.png" -scale 78x5! -sample 200% PNG32:"$O/xp_fill.png"
 # PRZERWA: the header's hourglass, the rest scene, the time box and its small hourglass
