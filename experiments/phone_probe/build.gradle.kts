@@ -10,9 +10,14 @@ android {
         applicationId = "com.timecraft.backupprobe" // the same as the quick app on the band
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3"
+        versionCode = 4
+        versionName = "0.4"
     }
 }
 kotlin { jvmToolchain(21) }
-dependencies { testImplementation("junit:junit:4.13.2") }
+dependencies {
+    implementation("com.google.code.gson:gson:2.11.0") {
+        exclude(group = "com.google.errorprone", module = "error_prone_annotations")
+    }
+    testImplementation("junit:junit:4.13.2")
+}

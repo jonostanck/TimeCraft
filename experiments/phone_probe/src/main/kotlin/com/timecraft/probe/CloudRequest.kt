@@ -11,6 +11,14 @@ object CloudRequest {
     private fun digest(algorithm: String, data: ByteArray): ByteArray =
         MessageDigest.getInstance(algorithm).digest(data)
 
+    fun nonce(random: ByteArray, millis: Long): String {
+        require(random.size == 8 && millis >= 0)
+        val minutes = millis / 60_000
+        require(minutes <= Int.MAX_VALUE)
+        return b64(random + byteArrayOf((minutes ushr 24).toByte(), (minutes ushr 16).toByte(),
+            (minutes ushr 8).toByte(), minutes.toByte()))
+    }
+
     private fun signature(method: String, path: String, params: Map<String, String>, key: String): String {
         val parts = mutableListOf<String>()
         if (method.isNotEmpty()) parts.add(method.uppercase(Locale.ROOT))
@@ -29,6 +37,13 @@ object CloudRequest {
         cipher.apply(ByteArray(1024))
         val encrypted = plain.toSortedMap().mapValues { (_, value) -> b64(cipher.apply(value.toByteArray(Charsets.UTF_8))) }
         return encrypted + mapOf("signature" to signature(method, path, encrypted, encodedKey), "_nonce" to nonce)
+    }
+
+    fun decrypt(body: String, security: String, nonce: String): String {
+        val key = digest("SHA-256", un64(security) + un64(nonce))
+        val cipher = Rc4(key)
+        cipher.apply(ByteArray(1024))
+        return cipher.apply(un64(body)).toString(Charsets.UTF_8)
     }
 
     private class Rc4(key: ByteArray) {

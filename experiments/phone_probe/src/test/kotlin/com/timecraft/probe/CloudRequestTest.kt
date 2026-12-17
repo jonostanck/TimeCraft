@@ -4,6 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class CloudRequestTest {
+    @Test fun buildsTheNonceWithBigEndianMinutes() {
+        assertEquals("oKGio6SlpqcBmU6A", CloudRequest.nonce(
+            byteArrayOf(0xa0.toByte(), 0xa1.toByte(), 0xa2.toByte(), 0xa3.toByte(),
+                0xa4.toByte(), 0xa5.toByte(), 0xa6.toByte(), 0xa7.toByte()), 1609459200000L))
+    }
+
     @Test fun encryptsSourceListRequestUsingPublishedVector() {
         val result = CloudRequest.encrypt(
             "POST", "/app/v1/source/get_source_list",
@@ -33,6 +39,6 @@ class CloudRequestTest {
     @Test fun decryptsSourceListResponseUsingVector() {
         val encrypted = "gzVGAqzFctkSZaoLNdLpd9QUGN0x654BcOMpjiIpJ+ZBqxWZpftVZyPQi6bojFJ7fLxoifHAPfJKlmDPLSNfnAGUnfjrldDVZBqu+loPeBqMR3jMP7f/sUoeczIBfdcx+vvcjhNd9LkmmhWmrXsfhw5+2XAvAtaxgh+6cXZbRjbDpDYuBuoD4SnO/r4RZZkmoTIMB5dPSR1OWEMe+9V5zow="
         val json = CloudRequest.decrypt(encrypted, "AAECAwQFBgcICQoLDA0ODw==", "oKGio6SlpqcBmU6A")
-        assertEquals("{\"code\":0,\"result\":{\"list\":[{\"name\":\"Xiaomi Smart Band 10\",\"model\":\"xmb10\",\"detail\":{\"mac\":\"AA:BB:CC:DD:EE:FF\",\"auth_key\":\"000102030405060708090a0b00c0d0e0f\"}}]}}".replace("0b0b", "0b"), json)
+        assertEquals("{\"code\":0,\"result\":{\"list\":[{\"name\":\"Xiaomi Smart Band 10\",\"model\":\"xmb10\",\"detail\":{\"mac\":\"AA:BB:CC:DD:EE:FF\",\"auth_key\":\"000102030405060708090a0b0c0d0e0f\"}}]}}", json)
     }
 }

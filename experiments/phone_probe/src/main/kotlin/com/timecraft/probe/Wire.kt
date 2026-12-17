@@ -1,5 +1,8 @@
 package com.timecraft.probe
 
+import club.touchtech.openmemeband.protocol.transport.Crc16
+import club.touchtech.openmemeband.protocol.transport.FrameType
+import club.touchtech.openmemeband.protocol.transport.SppV2Frame
 import java.io.ByteArrayOutputStream
 
 // The band's wire format, pure Kotlin (docs/research/band10-bt-protocol.md §1, §3.2).
@@ -10,17 +13,10 @@ private fun le16(v: Int) = bytes(v and 0xFF, v shr 8 and 0xFF)
 private fun ByteArray.u8(i: Int) = this[i].toInt() and 0xFF
 private fun ByteArray.u16(i: Int) = u8(i) or (u8(i + 1) shl 8)
 
-fun crc16(data: ByteArray): Int { // CRC-16/ARC
-    var c = 0
-    for (b in data) {
-        c = c xor (b.toInt() and 0xFF)
-        repeat(8) { c = if (c and 1 != 0) (c ushr 1) xor 0xA001 else c ushr 1 }
-    }
-    return c
-}
+fun crc16(data: ByteArray): Int = Crc16.arc(data)
 
 class Frame(val type: Int, val seq: Int, val data: ByteArray) {
-    fun encode() = bytes(0xA5, 0xA5, type, seq) + le16(data.size) + le16(crc16(data)) + data
+    fun encode() = SppV2Frame(FrameType.entries[type], seq, data).encode()
 
     companion object {
         const val NAK = 0

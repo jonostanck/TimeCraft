@@ -4,6 +4,15 @@ Read with: `phone-backup-routes.md`, `band10-bt-protocol.md`, `xiaomi-cloud-key.
 `docs/operator/phone-test-0.1.md`, `phone-test-0.2.md`. Code: `experiments/phone_probe/` (Kotlin, `build.sh`,
 unit tests, APK in `dist/TimeCraft_Phone_Test_<ver>.apk`), `experiments/backup_probe/` (band side), `tools/bt_vectors.py`.
 
+New lead: OneZeroBit publishes a Notify-specific Android interconnect library and example; see
+`notify-integration.md`. This may simplify a companion-app prototype but requires Notify and does not
+establish automatic face installation. It is not yet verified on the owner's band.
+
+Independent alternative: the MIT-licensed OpenMemeBand project reports on-band-tested login,
+face/RPK installation and quick-app messaging, and documents non-root key import from Mi Fitness logs.
+See `openmemeband.md`; its fresh-band binding is unverified, and the log import is an optional test or
+migration path, not a replacement for the standalone onboarding requirement.
+
 ## Owner's rules
 - The parent bought a band and needs nothing else. No choice of mode: the app finds out whether the band is new,
   or already paired with Mi Fitness, and does the rest with the fewest steps.
@@ -33,9 +42,15 @@ unit tests, APK in `dist/TimeCraft_Phone_Test_<ver>.apk`), `experiments/backup_p
 - Message exchange with the quick app; watchface install (MASS type 16); quick app install (type 64).
 - The route that fetches the key from the Xiaomi cloud: researched in `xiaomi-cloud-key.md`; the model
   that did this session's work was stopped by a safeguard when starting to implement it, so the work
-  continues in another model. `CloudRequest` now implements the encrypted request parameters against
-  local vectors only; no login, network request, or key retrieval has been implemented or tested against
-  Xiaomi. Needs the owner's and a legal review before shipping.
+  continues in another model. `CloudRequest` now implements encrypted request parameters and response
+  decryption against local vectors; `CloudDevices` selects a unique matching address with a valid key.
+  `CloudSession` parses example JSON login responses and restricts redirect hosts; it does not yet read
+  credentials delivered in response headers or cookies. These pieces are not wired into the probe. No
+  login, network request, or key retrieval has been implemented or tested against Xiaomi. Needs the
+  owner's and a legal review before shipping.
+- Upload chunks are prepared by `MassUpload` for types 16 and 64, but are not sent yet. Until the
+  sender streams files, the prototype caps input at 8 MiB to limit memory use. `CloudHttp` is likewise
+  unwired and has connect/read timeouts, but no deadline covering the whole operation.
 
 ## Plan
 1. Run test 0.2 B once a key exists (from the cloud route or a pairing), then check battery, face list,

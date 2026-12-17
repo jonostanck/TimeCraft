@@ -25,7 +25,7 @@ import java.security.MessageDigest
 import kotlin.concurrent.thread
 
 /**
- * Probe 0.3: how does the band want to be paired, and, with the key of an existing pairing, can we log in,
+ * Probe 0.4: how does the band want to be paired, and, with the key of an existing pairing, can we log in,
  * read lists and exchange messages with our quick app? No key is made or changed, nothing is installed.
  * The typed account number and key stay in this screen: not saved, not logged.
  */
@@ -76,7 +76,7 @@ class MainActivity : Activity() {
             i
         }
         setContentView(scroll)
-        log("TC PHONE TEST 0.3, Android ${Build.VERSION.RELEASE}")
+        log("TC PHONE TEST 0.4, Android ${Build.VERSION.RELEASE}")
         registerReceiver(seen, IntentFilter(BluetoothDevice.ACTION_FOUND))
     }
 
