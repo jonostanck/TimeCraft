@@ -35,7 +35,7 @@ function M.new(ctx)
   for j = 1, PER do
     local row = K.panel(list, 12, (j - 1) * ROW_STEP, 'f_row')
     local _, icon = K.cell(row, 4, (RH - CELL) // 2, 'dirt')
-    local name = K.label(row, 50, 16, '', 'left')
+    local name = { K.label(row, 50, 16, '', 'left'), K.label(row, 50, 16, '', 'left', K.text:spaced(0)) }
     local ing = {}
     for k = 1, 3 do
       local clip = P.box(row, 0, RH - SMALL - 5, SMALL, SMALL)
@@ -126,7 +126,9 @@ function M.new(ctx)
           P.opa(row.icon, (can or action == 'owned') and 255 or Widgets.DIM)
           local s = names[out] or out
           if (r.qty or 1) > 1 then s = s .. ' ×' .. r.qty end
-          row.name:set(s)
+          local fits = K.text:width(s) <= RW - 54 -- (letters closer together when a long name would not fit)
+          row.name[1]:set(fits and s or '')
+          row.name[2]:set(fits and '' or s)
           -- ingredients: small icon + count needed; one the bag cannot cover is dimmed
           local n, x = needs(r), 50
           for k, slot in ipairs(row.ing) do

@@ -79,14 +79,13 @@ function M.new(P, assets, text, big, loc, opts)
   -- (owner: the board 8 px lower, the pager 12 px: as much space above the pager as below it)
   P.image(hub, (W - size('m_brand')) // 2, 42, 'm_brand') -- (clear of the screen's rounded top)
   P.box(hub, 14, 88, W - 28, 2, 0x77698D)
-  local tileText = text:spaced(1)
   local TW, TH = size('f_tile')
   self.tiles = {}
   for i = 1, 6 do
     local t = K.panel(hub, 12 + (i - 1) % 2 * (TW + 4), 102 + (i - 1) // 2 * (TH + 8), 'f_tile', 'f_tile_on')
     local tile = { box = t, off = P.image(t, 0, 0, 'f_tile_off'), icon = P.image(t, 22, 10, 'm_academy'),
-      lock = P.image(t, 40, 31, 'm_lock'), dot = P.image(t, 80, 6, 'm_dot'), name = label(t, 46, 63, '', 'center', tileText),
-      lv = label(t, TW - 8, 13, '', 'right', tileText) }
+      lock = P.image(t, 40, 31, 'm_lock'), dot = P.image(t, 80, 6, 'm_dot'), name = label(t, 46, 63, '', 'center'),
+      lv = label(t, TW - 8, 13, '', 'right') }
     P.on(t, 'pressed', function() if not tile.locked then K.paint(t, true) end end)
     for _, ev in ipairs({ 'released', 'lost' }) do P.on(t, ev, function() K.paint(t, false) end) end
     P.on(t, 'clicked', function()

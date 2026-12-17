@@ -45,15 +45,18 @@ function M:spaced(n) return setmetatable({ P = self.P, font = self.font, atlas =
 function M:height() return self.font.h end
 
 --- Create a text object. align: 'left' (x is the ink's left edge), 'center' (x is its centre)
---- or 'right' (x is its right edge).
-function M:text(parent, x, y, str, align)
-  local t = { r = self, parent = parent, x = x, y = y, align = align or 'left', glyphs = {} }
+--- or 'right' (x is its right edge). max: a text wider than that is drawn with its letters closer
+--- (no extra spacing) so it still fits.
+function M:text(parent, x, y, str, align, max)
+  local t = { base = self, r = self, parent = parent, x = x, y = y, align = align or 'left', glyphs = {}, max = max }
   t.holder = self.P.box(parent, x, y, 1, self:height())
   -- glyph boxes are pooled and reused (only move/resize/hide: no object deletion on device)
   function t:set(s)
     if s == self.str then return end
     self.str = s
-    local r, P = self.r, self.r.P
+    local r, P = self.base, self.base.P
+    if self.max and r.track > 0 and r:width(s) > self.max then r = r:spaced(0) end
+    self.r = r
     local w = r:width(s)
     local left = self.align == 'center' and (self.x - w // 2) or self.align == 'right' and (self.x - w) or self.x
     P.guard(function() self.holder:set({ x = left, w = math.max(1, w) }) end)

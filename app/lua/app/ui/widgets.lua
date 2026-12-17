@@ -43,9 +43,9 @@ function M.new(P, assets, text, big)
   end
   local function cy(t, y) return y - t.cap[1] - t.cap[2] // 2 end
   --- text centred vertically on ycentre
-  function K.label(parent, x, ycentre, s, align, t)
+  function K.label(parent, x, ycentre, s, align, t, max)
     t = t or text
-    return t:text(parent, x, cy(t, ycentre), s, align or 'center')
+    return t:text(parent, x, cy(t, ycentre), s, align or 'center', max)
   end
   function K.screen()
     local r = P.box(nil, 0, 0, W, H, M.BG)

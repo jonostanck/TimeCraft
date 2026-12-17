@@ -9,7 +9,7 @@ local Text = require('app.ui.pixeltext')
 local Face = require('app.ui.watchface')
 local GameUI = require('app.ui.game')
 
-local text = Text.new(P, font, 'font')
+local text = Text.new(P, font, 'font', 1) -- letters 1 px apart everywhere: easier to read (owner 2026-12-18)
 local layout = require('app.content.layout')
 local big = Text.new(P, require('app.content.font_big'), 'font_big')
 local date = Text.new(P, require('app.content.font_date'), 'font_date')

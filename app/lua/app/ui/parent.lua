@@ -26,8 +26,8 @@ function M.new(ctx)
   local city, again = nil, 0
   local self = {}
   local label, size = K.label, K.size
-  local function muted(parent, x, y, s, align)
-    local l = label(parent, x, y, s, align or 'left')
+  local function muted(parent, x, y, s, align, max) -- (max: the room it has, see pixeltext)
+    local l = label(parent, x, y, s, align or 'left', nil, max)
     l:opa(MUTED)
     return l
   end
@@ -126,7 +126,7 @@ function M.new(ctx)
     local r = row(panel, 102 + (i - 1) * 72, 'f_row_64', function() self[part](self) end)
     P.image(r.box, 10, 16, 'p_' .. part)
     label(r.box, 50, 21, L[part][1], 'left')
-    panelSub[part] = muted(r.box, 50, 44, L[part][2])
+    panelSub[part] = muted(r.box, 50, 44, L[part][2], 'left', 118)
     P.image(r.box, 172, 25, 'g_more')
   end
   return panel, function() panelSub.time:set(string.format(L.time[2], state.time.budget // 60)) end
@@ -144,13 +144,13 @@ function M.new(ctx)
       P.image(b, 8, 8, g)
       P.on(b, 'clicked', function() change(k * 2 - 3) ctx.persist() end)
     end
-    return muted(r.box, 10, 37, '')
+    return muted(r.box, 10, 37, '', 'left', 96)
   end
   -- a row with a switch at its right end (flip: turns the setting over); fn: a tap on the rest of it
   local function switch(scr, y, name, flip, fn)
     local r = row(scr, y, 'f_row_56', fn)
     label(r.box, 10, 17, name, 'left')
-    r.sub = muted(r.box, 10, 38, '')
+    r.sub = muted(r.box, 10, 38, '', 'left', 123)
     local hit = P.box(r.box, 120, 0, 68, 56)
     r.sw = P.image(hit, 18, 17, 'switch_off')
     P.on(hit, 'clicked', function() flip() ctx.persist() self:time() end)
@@ -269,7 +269,7 @@ function M.new(ctx)
   for i = 1, 7 do
     local x = 26 + (i - 1) * 23
     local b = { bar = P.box(week, x, 278, 16, 0, 0x5E9E3A), n = label(week, x + 8, 0, '', 'center'),
-      day = muted(week, x + 8, 294, '', 'center') }
+      day = muted(week, x + 8, 294, '', 'center', 18) }
     b.top = P.box(b.bar, 0, 0, 16, 2, 0x8BD15A)
     bars[i] = b
   end
@@ -284,7 +284,7 @@ function M.new(ctx)
     local r = row(list, 140 + (j - 1) * 40, 'f_row_38')
     r.icon = P.image(r.box, 8, 5, 'mini_academy')
     r.name = label(r.box, 44, 11, '', 'left')
-    r.sub = muted(r.box, 44, 26, '')
+    r.sub = muted(r.box, 44, 26, '', 'left', 134)
     r.n = label(r.box, 178, 11, '', 'right') -- by the short name: room for 7 digits (steps from the start)
     srows[j] = r
   end
@@ -366,7 +366,7 @@ function M.new(ctx)
   local function arow(i, name, fn)
     local r = row(ac, 102 + (i - 1) * 64, 'f_row_56', fn)
     r.name = label(r.box, 10, 19, name, 'left')
-    r.sub = muted(r.box, 10, 39, '')
+    r.sub = muted(r.box, 10, 39, '', 'left', 154)
     P.image(r.box, 170, 21, 'g_more')
     return r
   end
