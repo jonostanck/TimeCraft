@@ -1,6 +1,6 @@
 -- TimeCraft watchface entry (Xiaomi Smart Band 10, Lua 5.4 + luavgl).
 -- Built into one file by tools/bundle.lua: modules arrive through package.preload.
-local VERSION = '0.6.24'
+local VERSION = '0.7.0'
 local P = require('app.platform')
 local assets = require('app.content.assets')
 local font = require('app.content.font')
@@ -12,9 +12,11 @@ local GameUI = require('app.ui.game')
 local text = Text.new(P, font, 'font')
 local layout = require('app.content.layout')
 local big = Text.new(P, require('app.content.font_big'), 'font_big')
+local date = Text.new(P, require('app.content.font_date'), 'font_date')
+local steps = Text.new(P, require('app.content.font_steps'), 'font_steps')
 -- the look comes from the save (apply_look below); tests and the simulator may preview other looks through TC_LOOK
 local look = rawget(_G, 'TC_LOOK')
-local face = Face.new(P, layout, assets, text, loc, { big = big, look = look })
+local face = Face.new(P, layout, assets, text, loc, { big = big, date = date, steps = steps, look = look })
 local anim
 local GameD = require('app.domain.game')
 -- the face shows what the game holds (owner v0.6.10: the hero's armour, his pet and the world he
@@ -26,32 +28,19 @@ local function apply_look(g)
   face:set_look(l)
 end
 local game
--- three sizes (owner v0.6.12): Jersey 20 big, Jersey 10, and Geist Pixel for small, longer texts
+-- two text fonts (owner v0.7.0: no third one): Jersey 20 big, Jersey 10
 game = GameUI.new(P, assets, text, big, loc, {
-  small = Text.new(P, require('app.content.font_xs'), 'font_xs'),
   face = face,
   on_open = function() P.pause(anim) end,
   on_close = function() apply_look(game) P.resume(anim) end,
 })
 apply_look(game)
 
-P.on(face.play, 'pressed', function()
-  if face.resting then return end
-  P.visible(face.playDown, true) P.visible(face.playUp, false)
-end)
-local function release()
-  if face.resting then return end
-  P.visible(face.playDown, false) P.visible(face.playUp, true)
-end
-P.on(face.play, 'released', release)
-P.on(face.play, 'lost', release)
-P.on(face.play, 'clicked', function()
-  release()
-  game:open()
-end)
+P.on(face.play, 'clicked', function() game:open() end)
 
 -- data: dataman on the band; os.date fallback keeps desktop runs alive
-local MAP = { dateDay = 'day', dateMonth = 'month', healthStepCount = 'steps', systemStatusBattery = 'batt' }
+local MAP = { dateDay = 'day', dateMonth = 'month', healthStepCount = 'steps', systemStatusBattery = 'batt',
+  systemStatusCharge = 'charge' } -- charging: unverified on the band (Mi Band 8 Pro source list)
 local raw = {}
 local function on_data(name, v)
   raw[name] = v
@@ -65,7 +54,7 @@ local function on_data(name, v)
   if d.min then game:refresh_face() end -- the break may have ended
 end
 local subscribed = P.subscribe(face.root, { 'timeHourHigh', 'timeHourLow', 'timeMinuteHigh', 'timeMinuteLow',
-  'dateDay', 'dateMonth', 'healthStepCount', 'systemStatusBattery' }, on_data)
+  'dateDay', 'dateMonth', 'healthStepCount', 'systemStatusBattery', 'systemStatusCharge' }, on_data)
 if not subscribed then
   local t = os.date('*t')
   face:update({ hour = t.hour, min = t.min, day = t.day, month = t.month, year = t.year, steps = 0, batt = 100 })

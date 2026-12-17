@@ -1,0 +1,3 @@
+Image 1 is a pixel-art forest picture (1312x1040). Split it into layers: keep ONLY its FOREGROUND, pixel for pixel unchanged in the same places: the whole bottom part (the flat bright grass edge across the full width and the orange-brown soil below it with its hanging roots, down to the bottom edge), and the plants standing on the grass right above it: the ferns and small grass tufts nearest to the viewer, the red mushrooms, the tree stump with the grey stone and the small white flowers.
+Paint everything else solid flat magenta #FF00FF: the sky (already magenta), the big trees with their trunks and crowns, the distant forest, the bushes behind the ferns.
+Keep the exact same pixel art, colours and pixel grid as image 1, no new objects, no text.

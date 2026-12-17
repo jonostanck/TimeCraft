@@ -13,6 +13,7 @@ dm.values.timeHourHigh, dm.values.timeHourLow = hour // 10, hour % 10
 dm.values.timeMinuteHigh, dm.values.timeMinuteLow = min // 10, min % 10
 dm.values.healthStepCount, dm.values.systemStatusBattery = 6482, 82
 dofile(bundle)
+require('app.domain.gate').OFF = os.getenv('TC_GATE_OFF') == '1' -- renders show the break screens
 lvgl.tick(ticks)
 TC_APP.face:update({ emeralds = TC_LOOK.emeralds })
 -- TC_ARMOR=helmet,chest,legs,boots tiers (0-4): the hero dressed as in the game (v0.6.10)
@@ -22,18 +23,47 @@ if os.getenv('TC_ARMOR') then
   for k, slot in ipairs({ 'helmet', 'chestplate', 'leggings', 'boots' }) do a[slot] = t[k] or 0 end
   TC_APP.face:set_look({ armor = a })
 end
+-- TC_PAN=-1|1: the scene panned to its right or left end
+if os.getenv('TC_PAN') then
+  TC_APP.face.pan = tonumber(os.getenv('TC_PAN'))
+  for _ = 1, tonumber(os.getenv('TC_STEPS') or '60') do TC_APP.face:step() end
+end
 local g = TC_APP.game
-if hub == 'facerest' then
+if hub == 'daysleep' or hub == 'nightawake' then -- the parent's bedtime by day: the camp in its day colours;
+  -- awake after dark: the figures in the night's shade
+  TC_APP.face:set_look({ sleep = hub == 'daysleep' and { 700, 800 } or { 1380, 420 } })
+  TC_APP.face:update({ hour = hour, min = min })
+  lvgl.tick(5)
+elseif hub == 'facerest' then
   g.state.time.blocked_until = os.time() + 47 * 60
   g:refresh_face()
 elseif hub == 'rest' then
   TC_NOW = function() return os.time() + 0 end
+  require('app.domain.parent').set_pin(g.state.parent, '1234') -- (the padlock shows once a PIN is set)
   g.state.time.blocked_until = os.time() + 47 * 60
   g:refresh_face()
   TC_APP.face.play:fire(lvgl.EVENT.CLICKED)
+  lvgl.tick(10) -- (the screen slides in)
+elseif hub == 'restpause' or hub == 'restpause2' then -- paused by the parent: until switched off; 2: for an hour
+  local pp = g.state.parent
+  require('app.domain.parent').set_pin(pp, '1234')
+  pp.pause = hub == 'restpause2' and 60 or 0
+  require('app.domain.parent').set_pause(pp, true, os.time())
+  TC_APP.face.play:fire(lvgl.EVENT.CLICKED)
+  lvgl.tick(10)
 elseif hub and hub ~= '-' then
   TC_APP.face.play:fire(lvgl.EVENT.CLICKED)
-  if hub == 'mine' then
+  if hub:match('^hublock') then -- locked tiles (level 2: the farm opens at 3), hublock2: its window
+    require('app.domain.game').ALL_WORLDS_OPEN = false
+    g.state.xp, g.hubPage = 40, 1
+    g:show_hub()
+    lvgl.tick(10)
+    if hub == 'hublock2' then g.tiles[5].box:fire(lvgl.EVENT.CLICKED) end
+  elseif hub:match('^hub') then -- the menu, page hub, hub2, hub3
+    g.hubPage = tonumber(hub:sub(4)) or 1
+    g:show_hub()
+    lvgl.tick(10)
+  elseif hub == 'mine' then
     g.state.mine.grid[6].id, g.state.mine.grid[6].hp = 'stone', 2 -- a cracked cell for the preview
     g.state.mine.grid[7].id, g.state.mine.grid[7].hp = 'coal', 1
     g:show_mine()
@@ -58,6 +88,7 @@ elseif hub and hub ~= '-' then
     g.state.discoveries.cobblestone, g.state.discoveries.iron_ore, g.state.discoveries.coal = true, true, true
     g.state.tools[1].dur = 9
     g.workshop:open()
+    if os.getenv('TC_PAGE') then g.workshop.page = tonumber(os.getenv('TC_PAGE')) g.workshop:paint() end
     if hub == 'craft' then g.workshop:open_recipe(2) end
     if hub == 'repair' then g.workshop:set_tab(2) end
   elseif hub == 'hero' or hub == 'picker' or hub:match('^hero_') then
@@ -76,10 +107,36 @@ elseif hub and hub ~= '-' then
     for _, id in ipairs(set) do G.equip(g.state, require('app.content.mine_blocks').armor[id].slot, id) end
     g.hero:open()
     if hub == 'picker' then g.hero:pick('helmet') end
-  elseif hub == 'worlds' then
-    g.state.xp = 160 -- level 5: the first seven worlds are open
-    g.state.world = 'snow'
+  elseif hub:match('^worlds') then -- level 4 (the board's): the plains home, the forest open; worlds2: page 2, a locked world's window
+    require('app.domain.game').ALL_WORLDS_OPEN = false
+    g.state.xp, g.state.world = 250, 'plains'
     g.worlds:open()
+    if hub == 'worlds2' then
+      g.worlds.page = 2
+      g.worlds:paint()
+      g.worlds.rows[3].box:fire(lvgl.EVENT.CLICKED)
+    end
+  elseif hub:match('^p_') then -- the parent panel: p_<screen>[2] (a sample week, sections off, page 2)
+    local pp, now = g.state.parent, os.time()
+    pp.off.fishing, pp.off.chest, pp.off.market, pp.quiet = true, true, true, true
+    for i, m in ipairs({ 15, 36, 23, 54, 42, 30, 10 }) do
+      local d = require('app.domain.parent').today(pp, now - (7 - i) * 86400)
+      d.play, d.blocks, d.crafted = m * 60, 12 * i, i
+    end
+    require('app.domain.parent').count(pp, 'play', now, 3 * 3600) -- the month, year and all-time records
+    if os.getenv('TC_BIG') then -- the longest counters: 7 digits
+      for _, k in ipairs({ 'lessons', 'blocks', 'wood', 'fish', 'crops', 'steps', 'crafted', 'fed', 'placed', 'gear', 'entries', 'chests', 'quests', 'trophies', 'trades' }) do
+        require('app.domain.parent').count(pp, k, now, 3888888)
+      end
+    end
+    local scr, two = hub:match('^p_(%a+)(2?)$')
+    g:open_parent(function() end)
+    local pu = g.parent
+    if two == '2' then pu.cpage, pu.ppage = 3, tonumber(os.getenv('TC_PAGE') or '2') end
+    pu.period = tonumber(os.getenv('TC_PERIOD') or '2') -- POSTĘPY's period (1 today .. 5 from the start)
+    if scr ~= 'pin' then pu[scr](pu) end
+    if scr == 'continents' and two == '2' then pu:cities() end
+    lvgl.tick(10)
   elseif hub == 'bag2' then
     for _, id in ipairs(require('app.content.mine_blocks').icons) do
       if require('app.content.mine_blocks').by_id[id] then g.state.bag[id] = 3 end

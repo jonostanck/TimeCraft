@@ -8,10 +8,13 @@ local Gate = require('app.domain.gate')
 local Save = require('app.domain.save')
 local Mine = require('app.domain.mine')
 local C = require('app.content.mine_blocks')
+local Rules = require('app.content.rules')
 local Widgets = require('app.ui.widgets')
 local WorkshopUI = require('app.ui.workshop')
 local HeroUI = require('app.ui.hero')
 local WorldsUI = require('app.ui.worlds')
+local ParentUI = require('app.ui.parent')
+local Parent = require('app.domain.parent')
 local Figure = require('app.ui.hero_figure')
 local WF = require('app.content.wf_bands')
 local okSW, SWING = pcall(require, 'app.content.swing') -- swing poses (tools/swing_frames.py)
@@ -23,14 +26,14 @@ local DEPTH_BROWN = 0xC48A4C
 local BAG_PER = 16
 
 function M.new(P, assets, text, big, loc, opts)
-  local W = P.W
+  local W, H = P.W, P.H
   local self = { playing = false, tick = 0 }
-  local K = Widgets.new(P, assets, text, big, opts.small)
+  local K = Widgets.new(P, assets, text, big)
   local label, plaque, size = K.label, K.plaque, K.size
 
   -- ---- state -----------------------------------------------------------------------------
   local store = Save.store({ read = P.read_file, write = P.write_file },
-    P.SAVE_DIR .. 'timecraft_a.sav', P.SAVE_DIR .. 'timecraft_b.sav')
+    P.SAVE_DIR .. P.SAVE_PREFIX .. '_a.sav', P.SAVE_DIR .. P.SAVE_PREFIX .. '_b.sav')
   local loaded = store:load()
   local state = loaded and Game.validate(loaded)
   if not state then
@@ -69,36 +72,34 @@ function M.new(P, assets, text, big, loc, opts)
   local ok, names = pcall(require, 'app.content.names_' .. (loc.id or 'pl')) -- item names (workshop)
   local ctx = { K = K, P = P, loc = loc, state = state, game = self, persist = persist, show = show, names = ok and names or nil }
 
-  -- ---- hub (reference board MY WORLD layout; owner v0.6.12: no world picture, the menu at once):
-  -- header, tiles in two columns (icon above name; the mine, the main activity, is the green one)
-  -- and a wide WORLD tile under them
+  -- ---- hub (owner 2026-12-17, GPT package art/source/menu): the TIME [watch] CRAFT brand, 18 tiles
+  -- (rules.menu) 6 a page on 3 pages; a tile green while pressed, a locked one dimmed with a padlock and
+  -- its level in the top right corner, its name kept (owner); a dot when something good waits
   local hub = K.screen()
-  K.header(hub, 'h_home', loc.my_world)
+  -- (owner: the board 8 px lower, the pager 12 px: as much space above the pager as below it)
+  P.image(hub, (W - size('m_brand')) // 2, 42, 'm_brand') -- (clear of the screen's rounded top)
+  P.box(hub, 14, 88, W - 28, 2, 0x77698D)
+  local tileText = text:spaced(1)
   local TW, TH = size('f_tile')
-  local GRID_Y = 108
-  local function hub_tile(col, row, iconName, str, fn, on)
-    local x, y = 12 + col * (TW + 4), GRID_Y + row * (TH + 8)
-    local t = K.panel(hub, x, y, on and 'f_tile_on' or 'f_tile')
-    local iw, ih = size(iconName)
-    P.image(t, (TW - iw) // 2, 4 + (56 - ih) // 2, iconName)
-    label(t, TW // 2, TH - 16, str, 'center')
-    P.on(t, 'clicked', fn)
+  self.tiles = {}
+  for i = 1, 6 do
+    local t = K.panel(hub, 12 + (i - 1) % 2 * (TW + 4), 102 + (i - 1) // 2 * (TH + 8), 'f_tile', 'f_tile_on')
+    local tile = { box = t, off = P.image(t, 0, 0, 'f_tile_off'), icon = P.image(t, 22, 10, 'm_academy'),
+      lock = P.image(t, 40, 31, 'm_lock'), dot = P.image(t, 80, 6, 'm_dot'), name = label(t, 46, 63, '', 'center', tileText),
+      lv = label(t, TW - 8, 13, '', 'right', tileText) }
+    P.on(t, 'pressed', function() if not tile.locked then K.paint(t, true) end end)
+    for _, ev in ipairs({ 'released', 'lost' }) do P.on(t, ev, function() K.paint(t, false) end) end
+    P.on(t, 'clicked', function()
+      if tile.locked then self:show_locked(tile.m) elseif tile.fn then tile.fn() end
+    end)
+    self.tiles[i] = tile
   end
-  local function wide_tile(row, iconName, str, fn)
-    local y = GRID_Y + row * (TH + 8)
-    local t, ww, wh = K.panel(hub, 12, y, 'f_wide')
-    local iw, ih = size(iconName)
-    local tw = text:width(str)
-    local x0 = (ww - (iw + 10 + tw)) // 2
-    local img = P.image(t, x0, (wh - ih) // 2, iconName)
-    label(t, x0 + iw + 10 + tw // 2, wh // 2, str, 'center')
-    P.on(t, 'clicked', fn)
-    return img, x0, wh
-  end
+  self.hubPage = 1
+  self.hubPager = K.pager(hub, 384, function(p) self.hubPage = p self:show_hub() end)
 
   -- ---- mine: header, mine level + depth bar, 4x5 grid, tool bar ---------------------------
   local mine = K.screen()
-  K.header(mine, 'h_pickaxe', loc.mine)
+  K.header(mine, 'm_mine', loc.mine)
   -- the digging scene (owner v0.6.17, the reference MINE board): the cave wall behind the whole
   -- screen below the header, a lantern on it, the depth over the scene, the hero on the rock
   -- floor, dressed as he is, swinging the tool in his hand at the block just tapped; chips fly.
@@ -170,7 +171,7 @@ function M.new(P, assets, text, big, loc, opts)
 
   -- ---- backpack: materials, 16 per page ---------------------------------------------------
   local bag = K.screen()
-  K.header(bag, 'h_chest', loc.bag)
+  K.header(bag, 'm_backpack', loc.bag)
   self.bagEmpty = label(bag, W // 2, 224, loc.empty)
   self.bagIds = {}
   for _, id in ipairs(C.icons) do
@@ -182,7 +183,7 @@ function M.new(P, assets, text, big, loc, opts)
     local x, y = X0 + col * STEP, 122 + row * 50
     K.panel(bag, x, y, 'f_slot') -- every slot framed, empty ones too (reference INVENTORY)
     local clip, img = K.cell(bag, x, y, 'dirt')
-    local n = label(bag, x + CELL - 2, y + CELL - 8, '', 'right', K.small)
+    local n = label(bag, x + CELL - 2, y + CELL - 8, '', 'right')
     self.bagSlots[j] = { clip = clip, img = img, n = n }
   end
   self.bagPage = 1
@@ -193,23 +194,71 @@ function M.new(P, assets, text, big, loc, opts)
   self.workshop = WorkshopUI.new(ctx)
   self.hero = HeroUI.new(ctx)
   self.worlds = WorldsUI.new(ctx)
+  -- the parent panel: only its shown screen exists (app.ui.parent); exit: where its BACK goes
+  self.parent = ParentUI.new(ctx)
+  function self:open_parent(exit, pass)
+    self.parent:open(function() exit() self.parent:close() end, pass and function() pass() self.parent:close() end)
+  end
+  --- delete a screen built for a while (a frame later: never inside the tap that left it, whose button
+  --- would be deleted under its event)
+  self.drops = {}
+  function self:drop(s)
+    P.visible(s, false)
+    for i, r in ipairs(K.screens) do if r == s then table.remove(K.screens, i) break end end
+    self.drops[#self.drops + 1] = s
+  end
+  local function drop_now()
+    if #self.drops == 0 then return end
+    for _, s in ipairs(self.drops) do P.delete(s) end
+    self.drops = {}
+    pcall(collectgarbage) -- (the browser simulator's Fengari has no GC call)
+  end
 
-  hub_tile(0, 0, 'ui_pickaxe', loc.mine, function() self:show_mine() end, true)
-  hub_tile(1, 0, 'ui_workshop', loc.workshop, function() self.workshop:open() end)
-  hub_tile(0, 1, 'ui_chest', loc.bag, function() self:show_bag() end)
-  hub_tile(1, 1, 'ui_face', loc.hero, function() self.hero:open() end)
-  self.worldIcon, self.worldIconX, self.worldTileH = wide_tile(2, 'badge_plains', loc.world, function() self.worlds:open() end)
+  -- what each tile opens (the others come with their parts of the plan, GAME_RULES 18)
+  local opens = { mine = function() self:show_mine() end, workshop = function() self.workshop:open() end,
+    backpack = function() self:show_bag() end, hero = function() self.hero:open() end, worlds = function() self.worlds:open() end,
+    settings = function() self:open_parent(function() self:show_hub() end) end }
   plaque(hub, 420, loc.back, function() self:close() end)
+  -- (over everything of the hub) a locked tile's window (owner): a tap anywhere closes it
+  self.locked = K.locked(hub, loc)
+  function self:show_locked(m)
+    if state.parent.off[m.id] then
+      self.locked.note('m_' .. m.id, loc.tiles[m.id], loc.parent.off[1], loc.parent.off[2])
+    else
+      self.locked.show('m_' .. m.id, loc.tiles[m.id], m.level, state.xp, Game.xp_for(m.level))
+    end
+  end
 
   -- ---- break screen (PLAY during the cooldown) --------------------------------------------
+  -- the break (sections package v3, board break_pl): the hero and the dog asleep under the tree, when
+  -- play comes back (the time, whole minutes left: no ticking seconds, handoff)
   local rest = K.screen()
-  K.icon(rest, 'icon_rest', W // 2, 84)
-  label(rest, W // 2, 170, loc.rest, 'center', big)
-  label(rest, W // 2, 236, loc.back_at)
-  self.restTime = label(rest, W // 2, 276, '', 'center', big)
-  self.restLeft = label(rest, W // 2, 330, '')
+  K.header(rest, 'icon_break', loc.rest)
+  P.image(rest, 0, 96, 'break_scene')
+  local back = P.box(rest, 0, 300, W, 108) -- when play comes back; nothing here while nobody knows when
+  label(back, W // 2, 12, loc.back_at)
+  P.image(back, 26, 26, 'break_box')
+  P.image(back, 36, 38, 'hourglass_s')
+  self.restTime = label(back, 124, 52, '', 'center', big)
+  self.restLeft = label(back, W // 2, 96, '')
+  local paused = P.box(rest, 0, 300, W, 80) -- paused until switched off: that instead, big
+  for i, s in ipairs(loc.parent.paused) do label(paused, W // 2, 14 + (i - 1) * 27, s, 'center', big) end
+  label(rest, W // 2, 416, loc.rest_tip)
   plaque(rest, 420, loc.back, function() self:hide() end)
   P.on(rest, 'clicked', function() self:hide() end)
+  -- the parent's way in (owner 2026-12-17): the padlock, the PIN, then the menu for this one play; the
+  -- rules stay as set. Only with a PIN set (else a child would set one)
+  local unlock = P.box(rest, 148, 96, 64, 64) -- (a finger's size round the small button)
+  local ub = K.panel(unlock, 22, 10, 'f_pg')
+  P.image(ub, 9, 8, 'm_lock')
+  local function pin_in()
+    self:open_parent(function() show(rest) end, function()
+      Gate.unlock(state.time)
+      self:start()
+      self.passed = true
+    end)
+  end
+  P.on(unlock, 'clicked', pin_in) P.on(ub, 'clicked', pin_in)
 
   -- ---- summary (play time used up) ------------------------------------------------------------
   local sum = K.screen()
@@ -239,18 +288,40 @@ function M.new(P, assets, text, big, loc, opts)
     end
   end
 
-  local function show_rest(until_)
-    self.restTime:set(hhmm(until_))
-    local left = math.max(1, (until_ - P.now() + 59) // 60)
-    self.restLeft:set(string.format(loc.minutes_left, left))
+  local function show_rest(until_, why)
+    P.visible(back, until_ ~= nil)
+    P.visible(paused, not until_)
+    P.visible(unlock, Parent.has_pin(state.parent))
+    self.restTime:set(until_ and hhmm(until_) or '')
+    local left = until_ and math.max(1, (until_ - P.now() + 59) // 60)
+    self.restLeft:set(why and loc.parent.blocked[why] or string.format(loc.minutes_left, left))
     show(rest)
+  end
+  -- when the parent's rule (pause, quiet hours, daily limit) lets play again: quiet hours at their end,
+  -- the limit at midnight, the pause at its end (nil: until the parent switches it off)
+  local function parent_until(why)
+    if why == 'paused' then return state.parent.paused ~= true and state.parent.paused or nil end
+    local d = os.date('*t', P.now())
+    d.hour, d.min, d.sec = why == 'quiet' and state.parent.sleep[2] // 60 or 0, why == 'quiet' and state.parent.sleep[2] % 60 or 0, 0
+    local t = os.time(d)
+    return t > P.now() and t or t + 86400
   end
 
   --- PLAY: the gate decides between the hub and the break screen.
   function self:open()
     if opts.on_open then opts.on_open() end
     local st, until_ = Gate.status(state.time, P.now())
-    if st == 'cooldown' then show_rest(until_) return end
+    local why = Parent.blocked(state.parent, P.now())
+    if why then show_rest(parent_until(why), why) K.slide() return end
+    if st == 'cooldown' then show_rest(until_) K.slide() return end
+    self:start()
+    K.slide()
+  end
+
+  --- play begins: the menu
+  function self:start()
+    self.passed = false -- (true: let in with the parent's PIN: no rule ends this play, the settings ask no PIN)
+    Parent.visit(state.parent, Game.world_index(state), P.now())
     Gate.begin(state.time, P.now())
     Game.session_start(state)
     self.playing = true
@@ -261,13 +332,23 @@ function M.new(P, assets, text, big, loc, opts)
   end
 
   function self:show_hub()
-    -- the WORLD tile shows the badge of the world the hero lives in
-    local id = state.world or 'plains'
-    for _, w in ipairs(Game.worlds(state)) do
-      if w.id == id then
-        local iw, ih = size(w.badge)
-        P.src(self.worldIcon, w.badge)
-        P.move(self.worldIcon, self.worldIconX, (self.worldTileH - ih) // 2)
+    local lv, page = Game.level(state.xp), self.hubPage
+    P.visible(self.locked.box, false)
+    self.hubPager.set(page, (#Rules.menu + 5) // 6)
+    for i, tile in ipairs(self.tiles) do
+      local m = Rules.menu[(page - 1) * 6 + i]
+      P.visible(tile.box, m ~= nil)
+      if m then
+        local off = state.parent.off[m.id] -- switched off by the parent: dimmed with the padlock too
+        local locked = off or not Game.ALL_WORLDS_OPEN and lv < m.level
+        tile.locked, tile.fn, tile.m = locked, opens[m.id], m
+        P.src(tile.icon, 'm_' .. m.id)
+        P.opa(tile.icon, locked and 80 or 255)
+        P.visible(tile.off, locked) P.visible(tile.lock, locked)
+        P.visible(tile.dot, not locked and m.id == 'chest' and #state.chests > 0)
+        tile.name:set(loc.tiles[m.id])
+        tile.name:opa(locked and 140 or 255)
+        tile.lv:set(locked and not off and tostring(m.level) or '')
       end
     end
     show(hub)
@@ -312,7 +393,7 @@ function M.new(P, assets, text, big, loc, opts)
   -- digging scene: chips take the block's colours (base, and its ore's accent)
   local CHIP = { dirt = 0x7B5233, grass_block = 0x5DA130, gravel = 0x8A8580, stone = 0x8C8C8C,
     cobblestone = 0x7E7E7E, oak_log = 0xA87842, coal = 0x2E2E2E, copper_ore = 0xD07A3A, iron_ore = 0xD8B59A,
-    gold_ore = 0xF2C230, diamond = 0x6FE3E0, lapis_lazuli = 0x2E5BC8, redstone = 0xC8352E,
+    gold_ore = 0xF2C230, diamond = 0x6FE3E0, lapis_lazuli = 0x2E5BC8, red_dust = 0xC8352E,
     emerald_ore = 0x3DCB5A, old_coin = 0xE0B040, crystal_star = 0xBFE8FF }
   -- the hero's pose: arm and tool turned for it (rest, up, mid, hit), the whole hero shifted by
   -- dx, dy (he leans into the blow); the arm takes his chestplate's tier, the tool is the one in hand
@@ -447,6 +528,8 @@ function M.new(P, assets, text, big, loc, opts)
       elseif r.depth_up then mine_row(loc.deeper, 26)
       elseif r.new then mine_row(loc.new_find, 22)
       elseif not self.mineMsgUntil then mine_row() end
+      Parent.count(state.parent, 'blocks', P.now())
+      if r.new then Parent.count(state.parent, 'entries', P.now()) end -- a new encyclopedia card
       persist() -- acquired resources persist immediately
       if r.emeralds or r.levels > 0 then wallet_changed() end
     end
@@ -500,6 +583,7 @@ function M.new(P, assets, text, big, loc, opts)
 
   -- leave the game: save, hide every screen, back to the watchface
   local function stop_play()
+    self.passed = false
     if self.playing then
       Gate.exit(state.time, P.now())
       self.playing = false
@@ -508,14 +592,15 @@ function M.new(P, assets, text, big, loc, opts)
     P.pause(self.clock)
   end
 
-  function self:close()
+  function self:close(now)
     stop_play()
-    self:hide()
+    self:hide(now)
   end
 
-  function self:hide()
+  --- back to the face: the panel slides down out of view (now: at once, e.g. the screen went off)
+  function self:hide(now)
     P.pause(self.fx)
-    K.show(nil)
+    if now then K.show(nil) else K.slide(true, function() K.show(nil) end) end
     self.current = nil
     self.summaryUntil = nil
     self:refresh_face()
@@ -524,13 +609,20 @@ function M.new(P, assets, text, big, loc, opts)
 
   --- Screen off or face paused: end play time now (GDD: a sleeping display uses no play time).
   function self:suspend()
-    if self.current then self:close() end
+    if self.current then self:close(true) end
   end
 
   -- 1 s: play time; a new lease is saved, the end of the budget ends the adventure
   self.clock = P.timer(1000, function()
     if not self.playing then return end
-    local st, save = Gate.tick(state.time, P.now())
+    local panel, t = self.parent:shown(), state.time
+    if panel and self.current == panel then -- the parent's settings are not play: no time used, no rule throws him out
+      if t.play_from then t.play_from = t.play_from + 1 end
+      return
+    end
+    local st, save = Gate.tick(t, P.now())
+    Parent.count(state.parent, 'play', P.now()) -- the week's play minutes (POSTĘPY)
+    if not self.passed and Parent.blocked(state.parent, P.now()) then st = 'exhausted' Gate.exit(state.time, P.now()) end -- the limit, quiet hours
     if st == 'exhausted' then
       self.playing = false
       persist()
@@ -546,6 +638,7 @@ function M.new(P, assets, text, big, loc, opts)
   self.fx = P.timer(66, function()
     self.tick = self.tick + 1
     local k = self.tick
+    drop_now()
     for n = #self.flashes, 1, -1 do
       local f = self.flashes[n]
       local age = k - f.t

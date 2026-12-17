@@ -18,7 +18,6 @@ local F = {
 }
 -- buttons (K.button picks the narrowest width class of 96/120/150/188 that fits; only the classes
 -- the screens use are drawn: a missing one fails the build's renders, an unused one the asset lint)
-F.f_btn_back_120 = { 'secondary', 120, 40, 4, 2 } -- BACK (fitted to the word, owner v0.6.19)
 F.f_btn_main_150 = { 'play', 150, 40, 4, 2 } -- MAKE
 F.f_btn_main_188 = { 'play', 188, 40, 4, 2 } -- REPAIR
 return F

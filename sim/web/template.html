@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TimeCraft — symulator</title>
-<meta name="claude:search" content="Symulator pixel-artowej tarczy TimeCraft dla opaski 212x520: zegar z bloków, domek, bohater z pieskiem, przycisk GRAJ. Suwaki godziny, kroków, baterii i przechylenia ręki, klikanie w ekran myszką.">
+<meta name="claude:search" content="Symulator pixel-artowej tarczy TimeCraft dla opaski 212x520: zegar w jednej linii, niebo z chmurami i słońcem, góra i drzewo z paralaksą, chłopiec z pieskiem na trawie. Suwaki godziny, kroków, baterii i przechylenia ręki, klikanie w ekran myszką otwiera grę.">
 <style>
   body { margin: 0; background: #16161c; color: #ddd; font: 14px system-ui, sans-serif; display: flex; gap: 32px; padding: 24px; }
   #band { background: #050507; padding: 18px; border-radius: 140px; box-shadow: 0 0 0 6px #2a2a33; align-self: flex-start; }
@@ -36,21 +36,18 @@
   <input type="range" id="steps" min="0" max="25000" step="1" value="6482">
   <label>Bateria: <span class="val" id="battVal"></span></label>
   <input type="range" id="batt" min="0" max="100" step="1" value="82">
+  <label><input type="checkbox" id="charge"> ładowanie</label>
   <label>Przechylenie ręki: <span class="val" id="tiltVal"></span></label>
   <input type="range" id="tilt" min="-60" max="60" step="1" value="0">
-  <label>Przechylenie przód/tył: <span class="val" id="tiltYVal"></span></label>
-  <input type="range" id="tiltY" min="-60" max="60" step="1" value="0">
   <div class="note">Jak na opasce: tarcza reaguje na zmianę przechylenia, a nieruchoma ręka po kilku sekundach wraca na środek.</div>
-  <label>Świat (tło tarczy)</label>
-  <select id="world"><option value="">jak w grze (wybór: GRAJ → ŚWIAT)</option></select>
-  <div class="note">Świat wybiera się w grze (kafelek ŚWIAT); kolejne otwierają się z poziomem bohatera. Tu można podejrzeć każdy świat od razu.</div>
+  <label>Świat (biom)</label>
+  <select id="biome"><option value="plains" selected>równiny</option><option value="snow">śnieżna tajga</option><option value="jungle">dżungla</option><option value="desert">pustynia</option><option value="ocean">ocean</option><option value="cherry">wiśniowy gaj</option><option value="never">ognista jaskinia</option><option value="endless">gwiezdne wyspy</option><option value="mine">kopalnia</option><option value="lush">bujna jaskinia</option><option value="forest">las</option></select>
   <label>Powiększenie</label>
-  <select id="zoom"><option>2</option><option selected>3</option><option>4</option></select>
+  <select id="zoom"><option selected>1</option><option>2</option></select>
   <label><input type="checkbox" id="mask" checked> kształt ekranu opaski</label>
   <div class="row">
     <button id="screenBtn" class="alt">Wygaś ekran</button>
     <button id="restart" class="alt">Restart tarczy</button>
-    <button id="shot" class="alt">Zapisz PNG</button>
   </div>
   <label>Stan</label>
   <pre id="status"></pre>
@@ -59,7 +56,6 @@
 <script>
 const LUA_SOURCES = /*LUA_SOURCES*/;
 const IMAGES = /*IMAGES*/;
-const WORLDS = /*WORLDS*/;
 document.getElementById('gallery').href = '../gallery/' + location.pathname.split('/').pop();
 const W = 212, H = 520, SCREEN_RADIUS = 106;
 const { lua, lauxlib, lualib, to_luastring } = fengari;
@@ -98,7 +94,6 @@ function boot() {
       luaDo(`package.preload[${JSON.stringify(name)}] = function(...)\n${src}\nend`, name);
     luaDo(`function SIM_main()\n${LUA_SOURCES.main}\nend`, 'main.lua');
     luaDo(LUA_SOURCES.driver, 'driver.lua');
-    if ($('world').value) luaDo(`TC_LOOK = { biome = ${JSON.stringify($('world').value)} }`, 'look');
     const t = $('realtime').checked ? nowMinutes() : +$('time').value, d = new Date();
     call('SIM_start', Math.floor(t / 60), t % 60, d.getDate(), d.getMonth() + 1, +$('steps').value, +$('batt').value);
   } catch (e) { showError(e.message); }
@@ -129,7 +124,7 @@ function draw() {
       ctx.globalAlpha = opa / 255; ctx.fillStyle = '#' + f[5];
       ctx.beginPath(); if (r > 0 && ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fill();
     } else if (f[0] === 'img') {
-      const name = f[3].replace(/^.*\//, '').replace(/\.bin$/, ''), im = imgs[name], c = f.slice(5, 9).map(Number);
+      const name = f[3].replace(/^.*\//, '').replace(/\.(bin|png)$/, ''), im = imgs[name], c = f.slice(5, 9).map(Number);
       if (im) {
         ctx.beginPath(); ctx.rect(c[0], c[1], c[2] - c[0], c[3] - c[1]); ctx.clip();
         ctx.globalAlpha = +f[4] / 255; ctx.drawImage(f.length > 10 ? tinted(name, im, f[9], +f[10]) : im, +f[1], +f[2]);
@@ -147,17 +142,16 @@ function syncControls() {
   if ($('realtime').checked) $('time').value = nowMinutes();
   const t = +$('time').value;
   $('timeVal').textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
-  $('stepsVal').textContent = $('steps').value; $('battVal').textContent = $('batt').value + '%';
   $('time').disabled = $('realtime').checked;
   call('SIM_time', Math.floor(t / 60), t % 60);
+  $('stepsVal').textContent = $('steps').value; $('battVal').textContent = $('batt').value + '%';
   call('SIM_set', 'healthStepCount', +$('steps').value);
   call('SIM_set', 'systemStatusBattery', +$('batt').value);
+  call('SIM_set', 'systemStatusCharge', $('charge').checked ? 1 : 0);
   const deg = +$('tilt').value;
   $('tiltVal').textContent = (deg > 0 ? 'w prawo ' : deg < 0 ? 'w lewo ' : '') + Math.abs(deg) + '°';
-  const degY = +$('tiltY').value;
-  $('tiltYVal').textContent = (degY > 0 ? 'do siebie ' : degY < 0 ? 'od siebie ' : '') + Math.abs(degY) + '°';
-  // right side down = negative x, top toward you = positive y (as on MB10-SensorTest)
-  call('SIM_set_tilt', -9.81 * Math.sin(deg * Math.PI / 180), 9.81 * Math.sin(degY * Math.PI / 180));
+  // right side down = negative x (as on MB10-SensorTest); the face uses only sideways tilt
+  call('SIM_set_tilt', -9.81 * Math.sin(deg * Math.PI / 180), 0);
 }
 
 function pos(ev) {
@@ -166,7 +160,7 @@ function pos(ev) {
 }
 canvas.addEventListener('pointerdown', ev => { if (screenOn) call('SIM_down', ...pos(ev)); });
 canvas.addEventListener('pointerup', ev => { if (screenOn) call('SIM_up', ...pos(ev)); });
-for (const id of ['time', 'steps', 'batt', 'realtime', 'tilt', 'tiltY']) $(id).addEventListener('input', syncControls);
+for (const id of ['time', 'steps', 'batt', 'charge', 'realtime', 'tilt']) $(id).addEventListener('input', syncControls);
 $('zoom').addEventListener('change', () => {
   const z = +$('zoom').value;
   canvas.style.width = W * z + 'px'; canvas.style.height = H * z + 'px';
@@ -176,12 +170,8 @@ $('screenBtn').addEventListener('click', () => {
   screenOn = !screenOn; call('SIM_screen', screenOn);
   $('screenBtn').textContent = screenOn ? 'Wygaś ekran' : 'Włącz ekran';
 });
-for (const [w, n] of Object.entries(WORLDS)) {
-  const o = document.createElement('option'); o.value = w; o.textContent = n; $('world').appendChild(o);
-}
-$('world').addEventListener('change', () => { boot(); syncControls(); });
-$('restart').addEventListener('click', () => { boot(); syncControls(); });
-$('shot').addEventListener('click', () => { const a = document.createElement('a'); a.download = 'timecraft.png'; a.href = canvas.toDataURL(); a.click(); });
+$('biome').addEventListener('change', () => call('SIM_biome', $('biome').value));
+$('restart').addEventListener('click', () => { boot(); syncControls(); call('SIM_biome', $('biome').value); });
 
 Promise.all(Object.entries(IMAGES).map(([n, uri]) => new Promise(ok => { const i = new Image(); i.onload = ok; i.onerror = ok; i.src = uri; imgs[n] = i; })))
   .then(() => {

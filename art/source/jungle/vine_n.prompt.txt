@@ -1,0 +1,2 @@
+Image 1 is a sprite sheet of four animation frames of one jungle vine by DAY. Image 2 shows the SAME vine at NIGHT (a crop from the night picture; the dark blue around it is not part of the vine). Redraw image 1 as its night version: EXACTLY the same four frames, the same shapes, sizes, positions, bends and leaves, pixel for pixel, only coloured like the vine in image 2 (its night greens and outline). Fully transparent background, no text.
+(image 2: tree_n.png's own vine, crop 90x250+405+325, 4x)

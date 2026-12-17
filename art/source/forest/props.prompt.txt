@@ -1,0 +1,5 @@
+Image 1 is a pixel-art forest scene: use exactly its style, colours and its pixel size (hard square pixels, each art pixel 8x8 px of this picture). Draw a sprite sheet on a fully transparent background, each item separate with wide empty gaps, no ground, no shadow, no text, no characters:
+1) a wild BEEHIVE hanging under a tree branch: a rounded golden-brown hive with a few horizontal layers and a small dark entrance hole near its bottom, a short piece of the brown branch on top it hangs from; small: about 12 art pixels wide and 15 tall;
+2) a small patch of WILDFLOWERS: a few short green stems and leaves with small flowers (pink, white and yellow), about 22 art pixels wide and 9 tall;
+3) another, different small patch of WILDFLOWERS (purple, white and yellow), about 18 art pixels wide and 8 tall.
+Chunky 16-bit pixel art, flat colours, a dark outline like the scene, no anti-aliasing, no blur.

@@ -3,7 +3,9 @@ package.path = 'app/lua/?.lua;' .. package.path
 local C = require('app.content.mine_blocks')
 local Mine = require('app.domain.mine')
 local Gate = require('app.domain.gate')
+Gate.OFF = false -- the break itself is tested (testing builds switch it off)
 local Save = require('app.domain.save')
+local Rules = require('app.content.rules')
 local function eq(a, b, msg) assert(a == b, (msg or '') .. ': expected ' .. tostring(b) .. ', got ' .. tostring(a)) end
 
 -- ---- mine: tool rules ------------------------------------------------------------------
@@ -46,10 +48,10 @@ eq(s.mine.mined, 1)
 s.mine.grid[2] = { id = 'diamond', hp = 6, next = 'dirt' }
 r = Mine.hit(s, 2, 'wooden_pickaxe')
 eq(r.kind, 'blocked') eq(r.tier, 'iron') eq(s.mine.grid[2].hp, 6)
--- emerald ore is an ore item in the bag (GDD: refining makes currency, no double counting)
+-- the emerald ore (rare, items.md): straight into the wallet, never an item in the bag
 s.mine.grid[3] = { id = 'emerald_ore', hp = 1, next = 'dirt' }
 r = Mine.hit(s, 3, 'iron_pickaxe')
-eq(s.wallet, 0) eq(s.bag.emerald_ore, 1)
+eq(s.wallet, 1) eq(s.bag.emerald_ore, nil)
 -- the mine never generates blocks the player's tools cannot mine
 s = state()
 for _ = 1, 300 do
@@ -217,12 +219,19 @@ for _ = 1, 400 do
 end
 assert(seen.iron_ore or seen.lapis_lazuli, 'stone tier unlocks iron and lapis')
 assert(not seen.diamond, 'diamond still needs an iron pickaxe')
--- smelting and refining (crafting gives XP: a new level may add its emeralds)
-gs.bag.iron_ore, gs.bag.coal, gs.bag.emerald_ore = 1, 1, 1
+assert(not seen.oak_log, 'logs never come from the mine (DRWAL)')
+-- smelting (crafting gives XP, never emeralds)
+gs.bag.iron_ore, gs.bag.coal = 1, 1
 eq(Game.craft(gs, R.craft_iron_ingot), 'crafted') eq(gs.bag.iron_ingot, 1) eq(gs.bag.iron_ore, nil)
-local w0 = gs.wallet
-local _, _, ups = Game.craft(gs, R.refine_emerald)
-eq(gs.wallet, w0 + 1 + ups * C.LEVEL_REWARD) eq(gs.bag.emerald_ore, nil)
+-- an old save: redstone becomes red dust, an emerald ore in the bag an emerald
+do
+  local old = Game.snapshot(Game.new_state(5))
+  old.bag.redstone, old.bag.emerald_ore, old.wallet = 2, 3, 1
+  old.mine.grid[2].id = 'redstone'
+  local v = Game.validate(old)
+  assert(v, 'renamed ids load')
+  eq(v.bag.red_dust, 2) eq(v.bag.redstone, nil) eq(v.wallet, 4) eq(v.mine.grid[2].id, 'red_dust')
+end
 -- repair caps at max
 local axe = Game.active(gs, 'axe') axe.dur = 29 gs.bag.oak_planks = 1
 Game.repair(gs, axe) eq(axe.dur, 30)
@@ -237,7 +246,7 @@ for _, r in ipairs(C.recipes) do
   end
   assert(C.icon_index[r.tool or r.armor or r.output], 'icon for ' .. r.id)
 end
-eq(#C.recipes, 32, '4 items + 12 tools + 16 armour pieces')
+eq(#C.recipes, 31, '3 items + 12 tools + 16 armour pieces')
 
 -- ---- armour (v0.6): crafted once, put on when better, cosmetic ------------------------------
 gs = Game.new_state(9)
@@ -252,22 +261,27 @@ assert(Game.equip(gs, 'helmet', nil)) eq(gs.equip.helmet, nil, 'armour can be ta
 eq(Game.equip(gs, 'helmet', 'iron_helmet'), false, 'not owned')
 eq(Game.equip(gs, 'boots', 'stone_helmet'), false, 'wrong slot')
 
--- ---- experience: levels, rewards, mine levels ------------------------------------------------
-eq(Game.level(0), 1) eq(Game.level(9), 1) eq(Game.level(10), 2) eq(Game.level(29), 2) eq(Game.level(30), 3)
-local lv, into, need = Game.level(35) eq(lv, 3) eq(into, 5) eq(need, 30)
+-- ---- experience: levels (35 x L, GAME_RULES 5), level chests, mine levels --------------------
+eq(Game.level(0), 1) eq(Game.level(34), 1) eq(Game.level(35), 2) eq(Game.level(104), 2) eq(Game.level(105), 3)
+eq(Game.level(350), 5) eq(Game.level(1575), 10) eq(Game.level(6650), 20) eq(Game.level(15225), 30)
+local lv, into, need = Game.level(130) eq(lv, 3) eq(into, 25) eq(need, 105)
 gs = Game.new_state(11)
 Game.session_start(gs)
-eq(Game.add_xp(gs, 9), 0) eq(gs.wallet, 0)
-eq(Game.add_xp(gs, 25), 2, 'two levels at once') eq(gs.wallet, 2 * C.LEVEL_REWARD) eq(gs.session.xp, 34)
+eq(Game.add_xp(gs, 34), 0) eq(#gs.chests, 0)
+eq(Game.add_xp(gs, 71), 2, 'two levels at once') eq(gs.session.xp, 105)
+eq(gs.chests[1], 2) eq(gs.chests[2], 3, 'a level chest for each new level') eq(gs.wallet, 0, 'levels give no emeralds')
+eq(Game.validate((Save.decode(Save.encode(Game.snapshot(gs), 1)))).chests[2], 3, 'chests to open are saved')
 gs = Game.new_state(12)
 gs.tool = 'shovel'
 gs.discoveries.dirt = true
 gs.mine.mined = Mine.DEPTH_STEP - 1
+gs.stats.blocks = Rules.xp.gather_every - 1
 gs.mine.grid[1] = { id = 'dirt', hp = 2, next = 'dirt' }
 local lv0 = Game.mine_level(gs)
 r = Game.mine_hit(gs, 1)
-eq(r.depth_up, lv0 + 1, 'a new mine level') eq(r.xp, C.XP.block + C.XP.depth)
+eq(r.depth_up, lv0 + 1, 'a new mine level') eq(r.xp, Rules.xp.gather + Rules.xp.depth, 'the 10th block and a mine level')
 local ml, mi, mn = Game.mine_level(gs) eq(ml, 2) eq(mi, 0) eq(mn, Mine.DEPTH_STEP)
+r = Game.mine_hit(gs, 1) eq(r.kind, 'break') eq(r.xp, 0, 'the other nine blocks give none')
 
 -- ---- migration of a v0.4 save (version 1) ---------------------------------------------------
 local v1 = { version = 1, wallet = 5, bag = { dirt = 3 }, discoveries = { dirt = true }, tool = 'wooden_shovel',
@@ -276,7 +290,7 @@ local v1 = { version = 1, wallet = 5, bag = { dirt = 3 }, discoveries = { dirt =
 Mine.new(v1, 5)
 local m = Game.validate(v1)
 assert(m, 'v1 save migrates')
-eq(m.version, 3) eq(m.wallet, 5) eq(m.bag.dirt, 3) eq(#m.tools, 3) eq(m.tools[2].id, 'wooden_shovel')
+eq(m.version, 4) eq(m.wallet, 5) eq(m.bag.dirt, 3) eq(#m.tools, 3) eq(m.tools[2].id, 'wooden_shovel')
 eq(m.tools[2].dur, 30) eq(m.tool, 'shovel') eq(m.stats.crafted, 0)
 eq(Game.active(m, 'shovel'), m.tools[2], 'migrated tools are carried')
 
@@ -288,7 +302,7 @@ v2.mine = { rng = 5, grid = {}, mined = 30, depth = 2, since_new = 0 }
 for i = 1, 24 do v2.mine.grid[i] = { id = 'dirt', hp = 2, next = 'stone' } end
 m = Game.validate(v2)
 assert(m, 'v2 save migrates')
-eq(m.version, 3) eq(#m.mine.grid, Mine.CELLS) eq(m.xp, 0) eq(m.mine.depth, 2)
+eq(m.version, 4) eq(#m.mine.grid, Mine.CELLS) eq(m.xp, 0) eq(m.mine.depth, 2) eq(#m.chests, 0)
 eq(Game.active(m, 'pickaxe').id, 'wooden_pickaxe', 'the best unbroken pickaxe is carried')
 eq(Game.active(m, 'axe').id, 'wooden_axe') eq(Game.active(m, 'shovel'), nil)
 -- a save pointing at something not owned drops it
@@ -315,13 +329,19 @@ print('v0.8 save migration OK')
 -- ---- worlds and the look the watchface shows (v0.6.10) -----------------------------------
 do
   local G = require('app.domain.game')
+  assert(G.ALL_WORLDS_OPEN and G.world_open(G.new_state(7), 'endless'), 'testing builds: every world open')
+  G.ALL_WORLDS_OPEN = false -- the level locks
   local s = G.new_state(7)
   eq(G.look(s).biome, 'plains', 'a new hero lives in the plains')
-  assert(G.world_open(s, 'forest') and G.world_open(s, 'mine'), 'forest and mine open from the start')
-  assert(not G.world_open(s, 'lush') and not G.set_world(s, 'lush'), 'lush caves wait for level 2')
+  assert(G.world_open(s, 'plains') and not G.world_open(s, 'forest'), 'only the plains at the start')
   assert(not G.world_open(s, 'atlantis'), 'unknown world')
+  s.xp = 105 -- level 3
   assert(G.set_world(s, 'forest')) eq(s.world, 'forest')
-  s.xp = 10 -- level 2
+  assert(not G.world_open(s, 'mine') and not G.set_world(s, 'lush'), 'the caves wait for level 5, the lush caves for 7')
+  local opens = {}
+  for _, w in ipairs(G.worlds(s)) do opens[#opens + 1] = w.id .. w.level end
+  eq(table.concat(opens, ' '), 'plains1 forest3 mine5 lush7 snow9 jungle11 desert13 ocean15 cherry17 never20 endless24')
+  s.xp = 735 -- level 7
   assert(G.set_world(s, 'lush')) eq(G.look(s).biome, 'lush')
   assert(G.set_world(s, 'plains')) eq(s.world, nil, 'the plains are stored as nil (old saves)')
   -- armour tiers in the look; same_look decides the watchface refresh
@@ -338,5 +358,6 @@ do
   local cur = 0
   for _, w in ipairs(G.worlds(v)) do if w.current then cur = cur + 1 eq(w.id, 'plains') end end
   eq(cur, 1, 'one current world')
+  G.ALL_WORLDS_OPEN = true
 end
 print('worlds OK')

@@ -6,6 +6,7 @@
 --          shows the material one repair uses and how many the player has, and REPAIR (or FULL).
 local Game = require('app.domain.game')
 local Workshop = require('app.domain.workshop')
+local Parent = require('app.domain.parent')
 local C = require('app.content.mine_blocks')
 local Widgets = require('app.ui.widgets')
 local M = {}
@@ -21,7 +22,7 @@ function M.new(ctx)
   local self = { tab = 1, page = 1 }
   local scr = K.screen()
   self.screen = scr
-  self.title = K.header(scr, 'h_workshop', loc.workshop)
+  self.title = K.header(scr, 'm_workshop', loc.workshop)
   self.tabs = K.tabs(scr, { 'h_workshop', 'hdr_repair' }, function(k) self:set_tab(k) end)
   local X0 = (W - (4 * STEP - 2)) // 2
 
@@ -34,13 +35,13 @@ function M.new(ctx)
   for j = 1, PER do
     local row = K.panel(list, 12, (j - 1) * ROW_STEP, 'f_row')
     local _, icon = K.cell(row, 4, (RH - CELL) // 2, 'dirt')
-    local name = { [K.text] = K.label(row, 52, 16, '', 'left', K.text), [K.small] = K.label(row, 52, 16, '', 'left', K.small) }
+    local name = K.label(row, 50, 16, '', 'left')
     local ing = {}
     for k = 1, 3 do
       local clip = P.box(row, 0, RH - SMALL - 5, SMALL, SMALL)
-      ing[k] = { clip = clip, img = P.image(clip, 0, 0, 'icons_s'), n = K.label(row, 0, RH - 5 - SMALL // 2, '', 'left', K.small) }
+      ing[k] = { clip = clip, img = P.image(clip, 0, 0, 'icons_s'), n = K.label(row, 0, RH - 5 - SMALL // 2, '', 'left') }
     end
-    local chev = P.image(row, RW - 10 - cw, (RH - ch) // 2, 'g_chev')
+    local chev = P.image(row, RW - 10 - cw, RH - 5 - (SMALL + ch) // 2, 'g_chev')
     self.rows[j] = { box = row, icon = icon, name = name, ing = ing, chev = chev }
     P.on(row, 'clicked', function() self:open_recipe(j) end)
   end
@@ -123,14 +124,11 @@ function M.new(ctx)
           local action, can = Workshop.offer(state, r)
           K.set_icon(row.icon, out)
           P.opa(row.icon, (can or action == 'owned') and 255 or Widgets.DIM)
-          -- the name in the row font, or the small one when it would run into the chevron
           local s = names[out] or out
           if (r.qty or 1) > 1 then s = s .. ' ×' .. r.qty end
-          local fits = K.text:width(s) <= RW - 52 - 22
-          row.name[K.text]:set(fits and s or '')
-          row.name[K.small]:set(fits and '' or s)
+          row.name:set(s)
           -- ingredients: small icon + count needed; one the bag cannot cover is dimmed
-          local n, x = needs(r), 52
+          local n, x = needs(r), 50
           for k, slot in ipairs(row.ing) do
             local inp = r.inputs[k]
             P.visible(slot.clip, inp ~= nil)
@@ -139,7 +137,7 @@ function M.new(ctx)
               P.move(slot.img, -(C.icon_index[inp[1]] or 0) * SMALL)
               P.opa(slot.img, (state.bag[inp[1]] or 0) >= n[k] and 255 or Widgets.DIM)
               place(slot.n, x + SMALL + 2, tostring(n[k]))
-              x = x + SMALL + 2 + K.small:width(tostring(n[k])) + 8
+              x = x + SMALL + 2 + K.text:width(tostring(n[k])) + 8
             else
               slot.n:set('')
             end
@@ -224,8 +222,14 @@ function M.new(ctx)
     if not game.playing or game:debounced() then return end
     local r = self.recipe
     if not r then return end
+    local id = r.tool or r.armor or r.output
+    local new = id ~= 'wallet' and not state.discoveries[id]
     local done, made, ups = Game.craft(state, r)
     if not done then return end
+    -- the parent's counters (POSTĘPY): things made, armour and tools, new encyclopedia cards
+    for k, yes in pairs({ crafted = true, gear = r.tool or r.armor, entries = new }) do
+      if yes then Parent.count(state.parent, k, P.now()) end
+    end
     ctx.persist() -- crafting is atomic and saved at once
     for j = 1, PER do
       if self.shown[(self.page - 1) * PER + j] == r then P.move(self.flash, 16, (j - 1) * ROW_STEP + 4) end

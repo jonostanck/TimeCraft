@@ -8,14 +8,15 @@ M.SLOTS = { 'helmet', 'chestplate', 'leggings', 'boots' } -- top to bottom (mask
 
 --- @param bands table generated <prefix>_bands.lua { w, h, <slot> = { y, h } }
 --- @param armor table|nil slot -> tier (0 = none)
-function M.new(P, parent, x, y, bands, prefix, armor)
+--- @param suffix string|nil image name suffix ('_n': the figure's night look)
+function M.new(P, parent, x, y, bands, prefix, armor, suffix)
   local self = { w = bands.w, h = bands.h, clips = {}, imgs = {}, y = y, lift = 0, breath = 0 }
   self.box = P.box(parent, x, y, bands.w, bands.h)
   for _, slot in ipairs(M.SLOTS) do
     local b = bands[slot]
     local clip = P.box(self.box, 0, b[1], bands.w, b[2])
     self.clips[slot] = { o = clip, y = b[1] }
-    self.imgs[slot] = P.image(clip, 0, 0, prefix .. '_band_' .. slot)
+    self.imgs[slot] = P.image(clip, 0, 0, prefix .. '_band_' .. slot .. (suffix or ''))
   end
   --- show the worn tiers
   function self:set(a)

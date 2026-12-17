@@ -1,0 +1,278 @@
+{
+  "version": 7,
+  "screen_px": [
+    212,
+    520
+  ],
+  "style": "game icons and tile art remain strictly 2×2 device-pixel art; header logo alone uses refined angular typography and fine native-pixel details",
+  "header_rule_y": 80,
+  "brand": {
+    "wordmark": "TIMECRAFT",
+    "layout": "horizontal; watch emblem between TIME and CRAFT, no handwritten prefix",
+    "header_file": "boards/brand_header.png",
+    "header_screen_px": [
+      212,
+      92
+    ],
+    "logo_file": "icons/timecraft_logo.png",
+    "logo_screen_px": [
+      23,
+      32
+    ],
+    "logo_xy": [
+      85,
+      26
+    ],
+    "wordmark_font": "Oxanium Bold",
+    "wordmark_font_size_px": 26,
+    "logo_antialias": true,
+    "note": "Header is already at 1× native screen size, transparent, do not apply 2× pixel scaling. Use complete brand_header.png for exact placement."
+  },
+  "tile_px": [
+    92,
+    80
+  ],
+  "corner_radius_px": 8,
+  "grid_origin_px": [
+    12,
+    94
+  ],
+  "gap_px": [
+    4,
+    8
+  ],
+  "grid_bottom_y_exclusive": 350,
+  "pager_y": 372,
+  "back_y": 440,
+  "icon_canvas_art_px": [
+    24,
+    22
+  ],
+  "icon_scale": 2,
+  "icon_filter": "nearest",
+  "padlock_art_px": [
+    6,
+    7
+  ],
+  "dot_art_px": [
+    4,
+    4
+  ],
+  "font": {
+    "labels": "Jersey 10",
+    "label_size_px": 19,
+    "title": "Oxanium Bold (rasterized in header only)",
+    "title_size_px": 26,
+    "tracking_px": 1,
+    "color": "white",
+    "shadow_px": [
+      1,
+      1
+    ],
+    "antialias": false
+  },
+  "tiles": [
+    {
+      "id": "01_academy",
+      "pl": "AKADEMIA",
+      "en": "ACADEMY",
+      "index": 1,
+      "page": 1,
+      "icon_file": "icons/01_academy.png",
+      "opens": "learning games"
+    },
+    {
+      "id": "02_mine",
+      "pl": "KOPALNIA",
+      "en": "MINE",
+      "index": 2,
+      "page": 1,
+      "icon_file": "icons/02_mine.png",
+      "opens": "mining grid"
+    },
+    {
+      "id": "03_woods",
+      "pl": "LAS",
+      "en": "WOODS",
+      "index": 3,
+      "page": 1,
+      "icon_file": "icons/03_woods.png",
+      "opens": "woodcutting grid"
+    },
+    {
+      "id": "04_fishing",
+      "pl": "ŁOWISKO",
+      "en": "FISHING",
+      "index": 4,
+      "page": 1,
+      "icon_file": "icons/04_fishing.png",
+      "opens": "fishing grid"
+    },
+    {
+      "id": "05_farm",
+      "pl": "FARMA",
+      "en": "FARM",
+      "index": 5,
+      "page": 1,
+      "icon_file": "icons/05_farm.png",
+      "opens": "farm plots"
+    },
+    {
+      "id": "06_walk",
+      "pl": "SPACER",
+      "en": "WALK",
+      "index": 6,
+      "page": 1,
+      "icon_file": "icons/06_walk.png",
+      "opens": "today’s walk and trip finds"
+    },
+    {
+      "id": "07_workshop",
+      "pl": "WARSZTAT",
+      "en": "WORKSHOP",
+      "index": 7,
+      "page": 2,
+      "icon_file": "icons/07_workshop.png",
+      "opens": "crafting, furnace, repair"
+    },
+    {
+      "id": "08_backpack",
+      "pl": "PLECAK",
+      "en": "BACKPACK",
+      "index": 8,
+      "page": 2,
+      "icon_file": "icons/08_backpack.png",
+      "opens": "bag"
+    },
+    {
+      "id": "09_pets",
+      "pl": "ZWIERZAKI",
+      "en": "PETS",
+      "index": 9,
+      "page": 2,
+      "icon_file": "icons/09_pets.png",
+      "opens": "animals and eggs"
+    },
+    {
+      "id": "10_home",
+      "pl": "DOM",
+      "en": "HOME",
+      "index": 10,
+      "page": 2,
+      "icon_file": "icons/10_home.png",
+      "opens": "build house / interior"
+    },
+    {
+      "id": "11_hero",
+      "pl": "BOHATER",
+      "en": "HERO",
+      "index": 11,
+      "page": 2,
+      "icon_file": "icons/11_hero.png",
+      "opens": "outfits, armour, weapon"
+    },
+    {
+      "id": "12_worlds",
+      "pl": "ŚWIATY",
+      "en": "WORLDS",
+      "index": 12,
+      "page": 2,
+      "icon_file": "icons/12_worlds.png",
+      "opens": "choose world, mob and house"
+    },
+    {
+      "id": "13_chest",
+      "pl": "SKRZYNIA",
+      "en": "CHEST",
+      "index": 13,
+      "page": 3,
+      "icon_file": "icons/13_chest.png",
+      "opens": "daily and level chests"
+    },
+    {
+      "id": "14_quests",
+      "pl": "ZADANIA",
+      "en": "QUESTS",
+      "index": 14,
+      "page": 3,
+      "icon_file": "icons/14_quests.png",
+      "opens": "quests"
+    },
+    {
+      "id": "15_trophies",
+      "pl": "TROFEA",
+      "en": "TROPHIES",
+      "index": 15,
+      "page": 3,
+      "icon_file": "icons/15_trophies.png",
+      "opens": "trophies"
+    },
+    {
+      "id": "16_market",
+      "pl": "TARG",
+      "en": "MARKET",
+      "index": 16,
+      "page": 3,
+      "icon_file": "icons/16_market.png",
+      "opens": "buy and sell"
+    },
+    {
+      "id": "17_encyclopedia",
+      "pl": "ENCYKL.",
+      "en": "ENCYC.",
+      "index": 17,
+      "page": 3,
+      "icon_file": "icons/17_encyclopedia.png",
+      "opens": "encyclopedia"
+    },
+    {
+      "id": "18_settings",
+      "pl": "USTAW.",
+      "en": "SETTINGS",
+      "index": 18,
+      "page": 3,
+      "icon_file": "icons/18_settings.png",
+      "opens": "parent panel (PIN): play time, content, progress, account"
+    }
+  ],
+  "states": {
+    "rest": "purple-grey",
+    "pressed": "green briefly; illustrated on first tile only",
+    "locked": "dimmed artwork + padlock + POZIOM n / LEVEL n; mockup only on ŚWIATY/WORLDS in boards/menu_*_locked_example.png",
+    "notification": "static 4×4 art px dot (8×8 rendered), example on chest"
+  },
+  "note": "V7 matches the supplied spacing by keeping the 212×520 native screen but aligning rule to y80, grid top y94, pager y372 and back y440. All approved game icons and padlock remain unchanged; only the notification dot grows from 3×3 to 4×4 art px. No handwritten my in brand. All game tiles remain open in standard examples.",
+  "tile_border": "2px continuous closed outline, flat fill",
+  "icon_extraction": "nearest source point sampling, actual source medoid palette, hard binary alpha, no edge interpolation",
+  "icon_offset_from_tile_px": [
+    22,
+    10
+  ],
+  "label_center_from_tile_px": [
+    46,
+    63
+  ],
+  "pager_button_px": [
+    30,
+    30
+  ],
+  "pager_caret_px": [
+    8,
+    14
+  ],
+  "pager_caret_offsets_px": {
+    "left": [
+      12,
+      8
+    ],
+    "right": [
+      10,
+      8
+    ]
+  },
+  "pager_label_center_y": 386,
+  "notification_offset_from_tile_px": [
+    80,
+    6
+  ]
+}

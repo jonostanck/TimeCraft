@@ -1,0 +1,87 @@
+<!-- Backup probe (docs/research/phone-backup-routes.md, tests 2-5): file sharing with the face,
+     an absolute path to the face's save, and the phone link (interconnect). Results on screen. -->
+<template>
+  <div class="page">
+    <scroll class="list" scroll-y="true">
+      <text class="line" for="{{lines}}">{{$item}}</text>
+      <div class="buttons">
+        <text class="btn" onclick="run">TEST AGAIN</text>
+        <text class="btn" onclick="echo">SEND 4 KB</text>
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import file from '@system.file'
+import interconnect from '@system.interconnect'
+
+const SAVES = ['/data/timecraft_png_test_a.sav', '/data/timecraft_png_test_b.sav', '/data/timecraft_a.sav',
+  'internal://files/../../../timecraft_png_test_a.sav']
+
+export default {
+  private: { lines: [] },
+  conn: null,
+  onInit() { this.run() },
+  say(t) { this.lines.push(t) },
+  step(name, fn) {
+    return new Promise(done => {
+      try {
+        fn({
+          success: d => { this.say(name + ': OK ' + this.short(d)); done(d) },
+          fail: (d, c) => { this.say(name + ': ERR ' + c + ' ' + this.short(d)); done(null) }
+        })
+      } catch (e) { this.say(name + ': EXC ' + e); done(null) }
+    })
+  },
+  short(d) {
+    if (d === undefined || d === null) return ''
+    let s = typeof d === 'string' ? d : JSON.stringify(d)
+    return s.length > 80 ? s.slice(0, 80) + '... (' + s.length + ')' : s
+  },
+  async run() {
+    this.lines = []
+    const stamp = 'QA ' + new Date().toISOString()
+    this.say('T2 quick app writes probe.txt')
+    await this.step('write', o => file.writeText(Object.assign({ uri: 'internal://files/probe.txt', text: stamp }, o)))
+    await this.step('list files', o => file.list(Object.assign({ uri: 'internal://files/' }, o)))
+    this.say('T3 reads what the face wrote')
+    await this.step('from_face', o => file.readText(Object.assign({ uri: 'internal://files/from_face.txt' }, o)))
+    this.say('T4 the face save, absolute path')
+    for (const u of SAVES) await this.step(u, o => file.readText(Object.assign({ uri: u }, o)))
+    await this.step('list /data', o => file.list(Object.assign({ uri: '/data' }, o)))
+    this.say('T5 phone link')
+    this.link()
+  },
+  link() {
+    try {
+      if (!this.conn) {
+        this.conn = interconnect.instance()
+        this.conn.onopen = () => this.say('link: OPEN')
+        this.conn.onclose = d => this.say('link: CLOSED ' + this.short(d))
+        this.conn.onerror = d => this.say('link: ERROR ' + this.short(d))
+        this.conn.onmessage = d => {
+          this.say('link: GOT ' + this.short(d && d.data))
+          this.conn.send({ data: d && d.data, success: () => this.say('link: echoed'), fail: (e, c) => this.say('link: echo ERR ' + c) })
+        }
+      }
+      this.conn.getReadyState({ success: d => this.say('link state: ' + this.short(d)), fail: (d, c) => this.say('link state ERR ' + c) })
+      this.conn.diagnosis({ success: d => this.say('link diagnosis: ' + this.short(d)), fail: (d, c) => this.say('link diagnosis ERR ' + c + ' ' + this.short(d)) })
+    } catch (e) { this.say('link: EXC ' + e) }
+  },
+  echo() {
+    const text = 'TCBACKUP;' + 'x'.repeat(4096)
+    try {
+      this.conn.send({ data: { probe: text }, success: () => this.say('send 4 KB: OK'), fail: (d, c) => this.say('send 4 KB: ERR ' + c + ' ' + this.short(d)) })
+    } catch (e) { this.say('send: EXC ' + e) }
+  }
+}
+</script>
+
+<style>
+.page { width: 100%; height: 100%; background-color: #1d1828; }
+.list { width: 100%; height: 100%; flex-direction: column; padding: 60px 14px 80px 14px; }
+.line { width: 100%; font-size: 16px; color: #fff8ec; margin-bottom: 6px; }
+.buttons { flex-direction: column; margin-top: 10px; }
+.btn { width: 100%; height: 44px; margin-bottom: 8px; border-radius: 10px; background-color: #3a3450; color: #fff8ec; font-size: 18px; text-align: center; }
+</style>

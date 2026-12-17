@@ -1,0 +1,6 @@
+Image 1 is a pixel-art cave rock layer (1312x1040, transparent where the deep cave shows through). Image 2 is the STYLE REFERENCE. Redraw image 1 keeping EXACTLY the same composition: every rock, the torch niche and torch stick, the crystal cluster, the ledge, the ore patches, the transparent holes stay in the same places and sizes. Change only:
+1. Remove ALL black outlines and dark strokes (around the stalactites, rocks, holes, crystals, the hollow): shapes are defined only by lighter and darker shades of the stone, like the reference.
+2. Make the dark navy hollow at the top middle (for a clock) much larger, as in the reference: it spans from x 450 to x 860 and from y 40 down to y 300, irregular stepped rock edges; the stalactites hang below it.
+3. Draw the cyan-blue crystal cluster on the right rocks finer and a bit larger (smaller pixels, clear light facets), like the reference's crystals.
+Soft 16-bit pixel art, hard square pixels on one 8x8 grid, flat colours and simple dithering, no anti-aliasing, no blur, no text. Keep the holes fully transparent.
+(an edit of the first front picture, tmp: front_0, with the same layout)

@@ -7,3 +7,4 @@ description = "TimeCraft host tooling: LVGL image encoder and Band 10 .face pack
 [dependencies]
 png = "0.17"
 anyhow = "1"
+imagequant = { version = "4", default-features = false }

@@ -11,7 +11,7 @@ M.DEFAULT = {
   home = nil,
   biome = 'plains',
   armor = {},                  -- slot -> tier of the worn armour piece (0 = none), from the game            -- watchface backdrop: a discovered world (app.content.worlds order)
-  emeralds = 0, hearts = 5,
+  emeralds = 0, food = 5,
 }
 
 function M.merge(over)

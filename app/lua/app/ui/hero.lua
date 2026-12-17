@@ -21,7 +21,7 @@ function M.new(ctx)
   local self = { page = 1 }
   local scr = K.screen()
   self.screen = scr
-  K.header(scr, 'h_face', loc.hero)
+  K.header(scr, 'm_hero', loc.hero)
   -- the level in the smaller font, as the depth in the mine (owner v0.6.12)
   self.level = K.label(scr, W // 2 + 12, 120, '', 'center')
   local _, oh = K.size('xp_orb')

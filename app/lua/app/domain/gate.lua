@@ -7,6 +7,8 @@
 local M = {}
 
 M.LEASE = 5
+-- testing builds (owner, 2026-12-17): no break until the game is finished; the tests switch it back on
+M.OFF = true
 
 function M.new(budget, cooldown)
   return { budget = budget or 300, cooldown = cooldown or 3300, remaining = budget or 300,
@@ -23,6 +25,7 @@ end
 --- 'available' | 'cooldown', and for cooldown the wall time play is possible again.
 function M.status(t, now)
   now = trust(t, now)
+  if M.OFF then t.blocked_until, t.remaining = 0, t.budget return 'available' end
   if t.blocked_until > now then return 'cooldown', t.blocked_until end
   if t.blocked_until > 0 then -- a finished break restores the whole budget
     t.blocked_until = 0
@@ -42,10 +45,14 @@ function M.begin(t, now)
   t.saved_remaining = t.remaining - t.reserved
 end
 
+--- The parent's PIN on the break screen: the break is over, a whole budget again.
+function M.unlock(t) t.blocked_until, t.remaining = 0, t.budget end
+
 --- Advance play time. Returns 'playing' or 'exhausted' (the break has just started),
 --- and whether the save should be written now (a new lease was reserved).
 function M.tick(t, now)
   if not t.play_from then return 'idle', false end
+  if M.OFF then return 'playing', false end
   now = trust(t, now)
   local used = now - t.play_from
   if used < 0 then used = 0 end

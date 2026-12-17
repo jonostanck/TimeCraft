@@ -6,9 +6,9 @@ import json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out, ids = sys.argv[1], sys.argv[2:]
 EXTRA = {
-    'pl': {'redstone': 'Czerwony pył', 'emerald_ore': 'Ruda szmaragdu', 'wallet': 'Szmaragd', 'hand': 'Ręka', 'copper_helmet': 'Miedziany hełm', 'copper_chestplate': 'Miedziany napierśnik',
+    'pl': {'red_dust': 'Czerwony pył', 'emerald_ore': 'Ruda szmaragdu', 'wallet': 'Szmaragd', 'hand': 'Ręka', 'copper_helmet': 'Miedziany hełm', 'copper_chestplate': 'Miedziana zbroja',
            'copper_leggings': 'Miedziane spodnie', 'copper_boots': 'Miedziane buty', 'copper_ingot': 'Sztabka miedzi'},
-    'en': {'redstone': 'Red Dust', 'wallet': 'Emerald', 'hand': 'Hand', 'copper_helmet': 'Copper Helmet', 'copper_chestplate': 'Copper Chestplate',
+    'en': {'red_dust': 'Red Dust', 'wallet': 'Emerald', 'hand': 'Hand', 'copper_helmet': 'Copper Helmet', 'copper_chestplate': 'Copper Chestplate',
            'copper_leggings': 'Copper Leggings', 'copper_boots': 'Copper Boots', 'copper_ingot': 'Copper Ingot'},
 }
 for lang in ('pl', 'en'):
@@ -18,8 +18,10 @@ for lang in ('pl', 'en'):
         for i in ids:
             n = EXTRA[lang].get(i) or src.get(f'item.{i}.name')
             if not n: sys.exit(f'no {lang} name for {i}')
-            if lang == 'pl':  # handoff PL: 'Drewniany nogawice' -> plural adjective for plural nouns
-                for noun in ('nogawice', 'buty'):
+            if lang == 'pl':  # short names: they must fit a workshop row in the one row font
+                n = n.replace('y napierśnik', 'a zbroja').replace('nogawice', 'spodnie')
+                # handoff PL: 'Drewniany nogawice' -> plural adjective for plural nouns
+                for noun in ('spodnie', 'buty'):
                     if n.lower().endswith(' ' + noun):
                         adj = n.split(' ')[0]
                         n = (adj[:-1] + 'e' if adj.endswith(('y', 'i')) else adj) + ' ' + noun

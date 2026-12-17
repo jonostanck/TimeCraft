@@ -8,26 +8,40 @@ LIMIT = 3_500_000        # practical band limit (empirical, community)
 CEILING = 3_000_000      # hard build failure: keeps 0.5 MB reserve for unknowns
 # group allowances (bytes), the plan for the full game (ADR 0007 table)
 GROUPS = [
-    ('code', 150_000,  # stripped bundle (ADR 0008)
+    ('code', 150_000,  # stripped bundle (ADR 0008) without its data modules
      lambda n: n.endswith('.lua')),
+    # data modules inside the bundle (owner 2026-12-17: the Academy's banks get their own allowance,
+    # ~140 KB; the world's capitals for the city picker are data too)
+    ('data', 160_000, lambda n: n == 'data'),
     ('item icons', 700_000, lambda n: n.startswith('icons')),
     ('backgrounds', 1_950_000,  # eleven worlds (plains + ten), cut per ADR 0008; +50 KB v0.6.13: underground rock reaches the screen bottom
-     lambda n: n.startswith(('l_', 'bg_', 'sky', 'w_'))),
-    ('characters', 450_000, lambda n: n.startswith(('hero', 'wf_', 'pet_', 'dog', 'cabin', 'post', 'armor_'))),
-    ('fonts and digits', 200_000, lambda n: n.startswith(('font', 'dig_'))),
+     lambda n: n.startswith(('l_', 'bg_', 'sky', 'w_', 'mountain', 'tree', 'ground', 'cloud', 'sun', 'moon',
+                              'stars', 'cave', 'torch', 'sparkle', 'snow_', 'jungle_', 'vine', 'firefly', 'temple_', 'desert_', 'gust', 'tongue', 'bush', 'ocean_', 'surf', 'seaweed', 'fish', 'bubble', 'cherry_', 'petal', 'never_', 'endless_', 'lava_', 'lush_', 'forest_', 'sleep_', 'meteor', 'lantern'))),
+    ('characters', 450_000, lambda n: n.startswith(('hero', 'wf_', 'pet_', 'dog', 'cabin', 'post', 'armor_', 'face_band', 'love_'))),
+    ('fonts and digits', 200_000, lambda n: n.startswith(('font', 'dig_', 'digits', 'colon'))),
     ('ui', 400_000, lambda n: True),
 ]
 face, bundle = sys.argv[1], sys.argv[2]
 total = os.path.getsize(face)
 use = {g[0]: 0 for g in GROUPS}
 for n in sorted(os.listdir(bundle)):
-    if not (n.endswith('.bin') or n == 'main.lua'):
+    if not (n.endswith(('.bin', '.png')) or n == 'main.lua'):
         continue
     size = os.path.getsize(os.path.join(bundle, n))
     for name, _, match in GROUPS:
         if match(n):
             use[name] += size
             break
+# the data modules' share of main.lua (their package.preload chunks) is counted as data, not code
+DATA = ('app.content.places',)
+src = open(os.path.join(bundle, 'main.lua'), encoding='utf-8').read()
+for m in DATA:
+    i = src.find('package.preload["%s"]' % m)
+    if i >= 0:
+        j = src.find('package.preload[', i + 1)
+        n = len(src[i:j if j > 0 else len(src)].encode('utf-8'))
+        use['data'] += n
+        use['code'] -= n
 bad = []
 print(f'size budget: {total / 1e6:.2f} MB of {LIMIT / 1e6:.1f} MB ({100 * total / LIMIT:.0f} %), ceiling {CEILING / 1e6:.1f} MB')
 for name, cap, _ in GROUPS:

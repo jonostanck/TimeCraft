@@ -10,24 +10,25 @@ M.blocks = {
   { id = 'gravel', tier = 'common', tool = 'shovel', hp = 1, min_tool = 'hand' },
   { id = 'stone', tier = 'common', tool = 'pickaxe', hp = 2, min_tool = 'wood' },
   { id = 'cobblestone', tier = 'common', tool = 'pickaxe', hp = 2, min_tool = 'wood' },
-  { id = 'oak_log', tier = 'common', tool = 'axe', hp = 2, min_tool = 'hand' },
+  { id = 'oak_log', tier = 'common', tool = 'axe', hp = 2, min_tool = 'hand', chop = true }, -- from DRWAL, never the mine
   { id = 'coal', tier = 'uncommon', tool = 'pickaxe', hp = 3, min_tool = 'wood' },
   { id = 'copper_ore', tier = 'uncommon', tool = 'pickaxe', hp = 3, min_tool = 'wood' },
   { id = 'iron_ore', tier = 'uncommon', tool = 'pickaxe', hp = 3, min_tool = 'stone' },
   { id = 'lapis_lazuli', tier = 'uncommon', tool = 'pickaxe', hp = 3, min_tool = 'stone' },
   { id = 'gold_ore', tier = 'rare', tool = 'pickaxe', hp = 3, min_tool = 'iron' },
-  { id = 'redstone', tier = 'rare', tool = 'pickaxe', hp = 3, min_tool = 'iron' },
+  { id = 'red_dust', tier = 'rare', tool = 'pickaxe', hp = 3, min_tool = 'iron' },
   { id = 'diamond', tier = 'rare', tool = 'pickaxe', hp = 3, min_tool = 'iron' },
-  { id = 'emerald_ore', tier = 'rare', tool = 'pickaxe', hp = 3, min_tool = 'iron' },
+  { id = 'emerald_ore', tier = 'emerald', tool = 'pickaxe', hp = 3, min_tool = 'iron', wallet = true }, -- rare (items.md): straight to the wallet
   { id = 'old_coin', tier = 'special', tool = 'shovel', hp = 1, min_tool = 'hand' },
   { id = 'crystal_star', tier = 'special', tool = 'shovel', hp = 1, min_tool = 'hand' },
 }
 
--- GDD 06: 65 % common, 22 % uncommon, 10 % rare, 3 % special
-M.weights = { { 'common', 65 }, { 'uncommon', 22 }, { 'rare', 10 }, { 'special', 3 } }
+-- GDD 06: 65 % common, 22 % uncommon, 10 % rare, 3 % special, in 1000ths; the emerald ore 0.5 %, about
+-- Minecraft's rarity (owner 2026-12-17: it may come from the mine, rarely)
+M.weights = { { 'common', 648 }, { 'uncommon', 220 }, { 'rare', 97 }, { 'special', 30 }, { 'emerald', 5 } }
 
 -- blocks a hard path never traps the player behind (GDD 06 / catalog fallback_blocks)
-M.fallback = { 'dirt', 'oak_log', 'stone' }
+M.fallback = { 'dirt', 'gravel', 'stone' }
 
 -- tools (catalog / GDD 07): kind, tier rank (hand 0, wood 1, stone 2, iron 3, diamond 4), power,
 -- durability and the material one repair uses (restores 40 % of max, rounded up)
@@ -72,7 +73,6 @@ M.recipes = {
   { id = 'craft_oak_planks', output = 'oak_planks', qty = 4, grid = '....A....', inputs = { { 'oak_log', 1 } } },
   { id = 'craft_stick', output = 'stick', qty = 4, grid = '.A..A....', inputs = { { 'oak_planks', 2 } } },
   { id = 'craft_iron_ingot', output = 'iron_ingot', qty = 1, grid = '.A.....B.', inputs = { { 'iron_ore', 1 }, { 'coal', 1 } } },
-  { id = 'refine_emerald', output = 'wallet', qty = 1, grid = '....A....', inputs = { { 'emerald_ore', 1 } } },
 }
 local MATS = { { 'wooden', 'oak_planks' }, { 'stone', 'cobblestone' }, { 'iron', 'iron_ingot' }, { 'diamond', 'diamond' } }
 for _, t in ipairs(MATS) do
@@ -105,12 +105,6 @@ for _, t in ipairs(M.armor_tiers) do
 end
 M.icon_index = {}
 for i, id in ipairs(M.icons) do M.icon_index[id] = i - 1 end
-
--- hero experience (ADR 0005): XP orbs per action; level L -> L+1 needs XP_STEP * L orbs;
--- each new level gives LEVEL_REWARD emeralds (provisional, like the first-find emerald)
-M.XP = { block = 1, find = 5, depth = 10, craft = 2, repair = 1 }
-M.XP_STEP = 10
-M.LEVEL_REWARD = 2
 
 M.by_id = {}
 for _, b in ipairs(M.blocks) do M.by_id[b.id] = b end

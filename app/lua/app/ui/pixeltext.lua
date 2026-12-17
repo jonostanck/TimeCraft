@@ -39,6 +39,9 @@ end
 
 function M:width(str) return self:layout(str) end
 
+--- The same font with its letters n px further apart.
+function M:spaced(n) return setmetatable({ P = self.P, font = self.font, atlas = self.atlas, track = n, cap = self.cap }, M) end
+
 function M:height() return self.font.h end
 
 --- Create a text object. align: 'left' (x is the ink's left edge), 'center' (x is its centre)
@@ -69,6 +72,11 @@ function M:text(parent, x, y, str, align)
       end
     end)
     for i = n + 1, #self.glyphs do P.visible(self.glyphs[i].clip, false) end
+    if self.o then self:opa(self.o) end
+  end
+  function t:opa(v)
+    self.o = v
+    for _, g in ipairs(self.glyphs) do self.r.P.opa(g.img, v) end
   end
   t:set(str)
   return t

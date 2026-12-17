@@ -47,19 +47,32 @@ function P.box(parent, x, y, w, h, color, opa_pct, radius)
 end
 
 --- Image from a packaged .bin (pre-scaled on the host; no device transforms).
+local aliases = require('app.content.asset_aliases')
+local compact_strips = require('app.content.compact_strips')
+local variant = require('app.content.build_variant')
+P.SAVE_PREFIX = variant.save_prefix
+local function asset_path(name) return P.A .. (aliases[name] or name) .. variant.image_extension end
 function P.image(parent, x, y, name)
-  local img = lvgl.Image(parent, { x = x, y = y, src = P.A .. name .. '.bin' })
+  local cell = compact_strips[name]
+  if cell then x = x % cell end
+  local img = lvgl.Image(parent, { x = x, y = y, src = asset_path(name) })
+  if cell then state(img).compact_cell = cell end
   guard(function() img:clear_flag(lvgl.FLAG.CLICKABLE) end)
   return img
 end
 
 function P.move(o, x, y)
+  local cell = state(o).compact_cell
+  if cell then x = x % cell end
   set1(o, 'x', x)
   if y then set1(o, 'y', y) end
 end
 
 --- Change an image's picture (memoized like move): name of a packaged image.
-function P.src(o, name) set1(o, 'src', P.A .. name .. '.bin') end
+function P.src(o, name)
+  state(o).compact_cell = compact_strips[name]
+  set1(o, 'src', asset_path(name))
+end
 
 --- Width of an object (memoized like move).
 function P.width(o, w) set1(o, 'w', w) end

@@ -1,0 +1,18 @@
+{
+  "package": "com.timecraft.backupprobe",
+  "name": "TC Backup Test",
+  "versionName": "0.1.0",
+  "versionCode": 1,
+  "minPlatformVersion": 1200,
+  "icon": "/common/logo.png",
+  "deviceTypeList": ["watch"],
+  "features": [
+    { "name": "system.file" },
+    { "name": "system.interconnect" },
+    { "name": "system.app" },
+    { "name": "system.router" }
+  ],
+  "config": { "logLevel": "log", "designWidth": 212 },
+  "router": { "entry": "pages/index", "pages": { "pages/index": { "component": "index" } } },
+  "minAPILevel": 1
+}

@@ -1,488 +1,299 @@
--- TimeCraft watchface scene (owner pick: proposal 6; native-resolution art since v0.3).
--- Top bar (battery, steps) · two-row block clock (stone hours, wood minutes; glowing minutes and
--- lanterns at night) · date plaque · home scene (home slot, hero outfit, chosen pet) on parallax
--- layers · PLAY button with an emerald badge · hearts strip · crystal cave band in the rounded bottom.
--- Layout in screen pixels (212x520); sprites are drawn 1:1 (no texel upscaling).
+-- The watchface (v0.7.0, owner's preview art/reference/plains-preview.png): sky with drifting clouds
+-- and the sun or moon on an arc, mountain and tree on wrist-tilt parallax, the ground, the boy (in
+-- the armour he wears in the game), his dog and a floating heart, the clock on one line and the date,
+-- steps at the top, food and battery at the bottom. At night every scene picture gets its dark shade and the sky its night gradient;
+-- the clock, the date, steps, food and battery stay above it.
+-- A tap on the lower scene opens the game. Layout: app/lua/app/content/layout_classic.lua.
 local clock = require('app.domain.clock')
+local Places = {}
+for _, c in ipairs(require('app.content.places')) do for _, p in ipairs(c[4]) do Places[p[1]] = p end end
 local appearance = require('app.domain.appearance')
-local WORLDS = require('app.content.worlds')
 local Figure = require('app.ui.hero_figure')
-local WF = require('app.content.wf_bands')
-
+local SPARKLE = { 0, 1, 0, 2 } -- sun frame per step of its sparkle (the ring of dots)
+local SHIMMER = { 0, 1, 2, 1 } -- moon frame per step (its ring of dots shimmers)
+local TWINKLE = { -- star frames per step: a dot blinks, a cross flares up to its big frame
+  dot = { 1, 1, 1, 1, 0, 0 }, cross = { 1, 1, 2, 3, 4, 3, 5, 1 } }
+-- the shooting star's flight per step, by its frame (art/build_plains_core.sh): down-right steep, shallow,
+-- down-left steep, shallow
+local METEOR = { { 3, 6 }, { 6, 4 }, { -3, 6 }, { -6, 4 } }
 local M = {}
-local EMPTY = {}
-local GLINT = { 0, 1, 2, 1, 0 } -- glint strip frame per step of its flash (nil: dark)
 
--- sky bands (top -> bottom), posterized like the art bible's dusk/day boards
-local SKY = {
-  day = { 0x2F7FD0, 0x3486D1, 0x398ED3, 0x3F96D4, 0x449DD5, 0x4AA5D6, 0x4FACD7, 0x55B4D8, 0x5CBBD8, 0x6AC3DB, 0x7DCCDF, 0x93D6E3, 0xA8E0E8 },
-  night = { 0x070B1E, 0x0A0F25, 0x0C132C, 0x0F1733, 0x111B3A, 0x141F45, 0x172449, 0x1A294F, 0x1E2E55, 0x21335B, 0x253760, 0x283C65, 0x2A3A6A },
-}
-local GROUND = { day = 0x342521, night = 0x14121E }
--- night veil (v0.6.21): colour and strength (% at full night) of the dark blue veil over the land;
--- under water its own colour and strength
-local VEIL_C, VEIL_PCT, SEA_C, SEA_PCT = 0x001464, 58, 0x040C26, 60
--- on land the veil starts at a sky band edge just above the mountains' highest reach (layer top 236
--- less the tilt): the stars and the moon above it stay bright, those lower sit behind the mountains
-local VEIL_TOP = 216
--- the night sky bands below VEIL_TOP as painted under the veil, so that with it they show SKY.night
-local function unveil(c)
-  local a, o = VEIL_PCT / 100, 0
-  for sh = 16, 0, -8 do
-    local v = (((c >> sh) & 255) - ((VEIL_C >> sh) & 255) * a) / (1 - a)
-    o = o | (math.max(0, math.min(255, math.floor(v + 0.5))) << sh)
-  end
-  return o
-end
-local BAND_H = 24
-local STAR_XY = { { 14, 18 }, { 40, 8 }, { 70, 30 }, { 104, 16 }, { 136, 28 }, { 170, 12 }, { 196, 34 },
-  { 8, 150 }, { 26, 200 }, { 198, 140 }, { 18, 110 }, { 190, 196 }, { 120, 250 }, { 60, 246 }, { 160, 236 }, { 30, 262 } }
-
---- @param L table layout (app/lua/app/content/layout_*.lua)
---- @param text table pixel text at x2; opts.big: pixel text for PLAY; opts.look: appearance overrides
 function M.new(P, L, assets, text, loc, opts)
   opts = opts or {}
-  local look = appearance.merge(opts.look)
-  local big = opts.big or text
-  local self = { tick = 0, phase = nil, night = -1, data = {}, look = look }
-  -- night by veil (v0.6.21): no night copies of the landscape packaged -> at night a dark blue
-  -- veil covers the land; the home, hero and pet keep their night pictures above it
-  local VEIL = not assets['l_mtn_n']
-  local W = P.W
-  local function size(n) local a = assets[n] return a and a[1] or 0, a and a[2] or 0 end
-  -- y of a text whose capital letters are centred on `cy` (cap = { first ink row, height })
-  local function capY(cy, t)
-    local c = (t or text).cap or { 0, (t or text):height() }
-    return cy - c[1] - c[2] // 2
-  end
+  local W, H = P.W, P.H
+  local dateFont, stepsFont = opts.date or text, opts.steps or text
+  local self = { tick = 0, night = -1, asleep = 0, data = {}, look = appearance.merge(opts.look) }
+  local function size(n) local a = assets[n] return a[1], a[2] end
+  local function capY(cy, t) local c = t.cap or { 0, t:height() } return cy - c[1] - c[2] // 2 end
 
-  local root = P.box(nil, 0, 0, W, P.H, 0x000000)
+  local root = P.box(nil, 0, 0, W, H, 0x000000)
   self.root = root
 
-  -- Day and night cross-fade: the day scene is the base, night art lies on top of it and its
-  -- opacity follows clock.night_level (dusk and dawn last an hour). Night-only extras fade with it.
-  local fade = {}   -- night overlays: { o, kind = 'img'|'box', base } faded by the night level
-  local dayOnly = {} -- day extras faded out at night
-  -- ramp: { from, to } part of the night level over which the object appears (default 0..1);
-  -- solid things like lanterns switch on within a short ramp instead of showing half-transparent
-  local function night(o, kind, base, ramp)
-    fade[#fade + 1] = { o = o, kind = kind or 'img', base = base or 255, ramp = ramp or { 0, 1 } }
-    return o
-  end
-  local function day(o) dayOnly[#dayOnly + 1] = o return o end
-  -- Big art (landscape layers, home, minute digits) is swapped at mid-dusk, not cross-faded:
-  -- two sets of large RLE images at once overflow the band's image cache, re-decoding them every
-  -- frame starves the UI thread and the watchdog resets the band (seen on v0.3.2).
-  local under = {}
-  local function base(o) under[#under + 1] = o return o end
-  local SWAP = { 0.499, 0.5 }
-  local function swap(o) return night(o, 'img', 255, SWAP) end
-
-  -- sky and deep ground (night bands are boxes over the day bands)
-  local function sky(ph)
-    local g = P.box(root, 0, 0, W, (#SKY.day + 4) * BAND_H)
-    for i, c in ipairs(SKY[ph]) do -- the last band runs down behind the layers (no gaps)
-      if ph == 'night' and VEIL and (i - 1) * BAND_H >= VEIL_TOP then c = unveil(c) end
-      local b = P.box(g, 0, (i - 1) * BAND_H, W, i == #SKY[ph] and 5 * BAND_H or BAND_H, c)
-      if ph == 'night' then night(b, 'box', 100) end
-    end
-    return g
-  end
-  sky('day')
-  self.nightSky = sky('night')
-  -- World backdrop (v0.6.5-0.6.10): the plains (l_<layer>_<d|n>) or a world's set
-  -- (w_<world>_<layer>_<d|n>; the second underground strip reuses the underground). A world's
-  -- meadow is drawn meadow_dy higher or lower so its ground line is where the plains have it.
-  -- Underground worlds and space have their own painted backdrop instead of the sky (rock with
-  -- ores above the clock; space with a planet): no sun, moon or clouds, stars only in space;
-  -- underground has no day and night (the day layers both times, lamps still light up) and a
-  -- cave home instead of the cabin. Everything is built once; set_world() changes image sources
-  -- and visibility in place (objects are never deleted on the band).
-  -- backdrop slot (above the sky boxes, below everything else); its picture is set per world
-  local bdImg = P.image(root, 0, 0, 'star')
-  P.visible(bdImg, false)
-  -- sun, moon and clouds; stars (night) in their own holder: space keeps them
-  local skyThings = P.box(root, 0, 0, W, 300)
-  local starHolder = P.box(root, 0, 0, W, 300)
-  P.box(root, 0, L.ground_fill_y, W, P.H - L.ground_fill_y, GROUND.day)
-  night(P.box(root, 0, L.ground_fill_y, W, P.H - L.ground_fill_y, GROUND.night), 'box', 100)
-
-  -- world life (v0.6.14): moving things of each world (layout `life`), all built once; set_world
-  -- shows the current world's
-  local lifeBox = P.box(root, 0, 0, W, 400)
-  self.life = {}
-  for wname, list in pairs(L.life or {}) do
-    local set = {}
-    for i, sp in ipairs(list) do
-      local o = P.image(lifeBox, sp[3], sp[4], sp[1])
-      local ow, oh = size(sp[1])
-      P.visible(o, false)
-      set[i] = { o = o, kind = sp[2], x = sp[3], y = sp[4], a = sp[5], b = sp[6], c = sp[7], w = ow, h = oh, ph = i * 1.7, t = i * 37 }
-    end
-    self.life[wname] = set
-  end
-  self.lifeBox = lifeBox
-
-  -- stars and moon (night), sun and clouds (day); sun and moon travel along a sky arc with time
-  local function nightSky(holder, things)
-    local starLayer = P.box(holder, 0, 0, W, 300)
-    self.starLayer = starLayer
-    self.stars = {}
-    for i, p in ipairs(STAR_XY) do self.stars[i] = P.image(starLayer, p[1], p[2], 'star') end
-    self.moonGlow = P.image(things, 0, 0, 'glow_m')
-    self.moon = P.image(things, 0, 0, 'moon')
-  end
-  nightSky(starHolder, skyThings)
-  self.sun = P.image(skyThings, 0, 0, 'sun')
-  self.clouds = {}
-  for i, c in ipairs(L.clouds) do
-    self.clouds[i] = { o = day(P.image(skyThings, c[1], c[2], c[3])), x = c[1], y = c[2], v = c[4], extra = c[5] }
-  end
-
-  -- parallax layers (one group per layer; the meadow group also carries the home and characters);
-  -- still scene on the main view (owner: no left-right pan), layers centred on the screen
-  self.layers = {}
-  local stage, stageW
-  for _, spec in ipairs(L.layers) do
-    local name, top, rx, ry = spec[1], spec[2], spec[3], spec[4] or 0
-    local w, h = size('l_' .. name .. '_d')
-    local extra = name == L.meadow and L.meadow_extra or 0
-    local g = P.box(root, -(w - W) // 2, top - extra, w, h + extra)
-    local ly = { g = g, name = name, w = w, extra = extra, x0 = -(w - W) // 2, y0 = top - extra, rx = rx, ry = ry }
-    if VEIL then
-      ly.d = P.image(g, 0, extra, 'l_' .. name .. '_d')
+  -- every picture in front of the sky has its night look <name>_n over it, faded in at night: the
+  -- owner's night picture replaces the day one (first it fades in over the whole day picture, then
+  -- the day one fades out under it: no sky shows through); the figures get their shape in the night
+  -- colour over them (the sky has its own night gradient)
+  -- (into the face's own lists, or while a world's scene is built into the scene's: it goes with it)
+  self.shades, self.days, self.nights = {}, {}, {}
+  local lists = self
+  local function pic(x, y, name, parent, replaced)
+    local w, h = size(name)
+    local g = P.box(parent or root, x, y, w, h)
+    local day, night = P.image(g, 0, 0, name), P.image(g, 0, 0, name .. '_n')
+    if replaced then
+      lists.days[#lists.days + 1], lists.nights[#lists.nights + 1] = day, night
     else
-      ly.d = base(P.image(g, 0, extra, 'l_' .. name .. '_d'))
-      ly.n = swap(P.image(g, 0, extra, 'l_' .. name .. '_n'))
+      lists.shades[#lists.shades + 1] = night
     end
-    self.layers[#self.layers + 1] = ly
-    if name == L.meadow then stage, stageW = g, w self.meadowLy = ly end
+    return g, day, night
   end
-
-  -- stage on the meadow (group-local coordinates)
-  local GROUND_Y = L.ground_y -- feet line inside the meadow group
-  local cx = (stageW - W) // 2 -- screen x -> group x
-  local lw, lh = size('glow_w')
-  self.lights = {}
-  -- the cabin with its window lights and chimney smoke, in one group (hidden in cave worlds)
-  local cabin = P.box(stage, 0, 0, stageW, GROUND_Y + L.meadow_extra)
-  local function place(name, sx, bottom, parent)
-    local _, h = size(name)
-    return P.image(parent or cabin, sx + cx, bottom - h, name), sx + cx, bottom - h
-  end
-  local function light(x, y, base, parent)
-    local l = { o = P.image(parent or cabin, x - lw // 2, y - lh // 2, 'glow_w'), base = base, seed = #self.lights + 1 }
-    self.lights[#self.lights + 1] = l
-  end
-
-  -- home slot: the default cabin (kit-built homes from painted parts come with the Home module)
-  local _, cabH = size('cabin_d')
-  local homeBottom = GROUND_Y + L.home_drop
-  local cabinD, cabinN = base((place('cabin_d', L.home_x, homeBottom)))
-  local function nightCabin(parent)
-    cabinN = swap((place('cabin_n', L.home_x, homeBottom, parent)))
-    for _, wl in ipairs(L.window_lights) do light(L.home_x + cx + wl[1], homeBottom - cabH + wl[2], 120, parent) end
-  end
-  if not VEIL then nightCabin(cabin) end
-  -- cave home slot (underground worlds): its picture is set per world
-  local caveHome = P.image(stage, 0, 0, 'star')
-  P.visible(caveHome, false)
-
-  -- chimney smoke: puffs rise, drift with the wind, grow and fade (three sprite sizes per puff)
-  local chX, chY = L.home_x + cx + L.chimney[1], homeBottom - cabH + L.chimney[2]
-  self.smoke = {}
-  for i = 1, L.smoke_puffs do
-    local p = { s = {}, phase = (i - 1) * L.smoke_life // L.smoke_puffs }
-    for j, n in ipairs({ 'smoke_s', 'smoke_m', 'smoke_l' }) do
-      local w = size(n)
-      p.s[j] = { o = P.image(cabin, chX - w // 2, chY - w // 2, n), r = w // 2 }
+  -- animations: a strip of equal frames seen through a window one frame wide; a strip with night
+  -- frames (<name>_n) has them replace the day ones like a picture's, or on a veiled layer laid over
+  -- them as its veil
+  local function put(o, f) P.src(o, f) P.move(o, assets[f][3] or 0, assets[f][4] or 0) end -- a frame file at its place
+  -- (a big strip comes as one file a frame, <name>_f<i> and <name>_n_f<i>, each cut to what it draws
+  -- (its x, y in the frame: assets [3], [4]): the band decodes a picture whole, only the frame shown)
+  local function strip(parent, x, y, name, frames, veil)
+    local files = assets[name .. '_f0'] and name
+    local first = files and name .. '_f0' or name
+    local w, h = size(first)
+    if files then -- the box holds every frame
+      w, h = 0, 0
+      for i = 0, frames - 1 do
+        local a = assets[name .. '_f' .. i]
+        w, h = math.max(w, (a[3] or 0) + a[1]), math.max(h, (a[4] or 0) + a[2])
+      end
+    else
+      x, y = x + (assets[name][3] or 0), y + (assets[name][4] or 0) -- the columns and rows cut off (build)
+      w = w // frames
     end
-    self.smoke[i] = p
-  end
-  self.chimney = { chX, chY }
-
-  --- Show a world (an id of app.content.worlds; unknown or not packaged: the plains).
-  function self:set_world(biome)
-    local world = WORLDS[biome] and (assets['w_' .. biome .. '_mea_d'] or assets['w_' .. biome .. '_mea_n']) and biome or nil
-    if (world or 'plains') == self.world then return end
-    self.world = world or 'plains'
-    local Wd = world and WORLDS[world] or {}
-    local sky = Wd.sky and assets['w_' .. world .. '_sky'] and Wd.sky or nil
-    if sky then
-      local bw = size('w_' .. world .. '_sky')
-      P.src(bdImg, 'w_' .. world .. '_sky')
-      P.move(bdImg, -(bw - W) // 2, 0)
-    end
-    P.visible(bdImg, sky ~= nil)
-    P.visible(skyThings, sky == nil)
-    P.visible(starHolder, sky ~= 'cave' and sky ~= 'water')
-    local function img(name, s)
-      if not world then return 'l_' .. name .. '_' .. s end
-      if Wd.sky == 'cave' or Wd.sky == 'water' then s = 'd' end -- no day and night down there
-      if Wd.sky == 'space' then s = 'n' end -- space: always night
-      return 'w_' .. world .. '_' .. name .. '_' .. s
-    end
-    for _, ly in ipairs(self.layers) do
-      -- under water the backdrop is the whole view behind the ground (no mountains, no forest)
-      local hidden = (Wd.far_off and ly.name == 'mtn') or (Wd.sky == 'water' and (ly.name == 'mtn' or ly.name == 'for'))
-      P.visible(ly.g, not hidden)
-      ly.ox, ly.oy = 0, 0 -- (the endless drift)
-      P.move(ly.g, ly.x0 + (ly.tx or 0), ly.y0 + (ly.ty or 0))
-      if ly == self.meadowLy and self.nightStage then P.move(self.nightStage, ly.x0 + (ly.tx or 0), ly.y0 + (ly.ty or 0)) end
-      if not hidden then
-        local _, h = size(img(ly.name, 'd'))
-        local dy = (world and ly.name == L.meadow) and Wd.meadow_dy or 0
-        P.guard(function() ly.g:set({ h = h + ly.extra + math.max(0, dy) }) end)
-        P.src(ly.d, img(ly.name, 'd'))
-        P.move(ly.d, 0, ly.extra + dy)
-        if ly.n then
-          P.src(ly.n, img(ly.name, 'n'))
-          P.move(ly.n, 0, ly.extra + dy)
-        end
+    local s = { w = w, veil = veil, x = x, y = y, files = files }
+    s.g = P.box(parent, x, y, s.w, h)
+    s.img = P.image(s.g, 0, 0, first)
+    if files then put(s.img, first) end
+    if assets[name .. '_n'] or assets[name .. '_n_f0'] then
+      s.nimg = P.image(s.g, 0, 0, files and name .. '_n_f0' or name .. '_n')
+      if files then put(s.nimg, name .. '_n_f0') end
+      if veil then
+        lists.shades[#lists.shades + 1] = s.nimg
+      else
+        lists.days[#lists.days + 1], lists.nights[#lists.nights + 1] = s.img, s.nimg
       end
     end
-    local home = Wd.home and assets['w_' .. world .. '_home'] and 'w_' .. world .. '_home' or nil
-    P.visible(cabin, home == nil)
-    if self.nightCabin then P.visible(self.nightCabin, home == nil) end
-    P.visible(caveHome, home ~= nil)
-    if home then
-      local hw, hh = size(home)
-      P.src(caveHome, home)
-      P.move(caveHome, L.home_x + (152 - hw) // 2 + cx, homeBottom - hh)
+    return s
+  end
+  local function frame(s, n)
+    if s.files then
+      put(s.img, s.files .. '_f' .. n)
+      if s.nimg then put(s.nimg, s.files .. '_n_f' .. n) end
+      return
     end
-    self.smokeOn = home == nil
-    self.noTint = Wd.sky == 'cave' or Wd.sky == 'space' or Wd.sky == 'water'
-    self.sea = Wd.sky == 'water'
-    -- the veil: under water always (the sea's own), on land only when the landscape has no night copies
-    self.veilPct = self.sea and SEA_PCT or (VEIL and not (Wd.sky == 'cave' or Wd.sky == 'space')) and VEIL_PCT or 0
-    P.fill(self.veil, self.sea and SEA_C or VEIL_C)
-    local vy = self.sea and 0 or VEIL_TOP
-    P.move(self.veil, 0, vy)
-    P.height(self.veil, P.H - vy)
-    self:veil_set()
-    for _, o in ipairs(self.charN or {}) do P.visible(o, not self.noTint and (self.night or 0) > 0) end
-    P.visible(cabinD, self.noTint or (self.night or 0) < 0.5)
-    for wname, set in pairs(self.life) do
-      for _, t in ipairs(set) do P.visible(t.o, wname == self.world and t.kind ~= 'shade') end
+    P.move(s.img, -n * s.w)
+    if s.nimg then P.move(s.nimg, -n * s.w) end
+  end
+
+  -- the sky (plains): the day gradient, the night one fading in over it (strips repeated across the
+  -- screen, dithered for the 16-bit screen by art/build_plains.sh), stars, sun, moon and clouds
+  local function sky(parent)
+    local function grad(name)
+      local g, imgs = P.box(parent, 0, 0, W, H), {}
+      for x = 0, W - 1, size(name) do imgs[#imgs + 1] = P.image(g, x, 0, name) end
+      return g, imgs
     end
-    P.visible(self.flyLayer, not (L.no_flies or {})[self.world])
-    -- the cloudier worlds show the extra clouds
-    local cloudy = (L.cloudy or {})[self.world]
-    for _, c in ipairs(self.clouds) do if c.extra then P.visible(c.o, cloudy and true or false) end end
-    -- the glints sit on this world's crystals
-    local at = world and Wd.sparkles or WORLDS.plains_sparkles
-    for i, sp in ipairs(self.sparks or {}) do
-      local p = at[i]
-      sp.on = p ~= nil
-      if not sp.on then P.visible(sp.box, false) end
-      if p then P.move(sp.box, p[1] - self.sparkGW // 2, p[2] - self.sparkGH // 2) end
+    grad('sky_day')
+    self.nightSky, self.nightImgs = grad('sky_night')
+    local things = P.box(parent, 0, 0, W, H)
+    self.stars = {}
+    for i, p in ipairs(L.stars) do
+      self.stars[i] = strip(things, p[1], p[2], 'stars', 6)
+      self.stars[i].frames = p[3] and TWINKLE.cross or TWINKLE.dot
+      frame(self.stars[i], 1)
+    end
+    self.sun, self.moon = strip(things, 0, 0, 'sun', 3), strip(things, 0, 0, 'moon', 3)
+    self.meteor = strip(things, 0, 0, 'meteor', 4)
+    P.visible(self.meteor.g, false)
+    self.clouds = {}
+    for i, c in ipairs(L.clouds) do
+      self.clouds[i] = { o = pic(c[1], c[2], c[3], things, true), x = c[1], y = c[2], v = c[4], v0 = c[4], w = size(c[3]),
+        h = select(2, size(c[3])) }
     end
   end
-  self.world = 'plains'
-  self.veilPct = VEIL and VEIL_PCT or 0 -- (the plains: set_world returns early for them)
-  self.smokeOn = true
 
-  -- pet: strip of frames (sit, wag, jump, sleep)
-  local petImg = 'pet_' .. look.pet
-  local petW, petH = size(petImg)
-  self.petFW = petW // L.pet_frames
-  self.petClip = P.box(stage, L.pet_x + cx, GROUND_Y + L.char_drop - petH, self.petFW, petH)
-  self.petStrip = P.image(self.petClip, 0, 0, petImg)
-  -- night: the same frames tinted (tools/night_grade.py), faded in over the day ones
-  if not VEIL then self.petStripN = night(P.image(self.petClip, 0, 0, petImg .. '_n')) end
-  -- in the worlds where night does not darken (caves, space; under water the sea veil darkens them
-  -- instead: owner v0.6.15-16) the hero, the pet and the cabin keep their day colours: their night
-  -- copies stay hidden there
-  self.charN = {}
-  local function charTint()
-    if not self.noTint then return end
-    for _, o in ipairs(self.charN) do P.visible(o, false) end
-    P.visible(cabinD, true)
+  -- the chosen world's scene (only it is built: a switch deletes the old world's first, owner
+  -- 2026-12-17 — the band restarted on some switches): layers { image, left, top, tilt shift x, pan x },
+  -- the figures' feet on the last (front) picture's floor; the scene's animations (layout: anims) on
+  -- their layers; built into holders made here, so it stays under the figures (near: over them)
+  local bands = require(L.figure.bands)
+  local feet = L.feet
+  self.skyG = P.box(root, 0, 0, W, H) -- one sky under the worlds that have one (plains, snow)
+  sky(self.skyG)
+  local sceneHolder = P.box(root, 0, 0, W, H)
+  -- the figures stand on the front picture and pan with it; built on the plains' feet line, they move
+  -- up or down to the chosen world's floor
+  -- (both boxes reach E px past each screen edge: what stands there, the night camps' tents, is seen
+  -- when panned, not cut at the screen's edge; their contents are placed E px further right)
+  local E = 240
+  self.E = E
+  local front = P.box(root, -E, 0, W + 2 * E, H)
+  self.front = { g = front }
+  local figs = P.box(front, 0, 0, W + 2 * E, H)
+  self.figs = figs
+
+  -- the boy, the dog and the heart on the feet line
+  self.figures = {} -- the boy and his night look
+  for i, suffix in ipairs({ '', '_n' }) do
+    self.figures[i] = Figure.new(P, figs, E + L.hero_x, feet - bands.h, bands, L.figure.prefix, self.look.armor, suffix)
   end
-  self.charTint = charTint
+  for _, o in pairs(self.figures[2].imgs) do self.shades[#self.shades + 1] = o end
+  local pet = 'pet_' .. self.look.pet
+  local petG = pic(E + L.pet_x, feet - select(2, size(pet)), pet, figs)
+  local love = pic(E + L.love[1], 0, 'love_heart', figs)
+  self.love = { o = love, y = feet - L.love[2] - select(2, size('love_heart')) }
+  -- awake: the figures and the heart (darkening with the dusk like the scene), gone at once when the night
+  -- camp comes (and back at once at dawn)
+  self.awake = { petG, love, self.figures[1].box, self.figures[2].box }
+  local campHolder = P.box(figs, 0, 0, W + 2 * E, H)
+  local nearHolder = P.box(root, 0, 0, W, H)
 
-  -- hero: the same boy as in the game, wearing the armour he wears there (owner v0.6.10: what
-  -- the hero wears shows everywhere, the watchface first), at his own pixels (wf_ bands)
-  self.hero = Figure.new(P, stage, L.hero_x + cx, GROUND_Y + L.char_drop - WF.h, WF, 'wf', look.armor)
-  -- his night copy (wfn_ bands, tinted), faded in over him; both move together
-  local function nightChars(parent)
-    self.heroN = Figure.new(P, parent, L.hero_x + cx, GROUND_Y + L.char_drop - WF.h, WF, 'wfn', look.armor)
-    for _, o in pairs(self.heroN.imgs) do night(o) self.charN[#self.charN + 1] = o end
+  local function build(id)
+    local sc = L.scenes[id]
+    local s = { g = P.box(sceneHolder, 0, 0, W, H), sc = sc, layers = {}, clouds = {}, days = {}, nights = {}, shades = {} }
+    lists = s
+    self.mirror = nil
+    for i, c in ipairs(sc.clouds or {}) do -- its own clouds (in place of the drifting ones): beside the date, swaying
+      s.clouds[i] = { o = pic(0, c[2], c[1], s.g, true), y = c[2], side = c[3], w = size(c[1]) }
+    end
+    local fs = sc.layers[#sc.layers]
+    s.feet = fs[3] + bands.floor[fs[1]] + sc.sink
+    for li, spec in ipairs(sc.layers) do
+      local ly = { x0 = spec[2], y0 = spec[3], rx = spec[4], pan = spec[5], w = size(spec[1]), reflect = spec.reflect }
+      ly.veil = spec.veil
+      ly.ox = assets[spec[1]][3] or 0 -- the columns cut off its left (never seen: art/build_*.sh)
+      ly.g = pic(ly.x0 + ly.ox, ly.y0, spec[1], s.g, not spec.veil) -- night: its own picture, or a veil over it
+      if spec.mirror then -- the sky in the sea, from its horizon (its top) down, on it and still
+        local m = { hy = ly.y0, g = P.box(s.g, 0, ly.y0, W, H - ly.y0), stars = {} }
+        m.sun, m.moon = strip(m.g, -300, 0, 'sun_r', 3), strip(m.g, -300, 0, 'moon_r', 3)
+        for i, p in ipairs(L.stars) do -- the stars up to 100 px above the horizon
+          if p[2] < m.hy and p[2] > m.hy - 100 then
+            m.stars[#m.stars + 1] = strip(m.g, p[1], m.hy - p[2] - 9, 'stars_r', 6)
+            m.stars[#m.stars].i = i
+          end
+        end
+        self.mirror = m
+        for _, l in ipairs(s.layers) do -- a layer standing on the horizon mirrored in it, over the sky's
+          if l.reflect then l.r = pic(l.x0, m.hy, l.reflect, s.g, false) end
+        end
+      end
+      s.layers[#s.layers + 1] = ly
+      if sc.meteor == li then -- a world's own sky: its own shooting star, over this layer
+        s.meteor = strip(s.g, 0, 0, 'meteor', 4)
+        P.visible(s.meteor.g, false)
+      end
+    end
+    s.anims = {}
+    for i, a in ipairs(sc.anims or {}) do -- on its layer (none: the front picture; 0: see below)
+      local ly = s.layers[a.layer or #s.layers]
+      if a.layer ~= 0 then s.anims[i] = strip(ly.g, a[3] - ly.ox, a[4], a[1], a[2], ly.veil) end
+      if a.beam then s.beam = { s = s.anims[i], x = ly.x0 + a[3] + s.anims[i].w // 2, y = ly.y0 + a[4], n = a[2] } end
+    end
+    -- its near box: in front of the figures, as wide as its front picture, panning with it; its anims
+    -- (layer 0) pass in front of the boy and the dog
+    local fl = s.layers[#s.layers]
+    s.near = P.box(nearHolder, fl.x0, 0, fl.w, H)
+    for i, a in ipairs(sc.anims or {}) do
+      if a.layer == 0 then s.anims[i] = strip(s.near, a[3], a[4], a[1], a[2], fl.veil) end
+      s.anims[i].a = a
+    end
+    -- its night camp (layout: camps): the boy and his pet asleep by what they sleep by, on the feet line,
+    -- in with the night's second half of dusk
+    local c = { g = P.box(campHolder, 0, 0, W + 2 * E, H), anims = {}, imgs = {} }
+    for i, a in ipairs(L.camps[id] or {}) do
+      local name = a[1] == 'pet' and 'sleep_' .. self.look.pet or a[1]
+      local an = strip(c.g, E + a[3], feet + L.camp_sink + (a[4] or 0) - select(2, size(name)), name, a[2])
+      an.a = a
+      c.anims[i] = an
+      c.imgs[i] = an.img
+    end
+    s.camp = c
+    lists = self
+    return s
   end
-  if not VEIL then
-    nightChars(stage)
-    self.charN[#self.charN + 1] = self.petStripN
-    self.charN[#self.charN + 1] = cabinN
+
+  -- clock "HH:MM" on one line: four windows onto the digit strip (equal cells) and the colon
+  local dw, dh = size('digits')
+  local DW, cw, g = dw // 10, size('colon'), L.clock_gap
+  local x = (W - 4 * DW - 2 * g[1] - cw - 2 * g[2]) // 2
+  local colonX = x + 2 * DW + g[1] + g[2]
+  local right = colonX + cw + g[2]
+  self.digitW, self.digits = DW, {}
+  for i, dx in ipairs({ x, x + DW + g[1], right, right + DW + g[1] }) do
+    self.digits[i] = P.image(P.box(root, dx, L.clock_y, DW, dh), 0, 0, 'digits')
   end
+  P.image(root, colonX, L.clock_y, 'colon')
+  self.date = dateFont:text(root, W // 2, capY(L.date_cy, dateFont), '', 'center')
 
-  -- the night veil (v0.6.21; under water since v0.6.16): a dark blue box over the land, below the
-  -- fireflies, glints and the HUD; on land from VEIL_TOP down. Above it: a copy of the meadow
-  -- group with the night pictures of the cabin (lit windows), the hero and the pet
-  self.veil = P.box(root, 0, VEIL_TOP, W, P.H - VEIL_TOP, VEIL_C, 0)
-  P.visible(self.veil, false)
-  if VEIL then
-    local m = self.meadowLy
-    local ns = P.box(root, m.x0, m.y0, stageW, GROUND_Y + L.meadow_extra + 40)
-    self.nightStage = ns
-    self.nightCabin = P.box(ns, 0, 0, stageW, GROUND_Y + L.meadow_extra)
-    nightCabin(self.nightCabin)
-    local pc = P.box(ns, L.pet_x + cx, GROUND_Y + L.char_drop - petH, self.petFW, petH)
-    self.petStripN = night(P.image(pc, 0, 0, petImg .. '_n'))
-    nightChars(ns)
-    self.charN[#self.charN + 1] = self.petStripN
-    self.charN[#self.charN + 1] = cabinN
-  end
-
-  -- fireflies (night) over the meadow
-  local flyLayer = P.box(root, 0, 300, W, 120)
-  self.flyLayer = flyLayer
-  self.flies = {}
-  for i, f in ipairs(L.flies) do
-    self.flies[i] = { o = P.image(flyLayer, f[1], f[2] - 300, 'firefly'), x = f[1], y = f[2] - 300, ph = i * 1.3 }
-  end
-
-  -- glints over the crystals of the underground (v0.6.12, owner: every world's minerals glint):
-  -- a four-point star grows and fades (strip glint: small, medium, large) in a clip, each crystal
-  -- in its own moment; each world has its own crystals (set_world places them, up to six)
-  self.sparks = {}
-  local gw, gh = size('glint')
-  gw = gw // 3
-  for i = 1, 6 do
-    local at = WORLDS.plains_sparkles
-    local sp = at[i] or at[1]
-    local box = P.box(root, sp[1] - gw // 2, sp[2] - gh // 2, gw, gh)
-    self.sparks[i] = { box = box, img = P.image(box, 0, 0, 'glint'), on = at[i] ~= nil }
-    P.visible(box, false)
-  end
-  self.sparkGW, self.sparkGH = gw, gh
-
-
-  -- top bar: battery (left) and steps (right), inside the rounded top
-  local BAR = L.bar_cy -- steps: feet icon + number, centred at the top
+  -- steps at the top; food and battery at the bottom on dark backings
   local fw, fh = size('feet')
-  self.feet = P.image(root, 0, BAR - fh // 2, 'feet')
-  self.steps = text:text(root, W - L.bar_margin, capY(BAR), '')
-
-  -- clock: two rows (HH stone, MM wood / glowing at night), x3 digit strips in clip boxes
-  local dw, dh = size('dig_stone')
-  local DW = dw // 10
-  local rowW = 2 * DW + L.clock_gap
-  local x0 = (W - rowW) // 2
-  local y1 = L.clock_y
-  local y2 = y1 + dh + L.clock_row_gap
-  -- night: warm glow behind the minutes and two lanterns hanging from the clock blocks
-  local g4w, g4h = size('glow_w40')
-  self.digitGlow = {}
-  for i = 1, 2 do
-    local gx = x0 + (i - 1) * (DW + L.clock_gap) + DW // 2 - g4w // 2
-    self.digitGlow[i] = P.image(root, gx, y2 + dh // 2 - g4h // 2, 'glow_w40')
-  end
-  local lanW = size('lantern_r')
-  local ly = y2 + L.lantern_dy
-  self.lanternGlow = {
-    P.image(root, x0 - lanW + 11 - lw // 2, ly + 38 - lh // 2, 'glow_w'),
-    P.image(root, x0 + rowW + lanW - 11 - lw // 2, ly + 38 - lh // 2, 'glow_w'),
-  }
-  night(P.image(root, x0 - lanW, ly, 'lantern_l'), 'img', 255, { 0.4, 0.55 })
-  night(P.image(root, x0 + rowW, ly, 'lantern_r'), 'img', 255, { 0.4, 0.55 })
-  self.digit = {}
-  local slots = { { x0, y1 }, { x0 + DW + L.clock_gap, y1 }, { x0, y2 }, { x0 + DW + L.clock_gap, y2 } }
-  for i, s in ipairs(slots) do
-    local clip = P.box(root, s[1], s[2], DW, dh)
-    if i <= 2 then
-      self.digit[i] = { P.image(clip, 0, 0, 'dig_' .. look.digits_h) }
-    else
-      self.digit[i] = { base(P.image(clip, 0, 0, 'dig_' .. look.digits_m)),
-        swap(P.image(clip, 0, 0, 'dig_' .. look.digits_m_night)) }
+  self.feet = P.image(root, 0, L.steps_cy - fh // 2, 'feet')
+  self.steps = stepsFont:text(root, 0, capY(L.steps_cy, stepsFont), '')
+  -- food: a full drumstick, a bitten one (a half) or a bone, each centred in an equal slot
+  local iw, ih = size('food_f')
+  local stripW = L.food * (iw + 4) + 12
+  local sx = (W - stripW) // 2
+  P.box(root, sx, L.food_y, stripW, ih + 8, 0x000000, 45, (ih + 8) // 2)
+  self.food = {}
+  for i = 1, L.food do
+    local x, y = sx + 8 + (i - 1) * (iw + 4), L.food_y + 4
+    self.food[i] = {}
+    for j, name in ipairs({ 'food_f', 'food_h', 'food_e' }) do
+      local w, h = size(name)
+      self.food[i][j] = P.image(root, x + (iw - w) // 2, y + (ih - h) // 2, name)
     end
   end
-  self.digitW = DW
-
-  -- date plaque with a calendar icon
-  local plW, plH = size('plaque')
-  local plY = L.plaque_y
-  P.image(root, (W - plW) // 2, plY, 'plaque')
-  local cw, ch = size('calendar')
-  self.cal = P.image(root, 0, plY + (plH - ch) // 2, 'calendar')
-  self.date = text:text(root, 0, capY(plY + plH // 2), '')
-
-  -- PLAY button (narrower than v0.1: margins left/right); the pickaxe is part of the button art
-  local btnW, btnH = size('btn')
-  local btnX, btnY = (W - btnW) // 2, L.button_y
-  self.play = P.box(root, btnX, btnY, btnW, btnH)
-  self.playUp = P.image(self.play, 0, 0, 'btn')
-  self.playDown = P.image(self.play, 0, 0, 'btn_p')
-  P.visible(self.playDown, false)
-  local labelL = btnW * 42 // 100 -- right of the pickaxe icon
-  -- break: grey button with an hourglass and the word for break (GDD 04: static, no countdown)
-  self.playRest = P.image(self.play, 0, 0, 'btn_break')
-  P.visible(self.playRest, false)
-  self.playText = big:text(self.play, labelL + (btnW - labelL - 8) // 2, capY(btnH // 2 - 1, big), loc.play, 'center')
-  -- during the break the hourglass is followed by the static return time (GDD 05: a still clock,
-  -- never a countdown); the word for break does not fit the button
-  -- (v0.6.24: centred in the break button's own width, right of its hourglass: the break button is
-  -- narrower than PLAY, the time ran out of it)
-  local rbW = size('btn_break')
-  self.restText = big:text(self.play, (44 + rbW - 10) // 2, capY(btnH // 2 - 1, big), '', 'center')
-  P.visible(self.restText.holder, false)
-  function self:set_rest(on, back_at)
-    on = on and true or false
-    if on then self.restText:set(back_at or '') end
-    if on == self.resting then return end
-    self.resting = on
-    P.visible(self.playRest, on)
-    P.visible(self.playUp, not on)
-    P.visible(self.playDown, false)
-    P.visible(self.playText.holder, not on)
-    P.visible(self.restText.holder, on)
+  -- battery: the empty one, and over it a window onto the full one as wide as the level (low: red)
+  local bw, bh = size('batt_e')
+  local bx, by = (W - bw) // 2, L.batt_y
+  P.box(root, bx - 6, by - 3, bw + 12, bh + 6, 0x000000, 45, (bh + 6) // 2)
+  P.image(root, bx, by, 'batt_e')
+  self.battLow = P.image(root, bx, by, 'batt_l')
+  self.battLevel = P.box(root, bx, by, bw, bh)
+  P.image(self.battLevel, 0, 0, 'batt_f')
+  function self:show_batt(level) -- 0..100
+    local f = L.batt_fill
+    P.width(self.battLevel, level >= 100 and bw or f[1] + math.ceil(f[2] * level / 100))
   end
 
-  -- emerald badge on the top-right corner of the button
-  -- three parts: its right end stays put, the middle widens to fit the number
-  local blW, bgH = size('badge_l')
-  local brW = size('badge_r')
-  local bmMax = size('badge_m')
-  local bgRight, bgY = btnX + btnW + L.badge_dx + L.badge_w, btnY + L.badge_dy
-  self.badge = { right = bgRight, lw = blW, rw = brW, max = bmMax, pad = L.badge_pad }
-  self.badgeL = P.image(root, 0, bgY, 'badge_l')
-  self.badgeMid = P.box(root, 0, bgY, 1, bgH) -- clip window over the stretched middle
-  P.image(self.badgeMid, 0, 0, 'badge_m')
-  self.badgeR = P.image(root, 0, bgY, 'badge_r')
-  self.emeralds = text:text(root, 0, capY(bgY + bgH // 2), '', 'center')
+  -- taps between the clock and the food: the strips at the edges pan the scene, the middle (the
+  -- boy and his pet) opens the game
+  local ew, top = L.edge_w, L.clock_y + dh
+  local th = L.food_y - 2 - top
+  self.play = P.box(front, E + ew, top, W - 2 * ew, th)
 
-  -- hearts strip under the button (well-being: filled by feeding in the game, never lost)
-  local hw, hh = size('heart_f')
-  local stripW = L.hearts * hw + (L.hearts - 1) * 4 + 16 -- hearts strip
-  local sy = btnY + btnH + L.hearts_gap
-  P.box(root, (W - stripW) // 2, sy, stripW, hh + 8, 0x000000, 45, (hh + 8) // 2)
-  self.hearts = {}
-  for i = 1, L.hearts do
-    local x, y = (W - stripW) // 2 + 8 + (i - 1) * (hw + 4), sy + 4
-    self.hearts[i] = { f = P.image(root, x, y, 'heart_f'), e = P.image(root, x, y, 'heart_e') }
+  -- panning: a tap on a screen edge (the strip beside PLAY) slides the scene all the way to that
+  -- side, a tap on the other edge back to the middle (no marks: the child finds it)
+  self.pan, self.pv = 0, 0
+  for _, side in ipairs({ -1, 1 }) do
+    P.on(P.box(root, side < 0 and 0 or W - ew, top, ew, th), 'clicked', function()
+      self.pan = math.max(-1, math.min(1, self.pan - side)) -- the left edge shows the left side
+    end)
   end
+  function self:set_rest(on) self.resting = on and true or false end
 
-  -- battery: icon centred under the hearts; the fill shows the level
-  local bw, bh = size('batt_f')
-  local bx0, by0 = (W - bw) // 2, sy + hh + 8 + L.batt_gap
-  P.box(root, bx0 - 6, by0 - 3, bw + 12, bh + 6, 0x000000, 45, (bh + 6) // 2) -- same backing as the hearts
-  self.battF = P.image(root, bx0, by0, 'batt_f')
-  self.battL = P.image(root, bx0, by0, 'batt_l')
-  P.visible(self.battL, false)
-  -- level: a dark cover slides over the green fill from the right (fill area inside the icon)
-  self.battFill = { x = bx0 + 3, w = bw - 8 }
-  self.battCover = P.box(root, bx0 + 3, by0 + 4, 1, bh - 8, 0x1E2A1E)
-
-  -- tilt sensor: opened while the screen is on (closed on pause to save battery)
   function self:tilt_on() if not self.tilt or self.tilt.dead then self.tilt = P.tilt_open() end end
   function self:tilt_off() P.tilt_close(self.tilt) self.tilt = nil end
   self:tilt_on()
 
-  -- day/night level 0..1: overlay opacities; extras hidden when fully faded (less to draw)
-  --- the night veil's strength for the night level and the world
-  function self:veil_set()
-    local a = (self.veilPct or 0) * math.max(0, self.night or 0)
-    P.visible(self.veil, a > 0)
-    P.bg_opa(self.veil, a)
+  --- asleep: the camp in place of the figures, at once. In the parent's hours while quiet hours are
+  --- switched on (look.sleep, owner 2026-12-17), else from the dusk's middle. The light stays the sun's: asleep by day
+  --- the camp is in its day colours
+  function self:set_asleep()
+    local s = self.sleepNow
+    if s == nil then s = self.night >= 0.5 end
+    s = s and 1 or 0
+    if s == self.asleep then return end
+    self.asleep = s
+    for _, g in ipairs(self.awake) do P.visible(g, s == 0) end
+    for _, o in ipairs(self.cur.camp.imgs) do P.visible(o, s == 1) end
   end
 
   function self:set_night(nl)
@@ -490,251 +301,284 @@ function M.new(P, L, assets, text, loc, opts)
     if nl == self.night then return end
     self.night = nl
     self.phase = nl >= 0.5 and 'night' or 'day'
-    for _, f in ipairs(fade) do
-      local a = math.max(0, math.min(1, (nl - f.ramp[1]) / (f.ramp[2] - f.ramp[1])))
-      P.visible(f.o, a > 0)
-      if f.kind == 'box' then P.bg_opa(f.o, f.base * a) else P.opa(f.o, f.base * a) end
+    P.visible(self.nightSky, nl > 0) -- the cave scene's night is its night pictures
+    for _, o in ipairs(self.nightImgs) do P.opa(o, 255 * nl) end
+    for _, l in ipairs({ self, self.cur }) do -- the face's own pictures, the scene's
+      for _, o in ipairs(l.shades) do P.visible(o, nl > 0) P.opa(o, 255 * nl) end
+      for _, o in ipairs(l.nights) do P.visible(o, nl > 0) P.opa(o, 255 * math.min(1, 2 * nl)) end -- in by dusk's middle,
+      for _, o in ipairs(l.days) do P.visible(o, nl < 1) P.opa(o, 255 * math.min(1, 2 - 2 * nl)) end -- then the day out
     end
-    self.lit = math.max(0, math.min(1, (nl - 0.4) / 0.15)) -- lamps and lantern glows switch on at dusk
-    for _, o in ipairs(under) do P.visible(o, nl < SWAP[2]) end
-    if self.charTint then self.charTint() end
-    self:veil_set()
-    for _, o in ipairs(dayOnly) do P.visible(o, nl < 1) P.opa(o, 255 * (1 - nl)) end
-    for _, o in ipairs({ self.starLayer, self.flyLayer, self.moon, self.moonGlow }) do P.visible(o, nl > 0) end
-    for _, o in ipairs(self.lanternGlow) do P.visible(o, nl > 0) end
-    for _, o in ipairs(self.digitGlow) do P.visible(o, nl > 0) end
-    for _, l in ipairs(self.lights) do P.visible(l.o, nl > 0) end
-    P.visible(self.sun, nl < 1)
-    P.opa(self.sun, 255 * (1 - nl))
-    P.opa(self.moon, 255 * nl)
-  end
-
-  -- sun / moon position on the sky arc (centre of the sprite)
-  function self:set_sky(body, f)
-    local x, y = clock.arc(f, L.sky_arc[1], L.sky_arc[2], L.sky_arc[3], L.sky_arc[4])
-    local o = body == 'sun' and self.sun or self.moon
-    local w, h = size(body)
-    P.move(o, x - w // 2, y - h // 2)
-    if body == 'moon' then
-      local gw2, gh2 = size('glow_m')
-      P.move(self.moonGlow, x - gw2 // 2, y - gh2 // 2)
+    self:set_asleep()
+    for _, s in ipairs(self.stars) do P.visible(s.g, nl > 0) P.opa(s.img, 255 * nl) end
+    local m = self.mirror
+    if m then
+      for _, s in ipairs(m.stars) do P.visible(s.g, nl > 0) P.opa(s.img, 255 * nl) end
+      P.opa(m.sun.img, 255 * (1 - nl))
+      P.opa(m.moon.img, 255 * nl)
     end
-    -- the other body stays below the horizon
-    local other = body == 'sun' and self.moon or self.sun
-    P.move(other, -100, -100)
-    if body == 'sun' then P.move(self.moonGlow, -200, -200) end
+    P.opa(self.sun.img, 255 * (1 - nl))
+    P.opa(self.moon.img, 255 * nl)
   end
-
-  local function put(t, x, s) t.x = x; t.str = nil; t:set(s) end
 
   function self:update(d)
     for k, v in pairs(d) do self.data[k] = v end
     local t = self.data
     if t.hour and t.min then
-      local a, b, c, e = clock.digits(t.hour, t.min)
-      for i, v in ipairs({ a, b, c, e }) do
-        for _, img in ipairs(self.digit[i]) do P.move(img, -v * self.digitW) end
+      local digits = { clock.digits(t.hour, t.min) }
+      for i, img in ipairs(self.digits) do P.move(img, -digits[i] * DW) end
+      local place = Places[self.look.place or loc.place] or Places[loc.place]
+      local day = string.format('%s %s %s %s', t.year, t.month, t.day, place[1])
+      if self.sunDay ~= day then -- the real sunrise and sunset, once a day
+        self.sunDay, self.rise, self.set = day, clock.sun(t.year or P.year(), t.month or 6, t.day or 15, place)
       end
-      local month = t.month or 6
-      self:set_night(clock.night_level(t.hour, t.min, month))
-      self:set_sky(clock.sky(t.hour, t.min, month))
+      local sl = self.look.sleep
+      if sl then self.sleepNow = clock.within(t.hour * 60 + t.min, sl[1], sl[2]) else self.sleepNow = nil end
+      self:set_night(clock.night_level(t.hour, t.min, self.rise, self.set))
+      self:set_asleep()
+      local body, f = clock.sky(t.hour, t.min, self.rise, self.set)
+      local a = L.scenes[self.world].arc or L.sky_arc -- a world may lift its sun (forest: between the crowns)
+      local seen = L.scenes[self.world].seen
+      if seen then f = clock.seen(f, seen[1], seen[2]) end
+      local bx, by = clock.arc(f, a[1], a[2], a[3], a[4])
+      local o, other = self.sun, self.moon
+      if body ~= 'sun' then o, other = other, o end
+      P.move(o.g, bx - o.w // 2, by - select(2, size(body)) // 2)
+      P.move(other.g, -100, -100)
+      local b = self.cur.beam
+      if b then -- the light shaft turned to shine from the sun (moon): its frames -42..42 degrees
+        local deg = math.deg(math.atan(b.x - bx, math.max(1, b.y - by)))
+        frame(b.s, math.max(0, math.min(b.n - 1, math.floor((b.n - 1) * (0.5 - deg / 84) + 0.5))))
+      end
+      local m = self.mirror
+      if m then -- its reflection: as far below the horizon as it is above, squashed by half
+        local r, rh = body == 'sun' and m.sun or m.moon, select(2, size(body .. '_r'))
+        P.move((r == m.sun and m.moon or m.sun).g, -300, 0)
+        r.x, r.y = bx - r.w // 2, (m.hy - by) // 2 - rh // 2
+        if by >= m.hy then r.x = -300 end
+        P.move(r.g, r.x, r.y)
+        m.on = r
+      end
     end
     if t.day and t.month then
       local wd = clock.weekday(t.year or P.year(), t.month, t.day)
-      -- the full date in the small font; the short form only if the full one would not fit
-      -- (e.g. PONIEDZIAŁEK, 30 PAŹ when PAŹDZIERNIKA would not fit)
-      local room = plW - 2 * L.plaque_pad
-      local s = clock.date_long(loc, wd, t.day, t.month)
-      if text:width(s) > room then s = clock.date_long(loc, wd, t.day, t.month, true) end
-      if text:width(s) > room then s = clock.date_text(loc, wd, t.day, t.month) end
-      -- the calendar icon shows only when it fits beside the date inside the plaque frame
-      local tw = text:width(s)
-      local withIcon = cw + 6 + tw <= plW - 2 * L.plaque_pad
-      P.visible(self.cal, withIcon)
-      local left = (W - (withIcon and (cw + 6 + tw) or tw)) // 2
-      P.move(self.cal, left)
-      put(self.date, withIcon and (left + cw + 6) or left, s)
+      local s = clock.date_text(loc, wd, t.day, t.month)
+      self.date:set(s)
+      self.dateW = dateFont:width(s)
     end
     if t.steps then
       local s = clock.group(t.steps)
-      local tx = (W - (fw + 5 + text:width(s))) // 2 + fw + 5
-      put(self.steps, tx, s)
-      P.move(self.feet, tx - 5 - fw)
+      local g = L.steps_gap
+      local sw = fw + g + stepsFont:width(s)
+      self.steps.x, self.steps.str = (W - sw) // 2 + fw + g, nil
+      self.steps:set(s)
+      P.move(self.feet, (W - sw) // 2)
     end
     if t.batt then
-      local low = t.batt <= 20
-      local f = self.battFill
-      local lit = math.max(1, f.w * math.min(100, t.batt) // 100)
-      P.visible(self.battF, not low)
-      P.visible(self.battL, low)
-      P.visible(self.battCover, not low and lit < f.w)
-      P.guard(function() self.battCover:set({ x = f.x + lit, w = math.max(1, f.w - lit) }) end)
+      local charging = (t.charge or 0) > 0 -- charging: step() grows the bar from the level to full
+      local low = t.batt <= 20 and not charging
+      P.visible(self.battLow, low)
+      P.visible(self.battLevel, not low)
+      if not charging then self.charged = nil self:show_batt(t.batt) end
     end
-    local es = tostring(t.emeralds or look.emeralds)
-    if es ~= self.emeralds.str then
-      local B = self.badge
-      local mid = math.max(B.pad * 2, math.min(B.max, text:width(es) + 2 * B.pad))
-      local x = B.right - B.rw - mid - B.lw
-      P.move(self.badgeL, x)
-      P.guard(function() self.badgeMid:set({ x = x + B.lw, w = mid }) end)
-      P.move(self.badgeR, x + B.lw + mid)
-      self.emeralds.x = x + B.lw + mid // 2 - 2
-      self.emeralds.str = nil
-      self.emeralds:set(es)
-    end
-    local hearts = t.hearts or look.hearts
-    for i, h in ipairs(self.hearts) do
-      P.visible(h.f, i <= hearts)
-      P.visible(h.e, i > hearts)
+    local food = t.food or self.look.food -- 0..5 in halves
+    for i, icons in ipairs(self.food) do
+      local shown = food >= i and 1 or food >= i - 0.5 and 2 or 3
+      for j, o in ipairs(icons) do P.visible(o, j == shown) end
     end
   end
 
-  -- animation step (~15 fps)
   function self:step()
     self.tick = self.tick + 1
     local k = self.tick
-    -- hero: idle breathing + a happy hop every ~10 s
-    local hp = k % 150 -- a hop every ~10 s
-    local dy = L.hop[hp + 1] or 0
-    for _, h in ipairs({ self.hero, self.heroN }) do
-      h:breathe(dy == 0 and (k // 8) % 2 == 1)
-      h:hop(dy)
+    local cur = self.cur
+    if cur.reveal then -- a new world: its next layer (the near box last), the loader over them
+      local ly = cur.layers[cur.reveal]
+      P.visible(ly and ly.g or cur.near, true)
+      cur.reveal = ly and cur.reveal + 1 or nil
+      frame(self.hands, k % 8)
+      P.visible(self.cover, cur.reveal ~= nil)
     end
-    -- pet: sleeps at night, happy while the hero hops, ears perk up every 3 s
-    local df
-    if self.phase == 'night' then df = 3
-    elseif dy ~= 0 then df = 2
-    elseif k % 45 < 8 then df = 1
-    else df = 0 end
-    P.move(self.petStrip, -df * self.petFW)
-    if self.petStripN then P.move(self.petStripN, -df * self.petFW) end
-    -- wrist tilt parallax (every 2nd frame), depth around the meadow: the meadow leans a little
-    -- toward the lower side, forest and mountains swing the other way (more the farther they are).
-    -- A slow baseline follows how the wrist is usually held, so changes of tilt show, and a still
-    -- wrist drifts back to the centre.
-    if self.tilt and k % 2 == 1 then
-      local ax, ay = P.tilt_read(self.tilt)
-      if ax then
-        ay = ay or 0
-        local f, b = self.tf, self.tb
-        if not f then f = { ax, ay } b = { ax, ay } self.tf, self.tb = f, b end
-        f[1] = f[1] + (ax - f[1]) * 0.35; f[2] = f[2] + (ay - f[2]) * 0.35
-        b[1] = b[1] + (f[1] - b[1]) * L.tilt_settle; b[2] = b[2] + (f[2] - b[2]) * L.tilt_settle
-        -- screen-space lean: right side down = +tx, top edge down (wrist toward you) = +ty
-        local tx = math.max(-1, math.min(1, -(f[1] - b[1]) / L.tilt_full))
-        local ty = math.max(-1, math.min(1, (f[2] - b[2]) / L.tilt_full))
-        for _, ly in ipairs(self.layers) do
-          ly.tx, ly.ty = math.floor(tx * ly.rx / 2 + 0.5), math.floor(ty * ly.ry / 2 + 0.5)
-          P.move(ly.g, ly.x0 + ly.tx + (ly.ox or 0), ly.y0 + ly.ty + (ly.oy or 0))
+    local dy = L.hop[k % 150 + 1] or 0 -- a hop every ~10 s
+    for _, f in ipairs(self.figures) do f:breathe(dy == 0 and (k // 8) % 2 == 1) f:hop(dy) end
+    P.move(self.love.o, self.E + L.love[1], self.love.y + math.floor(3 * math.sin(k / 9) + 0.5))
+    if self.tilt and k % 2 == 1 then self:parallax() end
+    if self.pv ~= self.pan then -- panning, eased
+      self.pv = math.abs(self.pan - self.pv) < 0.01 and self.pan or self.pv + (self.pan - self.pv) * 0.2
+      self:place()
+    end
+    local t = self.data
+    if (t.charge or 0) > 0 and k % 3 == 0 then -- charging: the bar fills from the level to full, again
+      self.charged = (self.charged or t.batt or 0) + 5
+      if self.charged > 100 then self.charged = t.batt or 0 end
+      self:show_batt(self.charged)
+    end
+    local camp = self.cur.camp
+    if camp and self.asleep > 0 and k % 2 == 0 then -- the camp's fire flickers, the sleepers snore
+      for _, an in ipairs(camp.anims) do
+        local a = an.a
+        local e = a.every or 1
+        if (k // 2) % e == 0 then
+          local n = k // (2 * e) + (a.at or 0)
+          if a.seq then frame(an, a.seq[n % #a.seq + 1]) end
+          if a.opa then P.opa(an.img, a.opa[n % #a.opa + 1] * self.asleep) end
         end
       end
     end
-    -- chimney smoke (every 2nd frame)
-    local life = L.smoke_life
-    for _, p in ipairs(k % 2 == 0 and self.smokeOn and self.smoke or EMPTY) do
-      local a = ((k + p.phase) % life) / life -- 0..1 age
-      local size_i = a < 0.25 and 1 or (a < 0.6 and 2 or 3)
-      local x = self.chimney[1] + math.floor(L.smoke_drift * a + 2 * math.sin(a * 9 + p.phase))
-      local y = self.chimney[2] - math.floor(L.smoke_rise * a)
-      local opa = (a < 0.6 and 210 or 210 * (1 - (a - 0.6) / 0.4)) * (1 - 0.35 * math.max(0, self.night))
-      for j, sp in ipairs(p.s) do
-        P.visible(sp.o, j == size_i)
-        if j == size_i then
-          P.move(sp.o, x - sp.r, y - sp.r)
-          P.opa(sp.o, opa)
+    local sc = self.cur
+    if k % 2 == 0 then -- the scene's animations, each at its own phase
+      for i, an in ipairs(sc.anims) do
+        local a = an.a
+        local e = a.every or 1 -- a slow one changes every e-th step only (the band redraws its whole box)
+        if (k // 2) % e == 0 then
+          local n = k // (2 * e) + (a.at or i * 4)
+          if a.seq then frame(an, a.seq[n % #a.seq + 1]) end
+          if a.night then P.visible(an.g, self.night > 0) end -- night only, in with the dusk
+          if a.day then P.visible(an.g, self.night < 0.5) end -- day only: gone by the dusk's middle (owner: no bees at night)
+          if a.opa or a.night or a.day then
+            local o, nl = (a.opa and a.opa[n % #a.opa + 1] or 255) * (a.night and self.night or a.day and math.max(0, 1 - 2 * self.night) or 1), self.night
+            P.opa(an.img, o * (an.nimg and not an.veil and math.min(1, 2 - 2 * nl) or 1))
+            if an.nimg then P.opa(an.nimg, o * (an.veil and nl or math.min(1, 2 * nl))) end -- its night fades with it
+          end
+          if a.run then P.move(an.g, an.x - n % a.run, an.y) end -- swims left a.run px, again from its start
+          if a.from and (n % #a.ys == 0 or not an.dx) then -- let go by layer a.from's picture: from where that is now
+            local fl, ly = sc.layers[#sc.layers], sc.layers[a.from]
+            an.dx = (ly.x or ly.x0) - ly.x0 - (fl.x or fl.x0) + fl.x0
+          end
+          if a.xs or a.ys then -- a path along x and y
+            P.move(an.g, an.x + (an.dx or 0) + (a.xs and a.xs[n % #a.xs + 1] or 0), an.y + (a.ys and a.ys[n % #a.ys + 1] or 0))
+          end
+          if a.fly then -- a firefly wanders around its place
+            P.move(an.g, an.x + math.floor(a.fly * math.sin(n * 0.05 + i) + 0.5), an.y + math.floor(a.fly * math.cos(n * 0.037 + 2 * i) + 0.5))
+          end
         end
       end
     end
-    -- ore sparkles
-    -- glints: every ~2.4 s each crystal flashes small, medium, large, medium, small (2 frames each)
-    for i, sp in ipairs(k % 2 == 0 and self.sparks or EMPTY) do
-      local t = ((k + i * 13) % 36) // 2
-      local f = GLINT[t + 1]
-      P.visible(sp.box, sp.on and f ~= nil)
-      if sp.on and f then P.move(sp.img, -f * self.sparkGW, 0) end
-    end
-    local nl = math.max(0, self.night)
-    if k % 2 == 0 then self:live(k, nl) end
-    local nl = math.max(0, self.night)
-    if nl > 0 and k % 3 == 0 then
-      for i, s in ipairs(self.stars) do P.opa(s, nl * (120 + 135 * (((k + i * 7) // 5 + i) % 4) / 3)) end
-      local lit = self.lit or 0
-      for _, l in ipairs(self.lights) do P.opa(l.o, lit * (l.base + ((k * 37 + l.seed * 11) % 7) * 8)) end
-      for i, g in ipairs(self.lanternGlow) do P.opa(g, lit * (170 + ((k * 29 + i * 5) % 7) * 10)) end
-      for i, g in ipairs(self.digitGlow) do P.opa(g, nl * (150 + ((k * 23 + i * 3) % 5) * 12)) end
-      P.opa(self.moonGlow, nl * 255)
-      for _, f in ipairs(self.flies) do
-        P.move(f.o, f.x + math.floor(8 * math.sin(k / 23 + f.ph)), f.y + math.floor(6 * math.sin(k / 17 + f.ph * 2)))
-        P.opa(f.o, nl * (140 + 115 * (0.5 + 0.5 * math.sin(k / 9 + f.ph))))
+    local m = self.cur.meteor or L.scenes[self.world].sky and self.meteor
+    if m and self.night > 0.5 then -- at night a shooting star every 20-40 s, 1-2 s across the sky, generally down
+      m.at = m.at or k + math.random(300, 600)
+      local t = k - m.at
+      if t == 0 then
+        m.d, m.n = math.random(1, 4), math.random(15, 30)
+        m.x, m.y = METEOR[m.d][1] > 0 and math.random(-20, W // 2) or math.random(W // 2 - 20, W), math.random(-10, 60)
+        frame(m, m.d - 1)
+        P.visible(m.g, true)
+      end
+      if t >= 0 then
+        local v = METEOR[m.d]
+        P.move(m.g, m.x + v[1] * t, m.y + v[2] * t)
+        P.opa(m.img, 255 * self.night * math.min(1, (t + 1) / 3, (m.n - t) / 8))
+        if t >= m.n then P.visible(m.g, false) m.at = nil end
+      end
+    elseif m and m.at then P.visible(m.g, false) m.at = nil end
+    if not sc.sc.sky then return end
+    if k % 4 == 0 then
+      frame(self.sun, SPARKLE[(k // 4) % 4 + 1])
+      frame(self.moon, SHIMMER[(k // 4) % 4 + 1])
+      local m = self.mirror
+      if m and m.on then -- the reflection sparkles with it and ripples
+        frame(m.sun, SPARKLE[(k // 4) % 4 + 1])
+        frame(m.moon, SHIMMER[(k // 4) % 4 + 1])
+        P.move(m.on.g, m.on.x + (k // 8) % 2, m.on.y)
       end
     end
-    if nl < 1 then
-      for _, c in ipairs(self.clouds) do
-        c.x = c.x + c.v
-        if c.x > W then c.x = -70 end
-        P.move(c.o, math.floor(c.x))
+    if self.night > 0 and k % 3 == 0 then -- twinkling stars, each at its own phase
+      for i, s in ipairs(self.stars) do
+        frame(s, s.frames[(k // 3 + i * 5) % #s.frames + 1])
       end
+      for _, s in ipairs(self.mirror and self.mirror.stars or {}) do -- their reflections with them
+        local st = self.stars[s.i]
+        frame(s, st.frames[(k // 3 + s.i * 5) % #st.frames + 1])
+      end
+    end
+    local lo, hi = (W - (self.dateW or 100)) // 2 - 2, (W + (self.dateW or 100)) // 2 + 2
+    for i, c in ipairs(sc.clouds) do -- a world's own clouds sway (~90 s): within their own x range, or between the
+      -- date and half out of the screen
+      local a, b
+      if type(c.side) == 'table' then a, b = c.side[1], c.side[2]
+      elseif c.side < 0 then a, b = -c.w // 2, lo - c.w
+      else a, b = hi, W - c.w // 2 end
+      P.move(c.o, math.floor(a + math.max(0, b - a) * (0.5 - 0.5 * math.cos(k * 0.0047 + 2 * i)) + 0.5), c.y)
+    end
+    for _, c in ipairs(#sc.clouds == 0 and self.clouds or {}) do
+      c.x = c.x + c.v
+      if c.x > W then -- back in on the left at a random height and pace
+        c.x, c.y = -c.w - math.random(0, 90), math.random(L.cloud_band[1], L.cloud_band[2])
+        c.v = c.v0 * (0.7 + 0.6 * math.random())
+      end
+      P.move(c.o, math.floor(c.x), math.min(c.y, (sc.sc.horizon or H) - c.h)) -- never behind a sea's horizon
     end
   end
 
-  --- the current world's moving things (every 2nd frame)
-  function self:live(k, nl)
-    local set = self.life[self.world]
-    if not set then return end
-    local dark = nl > 0.5 or self.world == 'endless'
-    for _, t in ipairs(set) do
-      local kind = t.kind
-      if kind == 'drift' then
-        local p = 40 + t.c * 7
-        P.move(t.o, t.x + math.floor(t.a * math.sin(k / p + t.ph) + 0.5), t.y + math.floor(t.b * math.sin(k / (p * 1.3) + t.ph * 2) + 0.5))
-      elseif kind == 'pass' or kind == 'swim' or kind == 'shade' then
-        if kind == 'shade' then P.visible(t.o, dark) end
-        t.cx = (t.cx or t.x) + t.a * 2
-        if t.cx > W + 40 then t.cx = -t.w - 120 - (k % 7) * 30 end
-        P.move(t.o, math.floor(t.cx), t.y + math.floor(t.b * math.sin(k / 19 + t.ph) + 0.5))
-        if kind == 'shade' then P.opa(t.o, 150) end
-        if kind == 'pass' then P.opa(t.o, 110) end
-      elseif kind == 'rise' then
-        t.cy = (t.cy or t.y) - t.a * 2
-        if t.cy < -t.h then t.cy = 390 end
-        P.move(t.o, t.x + math.floor(4 * math.sin(k / 15 + t.ph) + 0.5), math.floor(t.cy))
-      elseif kind == 'drop' then
-        -- waits, then falls faster and faster to y1; a short glow where it lands
-        local cyc = (k + t.t) % 90
-        local fall = cyc - 50
-        if fall < 0 then P.visible(t.o, false)
-        else
-          local y = t.y + fall * fall // 3
-          P.visible(t.o, y < t.a)
-          P.move(t.o, t.x, math.min(y, t.a))
-        end
-      elseif kind == 'swing' then
-        P.move(t.o, t.x + math.floor(t.a * math.sin(k / 23 + t.ph) + 0.5), t.y)
-      elseif kind == 'fly' then
-        P.move(t.o, t.x + math.floor(9 * math.sin(k / 21 + t.ph)), t.y + math.floor(7 * math.sin(k / 16 + t.ph * 2)))
-        P.opa(t.o, 120 + math.floor(135 * (0.5 + 0.5 * math.sin(k / 8 + t.ph))))
-      end
+  -- wrist tilt: the layers shift sideways against the lean (only sideways); a still wrist drifts
+  -- back to the centre
+  function self:parallax()
+    local ax = P.tilt_read(self.tilt)
+    if not ax then return end
+    self.tf = (self.tf or ax) + (ax - (self.tf or ax)) * 0.35 -- smoothed reading
+    self.tb = (self.tb or ax) + (self.tf - (self.tb or ax)) * L.tilt_settle -- slow baseline
+    local t = math.max(-1, math.min(1, -(self.tf - self.tb) / L.tilt_full))
+    if math.abs(t) < L.tilt_dead then t = 0 end
+    if math.abs(t - (self.tp or 0)) < L.tilt_dead and t ~= 0 then return end -- deadzone: no sensor wobble
+    self.tp = t
+    self:place()
+  end
+  function self:place()
+    local t, shift = self.tp or 0, 0
+    local layers = self.cur.layers
+    for i, ly in ipairs(layers) do
+      local x = ly.x0 + math.floor(t * ly.rx / 2 + self.pv * ly.pan + 0.5)
+      if i == #layers then x = math.max(W - ly.w, math.min(0, x)) end -- the front: never past its edges
+      ly.x = x
+      P.move(ly.g, x + ly.ox)
+      if ly.r then P.move(ly.r, x) end -- its reflection with it
+      shift = x - ly.x0
     end
-    -- the endless: its islands (far and near layers) drift too, each its own way
-    if self.world == 'endless' then
-      for i, ly in ipairs(self.layers) do
-        if ly.name == 'mtn' or ly.name == 'for' then
-          ly.ox = math.floor((i == 1 and 6 or -4) * math.sin(k / (60 + i * 17)) + 0.5)
-          ly.oy = math.floor((i == 1 and 3 or 5) * math.sin(k / (50 + i * 23) + i) + 0.5)
-          P.move(ly.g, ly.x0 + (ly.tx or 0) + ly.ox, ly.y0 + (ly.ty or 0) + ly.oy)
-        end
-      end
-    end
+    P.move(self.cur.near, layers[#layers].x0 + shift)
+    P.move(self.front.g, shift - self.E) -- the figures with the front picture
   end
 
-  --- What the game changed (world, worn armour, pet): applied in place after playing.
+  -- the chosen world's scene (a world without its own scene shows the plains)
+  function self:show_world(biome)
+    local id = L.scenes[biome] and biome or 'plains'
+    if id ~= self.world or not self.cur then
+      local old = self.cur
+      if old then -- first the old world out (owner: out of memory first), then the new one in
+        for _, o in ipairs({ old.g, old.near, old.camp.g }) do P.visible(o, false) P.delete(o) end
+        self.cur = nil
+        pcall(collectgarbage) -- (the browser simulator's Fengari has no GC call)
+      end
+      self.world, self.cur = id, build(id)
+      self.scenes = { [id] = self.cur }
+      -- shown a layer a frame, back to front (step): the band decodes one big picture at a time
+      for _, ly in ipairs(self.cur.layers) do P.visible(ly.g, false) end
+      P.visible(self.cur.near, false)
+      self.cur.reveal = 1
+      P.visible(self.cover, true)
+      local nl = self.night
+      self.night, self.asleep = -1, -1
+      if nl >= 0 then self:set_night(nl) end
+    end
+    P.visible(self.skyG, L.scenes[self.world].sky or false)
+    for _, c in ipairs(self.clouds) do P.visible(c.o, not L.scenes[self.world].clouds) end
+    P.move(self.figs, 0, self.cur.feet - L.feet)
+    self:place()
+  end
+
   function self:set_look(over)
     for k, v in pairs(over or {}) do self.look[k] = v end
-    self:set_world(self.look.biome)
-    self.hero:set(self.look.armor)
-    if self.heroN then self.heroN:set(self.look.armor) end
+    for _, f in ipairs(self.figures) do f:set(self.look.armor) end
+    if self.look.biome ~= self.world then self:show_world(self.look.biome) end
+    self:update({}) -- the hours and the city at once, not at the next minute
   end
-  self:set_world(look.biome)
+  -- the loader (owner): while a world's layers come in, the brand's watch alone on the full backdrop, its
+  -- hands turning. 99 % opaque (LVGL counts 253 of 255 as covering): LVGL draws (decodes) only what is not wholly covered, so the
+  -- layers still come in a frame at a time under it
+  local lw, lh = size('load_watch')
+  self.cover = P.box(root, 0, 0, W, H, 0x1D1828, 99)
+  local lx, ly = (W - lw) // 2, (H - lh) // 2
+  P.image(self.cover, lx, ly, 'load_watch')
+  self.hands = strip(self.cover, lx + 24, ly + 33, 'load_hands', 8)
+  self:show_world(self.look.biome)
 
   return self
 end

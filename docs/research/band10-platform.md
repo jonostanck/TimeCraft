@@ -70,5 +70,27 @@ See [LINKS.md](../LINKS.md) for sources.
 ## Game saves (v0.4.0, 2026-12-12)
 - The game writes `/data/timecraft_a.sav` and `/data/timecraft_b.sav` alternately, each through tmp, read-back and rename (the probe-verified pattern).
 - **Verified on the band (2026-12-12, owner, v0.4.0):** the save in `/data/` survives a restart. The mine works on the band.
+- **Verified on the band (2026-12-17, owner, v0.7.0):** the save in `/data/` survives **uninstalling and reinstalling the face** (the bag's items were still there).
+- **Verified on the band (2026-12-17, owner, v0.7.0 KONTO line):** `TZ +0100, UTC+1, PLIKI TAK`: `os.date('%z')` and the local/UTC difference both give the zone, and the face can open its own package files with `io.open`.
+- **Verified on the band (2026-12-17, owner, backup probe 0.1):** a plain text file shipped in the face package is read whole (`restore.txt`); the face can write `/data/log/tc_mark.txt` and `/tmp/tc_mark.txt`; `lvgl.fs.open_dir` lists `/data/log` (`tmp.log`, `log72.gz`..`log84.gz`: the system log's archives). `/data/quickapp/files` could not be opened and nothing could be written there; the quick app was **not installed yet**, so tests 2 and 3 are still open.
+- **Verified on the band (2026-12-17, owner):** Notify for Xiaomi installs our own `.rpk` quick app, and that app can read the face's save (`internal://files/../../../<name>.sav`). Details: `phone-backup-routes.md`.
 - Unverified: whether the `os.time()` wall clock stays correct after a reboot before the phone syncs. GameGate never shortens a break when the clock goes backwards.
 
+
+## Graphics probe 0.1 — owner Band 10 (photos and owner report)
+
+Direct PNG RGBA, indexed PNG with palette alpha, PNG RGB and JPEG RGB displayed in the small probe samples. Full and partial transparency visually matched the LVGL BIN reference. Image opacity was visibly reduced; PNG x2 displayed with a position shift. Page navigation worked and the owner reported that the square animation moved. Scope and unresolved limitations: `docs/research/graphics-options.md`.
+
+## Owner's report — TimeCraft tabula rasa 279 KB
+
+The owner reports that the compressed-preview build installed and displayed clickable placeholders, but the preview was absent in the installer. Further gameplay and stability are not established. The PNG-assets comparison build uses the known raw preview and a separate watchface ID and saves.
+
+## Display colour depth (2026-12-13)
+- Panel: Raydium RM690B0/C0 AMOLED over Quad-SPI. Source: atc1441/MiBand10-BES2700iMP-BEST1503-Hacking, README and `platform/main/rm690_init.h`.
+- Every panel init table auto-extracted from the stock firmware (`vela_ap.bin`, `rm690c0_panel_init`) sets COLMOD `0x3A = 0x55`, so the panel receives 16-bit RGB565. Status: reverse-engineered, not measured on the owner's band.
+- Unknown: the depth LVGL renders at in the stock Vela UI, and whether the display path dithers when it converts to RGB565. The owner reports smooth system icon gradients.
+- Owner on-band A/B test, v0.7.0: an 8-bit gradient (left half of the sky) banded more than the same gradient dithered for RGB565 (right half). So the face renders at 16 bits with no dithering by the system; a face's own RGB565 dither is the right method. Some banding remained.
+- Next step (`tools/sky_strip.py`), pending on the band: an 8x8 Bayer dither instead of 4x4; a smooth monotone curve through the stops, since straight segments kink at each stop and show Mach bands; strip levels that hold under both the LVGL 8 and the LVGL 9 RGB565 veil blend.
+- Owner test of the 8x8 / smooth-curve sky: the sharp bands were gone, but the hue drifted along the gradient (violet, then teal, then navy). The likely cause was per-channel dither: R/B have 32 levels and G has 64, so pixels sat off the hue, and the AMOLED's uneven dark levels did not average them out. The strip now dithers between whole colours: the chain of RGB565 colours nearest the curve, two neighbours per pixel. Simulated after the veil, the per-pixel hue spread went from mean 2.1° / max 20° to 0.8° / 12.7°. Pending on the band.
+- Owner test of the whole-colour dither: worse. Owner's idea, now built: no veil over the sky. The veil blend is rounded per channel, which broke every dither (bands, then hue drift). The night sky is a dark gradient drawn as shown, and each scene picture (mountain, tree, ground, boy, dog, heart) has its own night shade (`<name>_sh`, the night colour in its shape, 6 KB in all) that fades in over it and moves with it. The sky strip went back to per-channel Bayer 8x8 on a smooth curve. Pending on the band.
+- Charging state: `systemStatusCharge` (0x4110) is in m0tral's Mi Band 8 Pro dataman source list (`MiWatchLuaWatchfaces/MiBand8Pro/dataman_dataSrc_list.txt`), next to `systemStatusBattery` (0x4108). The face subscribes to it (guarded) and treats any value > 0 as charging. On Band 10 fw 3.2.8 the source and its values are **unverified**.

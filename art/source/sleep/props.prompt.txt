@@ -1,0 +1,6 @@
+Image 1 shows the hero boy and his dog of a pixel-art game, for size and style only. Images 2-5 show ideas of night camps. Draw a sprite sheet of camp PROPS (without any characters) on a fully transparent background, each prop separate with wide empty gaps, in the SAME pixel-art style and pixel size as Image 1 (each art pixel exactly as big as in Image 1, the same thick black outline, hard square pixels, no blur, no shadow, no ground, no text), each prop sized right next to the boy of Image 1:
+1) a small orange canvas camping TENT, a triangle with its front flap open (dark inside), about twice the boy's height;
+2) a desert sun AWNING: a cream cloth with red stripes and a small fringe, stretched over two thin wooden poles, the left side cloth hanging down, tall enough for the boy to sit under;
+3) a snow IGLOO of light blue ice blocks with a round doorway glowing warm orange-yellow from inside, about twice the boy's height;
+4) a HAMMOCK of cream cloth hanging with ropes between two wooden posts, empty, the cloth sagging in the middle, as long as the lying boy;
+5) an empty wooden ARMOUR STAND: a simple wooden mannequin cross on a small base, as tall as the boy.

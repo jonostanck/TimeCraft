@@ -1,41 +1,49 @@
 """Pixel-font glyphs as bitmap sprites: each glyph is rasterized at the font's own pixel grid
 (1 px = 1 font pixel, no antialiasing, so its shape is exactly the font's) and scaled up by an
 integer factor with nearest neighbour, so every stroke is exactly `scale` px (1-px detail smears
-on the band). A drop shadow of `scale` px sits right-below, like the 1-px shadow at x1.
-usage: python3 -I tools/ttf2sprites.py <font.ttf> <grid_pt> <scale> <name> <out_dir> [ink=FFF8EC] [shadow=1A1410]
+on the band). A drop shadow of `scale` px sits right-below, like the 1-px shadow at x1 (shadow=none: no shadow).
+usage: python3 -I tools/ttf2sprites.py [--aa] <font.ttf> <grid_pt> <scale> <name> <out_dir> [ink=FFF8EC] [shadow=1A1410]
+  --aa: a smooth (not pixel) font: antialiased edges, no shadow (the date, owner v0.7.0: Cantarell)
+  --chars=<set>: only these characters (default: letters, digits, punctuation)
 Output: <name>.png (one-row atlas) + <name>.lua
   { file, h, cap = { top, height }, glyphs = { [ch] = { atlas_x, w, advance, left_bearing } } }
 Advance and bearing are the font's own (scaled)."""
 import os, subprocess, sys
 
 CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻ0123456789%:!?.,-/+'× "
+AA = '--aa' in sys.argv
+if AA: sys.argv.remove('--aa')
+for a in [a for a in sys.argv if a.startswith('--chars=')]:
+    CHARS = a[len('--chars='):]; sys.argv.remove(a)
+
 font, pt, S, name, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4], sys.argv[5]
 ink = sys.argv[6] if len(sys.argv) > 6 else 'FFF8EC'
 shadow = sys.argv[7] if len(sys.argv) > 7 else '1A1410'
 os.makedirs(out, exist_ok=True)
 
 def m(*a): return subprocess.run(['magick', *a], capture_output=True, check=True, text=True).stdout
-base = ['-background', 'none', '-fill', '#' + ink, '+antialias', '-font', font, '-pointsize', pt]
+base = ['-background', 'none', '-fill', '#' + ink, '-antialias' if AA else '+antialias', '-font', font, '-pointsize', pt]
 def label_w(s): return int(m(*base, 'label:' + s, '-format', '%w', 'info:'))
 hh = label_w('HH')
 H = int(m(*base, 'label:H', '-format', '%h', 'info:'))
 hb = m(*base, 'label:H', '-format', '%@', 'info:')
 cap_h = int(hb.split('x')[1].split('+')[0]); cap_t = int(hb.split('+')[2])
-CH, glyphs, cells, ax = H * S + S, [], [], 0
+SH = S if not AA and shadow != 'none' else 0 # room for the shadow
+CH, glyphs, cells, ax = H * S + SH, [], [], 0
 for i, c in enumerate(CHARS):
     adv = (label_w('H' + c + 'H') - hh) * S
     if c == ' ':
         glyphs.append((c, ax, 0, adv, 0)); continue
     p = os.path.join(out, f'_g{i}.png')
-    m(*base, 'label:' + c, '-channel', 'A', '-threshold', '50%', '+channel', 'PNG32:' + p)
+    m(*base, 'label:' + c, *([] if AA else ['-channel', 'A', '-threshold', '50%', '+channel']), 'PNG32:' + p)
     bb = m(p, '-format', '%@', 'info:')
     w, rest = bb.split('x'); w = int(w); x = int(rest.split('+')[1])
-    W = w * S + S
+    W = w * S + SH
     q = p + '.c.png'
     m(p, '-crop', f'{w}x{H}+{x}+0', '+repage', '-filter', 'point', '-resize', f'{w * S}x{H * S}!',
       '-background', 'none', '-gravity', 'northwest', '-extent', f'{W}x{CH}',
-      '(', '+clone', '-fill', '#' + shadow, '-colorize', '100', '-roll', f'+{S}+{S}', ')', '+swap',
-      '-compose', 'Over', '-composite', '+repage', 'PNG32:' + q)
+      *([] if not SH else ['(', '+clone', '-fill', '#' + shadow, '-colorize', '100', '-roll', f'+{S}+{S}', ')', '+swap',
+      '-compose', 'Over', '-composite']), '+repage', 'PNG32:' + q)
     os.remove(p)
     cells.append(q); glyphs.append((c, ax, W, adv, x * S)); ax += W
 atlas = os.path.join(out, name + '.png')

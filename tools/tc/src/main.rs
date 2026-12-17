@@ -1,13 +1,14 @@
 //! `tc` — TimeCraft host tool.
 //!
 //! tc img <in.png> <out.bin> [--i4|--i8] [--rle] [--scale N]
-//! tc pack <app_dir> <preview.png> <out.face> --id <digits> --title <text>
+//! tc pack <app_dir> <preview.png> <out.face> --id <digits> --title <text> [--compressed-preview]
 //! tc slice <sheet.png> <out_dir> --grid CxR --size WxH --names a,b,c [--colors N] [--anchor-bottom] [--texel PX [--texel-exact]] [--trim] (or --blobs GAP [--cols N] instead of --grid)
 //! tc font <glyphs.txt> <out_dir> --name N --ink RRGGBB [--shadow RRGGBB]
 //! tc stretch <in.png> <out.png> --width W --left L --right R   (3-slice: middle column repeated)
 //! tc patch <file.png> <patch.txt>   (lines "x,y #RRGGBB" or "x,y clear"; edits in place)
 //! tc render <scene.txt> <png_dir> <out.png>   (composite a scene dump from the Lua mock; desktop preview)
 //! tc inspect <file.face|file.bin> [--extract <dir>]
+//! tc quant <in.png> <out.png> [--quality MIN-MAX]   (lossy palette PNG with alpha, libimagequant)
 
 mod face;
 mod font;
@@ -96,7 +97,11 @@ fn main() -> Result<()> {
             walk(app, app, &mut files)?;
             let pv = read_png(preview)?;
             let rgba: Vec<u8> = pv.px.iter().flatten().copied().collect();
-            let blob = face::pack(&files, &rgba, id, title)?;
+            let mode = if flag(&args, "--preview-indexed") { face::PreviewMode::Indexed }
+                else if flag(&args, "--preview-rle-bgra") { face::PreviewMode::RleBgra }
+                else if flag(&args, "--compressed-preview") { face::PreviewMode::AutoRle }
+                else { face::PreviewMode::Raw };
+            let blob = face::pack(&files, &rgba, id, title, mode)?;
             let check = face::unpack(&blob)?;
             if check.files.len() != files.len() {
                 bail!("verification failed");
@@ -251,7 +256,7 @@ fn main() -> Result<()> {
                         }
                     }
                     "img" => {
-                        let name = f[3].trim_end_matches(".bin").rsplit('/').next().unwrap_or("").to_string();
+                        let name = f[3].trim_end_matches(".bin").trim_end_matches(".png").rsplit('/').next().unwrap_or("").to_string();
                         if !cache.contains_key(&name) {
                             let img = read_png(&dir.join(format!("{name}.png"))).with_context(|| format!("image {name}"))?;
                             cache.insert(name.clone(), img);
@@ -300,6 +305,32 @@ fn main() -> Result<()> {
                     fs::write(p, data)?;
                 }
             }
+        }
+        Some("quant") => {
+            let (src, dst) = (args.get(1).context("in.png")?, args.get(2).context("out.png")?);
+            let q = opt(&args, "--quality").unwrap_or("85-100");
+            let (lo, hi) = q.split_once('-').context("--quality MIN-MAX")?;
+            let img = read_png(Path::new(src))?;
+            let mut liq = imagequant::new();
+            liq.set_quality(lo.parse()?, hi.parse()?)?;
+            liq.set_speed(1)?;
+            let px: Vec<imagequant::RGBA> = img.px.iter().map(|p| imagequant::RGBA::new(p[0], p[1], p[2], p[3])).collect();
+            let mut li = liq.new_image(px, img.w, img.h, 0.0)?;
+            let mut res = match liq.quantize(&mut li) {
+                Ok(r) => r,
+                Err(imagequant::Error::QualityTooLow) => { println!("{src}: kept (quality {q} not reachable)"); return Ok(()); }
+                Err(e) => return Err(e.into()),
+            };
+            res.set_dithering_level(0.0)?;
+            let (pal, idx) = res.remapped(&mut li)?;
+            let mut enc = png::Encoder::new(fs::File::create(dst)?, img.w as u32, img.h as u32);
+            enc.set_color(png::ColorType::Indexed);
+            enc.set_depth(png::BitDepth::Eight);
+            enc.set_compression(png::Compression::Best);
+            enc.set_palette(pal.iter().flat_map(|c| [c.r, c.g, c.b]).collect::<Vec<u8>>());
+            enc.set_trns(pal.iter().map(|c| c.a).collect::<Vec<u8>>());
+            enc.write_header()?.write_image_data(&idx)?;
+            println!("{src}: {} colours, quality {}", pal.len(), res.quantization_quality().unwrap_or(0));
         }
         _ => {
             eprintln!("usage: tc img|pack|inspect ... (see tools/tc/src/main.rs)");

@@ -8,29 +8,34 @@ local C = require('app.content.mine_blocks')
 local Mine = require('app.domain.mine')
 local Gate = require('app.domain.gate')
 local Workshop = require('app.domain.workshop')
-local WORLDS = require('app.content.world_list')
+local Parent = require('app.domain.parent')
+local R = require('app.content.rules')
+local WORLDS = R.worlds
 local M = {}
 
-M.VERSION = 3
+M.VERSION = 4
 M.FIND_REWARD = 1
 
 local function tier(id) return (C.tools[id] or C.armor[id]).tier end
 local function armor_slot(slot) return C.armor['wooden_' .. slot] ~= nil end
 M.is_armor_slot = armor_slot
 
---- Hero level for an XP total: level L -> L+1 needs XP_STEP * L. Returns level, XP into the
---- level, XP the level needs.
+--- Hero level for an XP total: level L -> L+1 needs rules.xp_per_level * L. Returns level, XP into
+--- the level, XP the level needs.
 function M.level(xp)
-  local lv, need = 1, C.XP_STEP
-  while xp >= need do xp, lv = xp - need, lv + 1 need = C.XP_STEP * lv end
+  local lv, need = 1, R.xp_per_level
+  while xp >= need do xp, lv = xp - need, lv + 1 need = R.xp_per_level * lv end
   return lv, xp, need
 end
+
+--- The XP total that reaches a level (the curve above summed).
+function M.xp_for(level) return R.xp_per_level * level * (level - 1) // 2 end
 
 function M.new_state(seed)
   local s = {
     version = M.VERSION, wallet = 0, bag = {}, discoveries = {}, tool = 'pickaxe', next_uid = 0,
-    tools = {}, armor = {}, equip = {}, xp = 0, time = Gate.new(300, 3300),
-    stats = { blocks = 0, finds = 0, emeralds = 0, crafted = 0 },
+    tools = {}, armor = {}, equip = {}, xp = 0, chests = {}, time = Gate.new(300, 3300),
+    stats = { blocks = 0, finds = 0, emeralds = 0, crafted = 0 }, parent = Parent.new(),
   }
   for _, t in ipairs(C.starter_tools) do
     local inst = Workshop.new_tool(s, t)
@@ -77,6 +82,11 @@ local function migrate(s)
     end
     s.version = 3
   end
+  -- v3 (0.7.0): level chests to open (GAME_RULES 6); the levels themselves follow the new curve
+  if s.version == 3 then
+    s.chests = {}
+    s.version = 4
+  end
   return s
 end
 
@@ -85,6 +95,17 @@ function M.validate(s)
   if type(s) ~= 'table' then return nil end
   s = migrate(s)
   if s.version ~= M.VERSION then return nil end
+  -- renamed ids (item audit, 2026-12-17): redstone is red dust; an emerald ore in the bag is an emerald
+  if type(s.bag) == 'table' and type(s.mine) == 'table' and type(s.mine.grid) == 'table' then
+    for _, t in ipairs({ s.bag, s.discoveries or {} }) do t.red_dust, t.redstone = t.red_dust or t.redstone, nil end
+    if nonneg_int(s.bag.emerald_ore) and nonneg_int(s.wallet) then s.wallet, s.bag.emerald_ore = s.wallet + s.bag.emerald_ore, nil end
+    for _, c in ipairs(s.mine.grid) do
+      if type(c) == 'table' then
+        if c.id == 'redstone' then c.id = 'red_dust' end
+        if c.next == 'redstone' then c.next = 'red_dust' end
+      end
+    end
+  end
   if not nonneg_int(s.wallet) or type(s.bag) ~= 'table' or type(s.discoveries) ~= 'table' then return nil end
   for k, v in pairs(s.bag) do if type(k) ~= 'string' or not nonneg_int(v) then return nil end end
   if type(s.mine) ~= 'table' or type(s.mine.grid) ~= 'table' or #s.mine.grid ~= Mine.CELLS then return nil end
@@ -111,6 +132,9 @@ function M.validate(s)
     uids[t.uid] = t
   end
   if not nonneg_int(s.xp) or type(s.armor) ~= 'table' or type(s.equip) ~= 'table' then return nil end
+  if type(s.chests) ~= 'table' or (s.place ~= nil and type(s.place) ~= 'string') then return nil end
+  for _, lv in ipairs(s.chests) do if not nonneg_int(lv) then return nil end end
+  s.parent = Parent.check(s.parent)
   for id in pairs(s.armor) do if not C.armor[id] then s.armor[id] = nil end end
   -- equipment must point at owned things of the right kind; anything else is dropped
   for _, kind in ipairs(C.kinds) do
@@ -130,12 +154,15 @@ function M.validate(s)
   return s
 end
 
---- Worlds (content world_list): open ones by the hero's level.
+--- Worlds (rules.worlds): open ones by the hero's level.
+-- Testing builds (owner, 2026-12-14): every world open, so each new world can be tried on the band;
+-- set false to bring the level locks back.
+M.ALL_WORLDS_OPEN = true
 local world_by_id = {}
 for _, w in ipairs(WORLDS) do world_by_id[w.id] = w end
 function M.world_open(s, id)
   local w = world_by_id[id]
-  return w ~= nil and M.level(s.xp) >= w.level
+  return w ~= nil and (M.ALL_WORLDS_OPEN or M.level(s.xp) >= w.level)
 end
 --- The worlds with { id, badge, level, open, current }.
 function M.worlds(s)
@@ -144,6 +171,11 @@ function M.worlds(s)
     list[#list + 1] = { id = w.id, badge = w.badge, level = w.level, open = M.world_open(s, w.id), current = w.id == cur }
   end
   return list
+end
+--- The hero's world's place in the list (0 for the plains: a bit of the parent's week of worlds).
+function M.world_index(s)
+  for i, w in ipairs(WORLDS) do if w.id == (s.world or 'plains') then return i - 1 end end
+  return 0
 end
 --- Move the hero to an open world. Returns true on success.
 function M.set_world(s, id)
@@ -159,7 +191,8 @@ function M.look(s)
     local id = s.equip[slot]
     armor[slot] = id and C.armor[id].tier or 0
   end
-  return { biome = s.world or 'plains', armor = armor, pet = s.pet, emeralds = s.wallet }
+  return { biome = s.world or 'plains', armor = armor, pet = s.pet, emeralds = s.wallet, place = s.place,
+    sleep = s.parent and s.parent.quiet and s.parent.sleep or false } -- (false, not nil: it clears the face's hours)
 end
 --- Same look? (decides whether the watchface must be rebuilt after playing)
 function M.same_look(a, b)
@@ -215,20 +248,16 @@ end
 
 function M.session_start(s) s.session = { blocks = 0, finds = 0, emeralds = 0, xp = 0 } end
 
---- Add experience; every new level pays LEVEL_REWARD emeralds. Returns the number of new levels.
+--- Add experience; every new level waits as a level chest to open (its level in s.chests,
+--- GAME_RULES 6). Returns the number of new levels.
 function M.add_xp(s, n)
   local before = M.level(s.xp)
   s.xp = s.xp + n
   local se = s.session
   if se then se.xp = (se.xp or 0) + n end
-  local ups = M.level(s.xp) - before
-  if ups > 0 then
-    local gems = ups * C.LEVEL_REWARD
-    s.wallet = s.wallet + gems
-    s.stats.emeralds = s.stats.emeralds + gems
-    if se then se.emeralds = (se.emeralds or 0) + gems end
-  end
-  return ups
+  local now = M.level(s.xp)
+  for lv = before + 1, now do s.chests[#s.chests + 1] = lv end
+  return now - before
 end
 
 --- Tap on mine cell i with the selected tool; updates the session counters.
@@ -252,16 +281,20 @@ function M.mine_hit(s, i)
     s.session = se
     se.blocks = (se.blocks or 0) + 1
     s.stats.blocks = s.stats.blocks + 1
-    local xp = C.XP.block
+    local xp = s.stats.blocks % R.xp.gather_every == 0 and R.xp.gather or 0
     if r.new then
       se.finds = (se.finds or 0) + 1 s.stats.finds = s.stats.finds + 1
       -- provisional (ADR 0003): one emerald per first find until the Village and quests pay
       s.wallet = s.wallet + M.FIND_REWARD
       se.emeralds = (se.emeralds or 0) + M.FIND_REWARD s.stats.emeralds = s.stats.emeralds + M.FIND_REWARD
       r.emeralds = M.FIND_REWARD
-      xp = xp + C.XP.find
+      xp = xp + R.xp.find
     end
-    if s.mine.depth > depth0 then r.depth_up = s.mine.depth + 1 xp = xp + C.XP.depth end
+    if C.by_id[r.id].wallet then -- the emerald ore: straight into the wallet (Mine.hit)
+      se.emeralds = (se.emeralds or 0) + 1 s.stats.emeralds = s.stats.emeralds + 1
+      r.emeralds = (r.emeralds or 0) + 1
+    end
+    if s.mine.depth > depth0 then r.depth_up = s.mine.depth + 1 xp = xp + R.xp.depth end
     r.xp = xp
     r.levels = M.add_xp(s, xp)
   end
@@ -294,13 +327,13 @@ function M.craft(s, r)
     local cur = s.equip[slot]
     if not cur or C.armor[cur].tier < tier(made.id) then s.equip[slot] = made.id end
   end
-  return 'crafted', made, M.add_xp(s, C.XP.craft)
+  return 'crafted', made, M.add_xp(s, R.xp.craft)
 end
 
 --- Repair a tool instance. Returns 'repaired', levels gained; or nil.
 function M.repair(s, t)
   if not Workshop.repair(s, t) then return nil end
-  return 'repaired', M.add_xp(s, C.XP.repair)
+  return 'repaired', M.add_xp(s, R.xp.repair)
 end
 
 return M

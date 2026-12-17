@@ -2,14 +2,18 @@
 some size m (not a whole number, often 9-17 px). m and the grid phase are found from where the colour
 changes (edges fall on module borders), separately for x and y; every module is then sampled at its
 centre (median of the 3x3 around it), alpha binarized. Needs ImageMagick.
-usage: python3 -I tools/degrid.py <in.png> <out.png> [mx[,my]]   (force the module size; AI modules are
-       often not square, so x and y have their own)
-prints the module size and the native size."""
+usage: python3 -I tools/degrid.py <in.png> <out.png> [mx[,my][@phx,phy]] [keep]   (force the module size;
+       AI modules are often not square, so x and y have their own; @: and the grid's phase too, e.g. a day
+       picture's for its night one, so both land on the same grid; keep: not trimmed, the whole canvas)
+prints the module size and phase and the native size."""
 import math, subprocess, sys
 
 src, dst = sys.argv[1], sys.argv[2]
-force = [float(v) for v in sys.argv[3].split(',')] if len(sys.argv) > 3 else None
+arg = sys.argv[3].split('@') if len(sys.argv) > 3 else None
+force = [float(v) for v in arg[0].split(',')] if arg else None
 if force and len(force) == 1: force = force * 2
+phase = [float(v) for v in arg[1].split(',')] if arg and len(arg) > 1 else None
+keep = 'keep' in sys.argv[4:]
 w, h = map(int, subprocess.run(['magick', 'identify', '-format', '%w %h', src], capture_output=True, text=True, check=True).stdout.split())
 raw = subprocess.run(['magick', src, '-depth', '8', 'rgba:-'], capture_output=True, check=True).stdout
 px = [tuple(raw[i:i + 4]) for i in range(0, len(raw), 4)]
@@ -45,7 +49,7 @@ mx, phx, rx = fit(ex)
 my, phy, ry = fit(ey)
 if force:
     mx, my = force
-    phx, phy = fit(ex, mx, mx)[1], fit(ey, my, my)[1]
+    phx, phy = phase or (fit(ex, mx, mx)[1], fit(ey, my, my)[1])
 # module borders at phase + k*m; centres half a module later
 def centres(ph, n, m):
     c, k = [], math.floor(-ph / m)
@@ -67,5 +71,5 @@ for y in cy:
         out.append((p[0], p[1], p[2], 255) if a >= 5 else (0, 0, 0, 0))
 W, H = len(cx), len(cy)
 data = bytes(v for p in out for v in p)
-subprocess.run(['magick', '-size', f'{W}x{H}', '-depth', '8', 'rgba:-', '-trim', '+repage', 'PNG32:' + dst], input=data, check=True)
-print(f'{src}: module {mx:.2f}/{my:.2f} (fit {rx:.2f}/{ry:.2f}) -> {dst}')
+subprocess.run(['magick', '-size', f'{W}x{H}', '-depth', '8', 'rgba:-'] + ([] if keep else ['-trim', '+repage']) + ['PNG32:' + dst], input=data, check=True)
+print(f'{src}: module {mx:.2f}/{my:.2f} @{phx:.2f},{phy:.2f} (fit {rx:.2f}/{ry:.2f}) -> {dst}')

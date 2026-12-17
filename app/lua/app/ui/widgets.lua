@@ -5,19 +5,20 @@
 -- the chosen tile and the main action, grey for BACK, a gold ring for the chosen slot or row.
 -- Swipes belong to the band's system UI (ADR 0002), so long lists turn pages with arrow buttons.
 local C = require('app.content.mine_blocks')
+local Clock = require('app.domain.clock')
 local M = {}
 
-M.BG = 0x110E1A -- screen (sampled from the boards)
+M.BG = 0x1D1828 -- screen (sampled from the owner's menu boards, art/source/menu)
 M.DIM = 96 -- icon opacity for things the player cannot use or afford yet
 M.CELL, M.STEP = 44, 46
 M.HEAD_Y = 68 -- header line centre (v0.6.24: 24 px lower, the section icon clear of the band's
 -- notification light at the top centre)
 local RIM, TRACK, BAR_OK, BAR_MID, BAR_LOW = 0x4A4560, 0x0A0810, 0x55D224, 0xF0C419, 0xD24C5F
-local BTN = { 96, 120, 150, 188 } -- button width classes (frames f_btn_<kind>_<w>)
+local BTN = { 96, 120, 150, 188 } -- button width classes (frames f_btn_<kind>_<w>; BACK: one, 120)
 
-function M.new(P, assets, text, big, small)
+function M.new(P, assets, text, big)
   local W, H = P.W, P.H
-  local K = { P = P, W = W, H = H, text = text, big = big, small = small or text, screens = {}, assets = assets }
+  local K = { P = P, W = W, H = H, text = text, big = big, screens = {}, assets = assets }
   local CELL = M.CELL
   local ix = C.icon_index
 
@@ -62,34 +63,89 @@ function M.new(P, assets, text, big, small)
   --- button in the reference style: BACK grey with a left arrow, the main action green with a
   --- play mark (kind 'main'); the narrowest width class that fits the text (or min_w); a pressed
   --- look while held. Returns box, frame image, label.
+  local spaced = text:spaced(3)
   function K.button(parent, y, str, fn, kind, min_w)
     kind = kind or 'main'
-    local glyph = kind == 'back' and 'g_left' or 'g_play'
-    local gw, gh = K.size(glyph)
+    if kind == 'back' then -- the menu boards' BACK (owner 2026-12-17), 120 wide (clear of the screen's
+      -- rounded bottom): the arrow and the word centred together
+      local w, h = K.size('f_btn_back_120')
+      local b = P.box(parent, (W - w) // 2, y, w, h)
+      local img = P.image(b, 0, 0, 'f_btn_back_120')
+      local tw = spaced:width(str)
+      local x0 = (w - (20 + 12 + tw)) // 2
+      P.image(b, x0, 14, 'g_left')
+      local l = K.label(b, x0 + 32 + tw // 2, 24, str, 'center', spaced)
+      P.on(b, 'clicked', fn)
+      return b, img, l
+    end
+    local gw, gh = K.size('g_play')
     local tw = big:width(str)
-    -- BACK hugs its word (owner v0.6.19): a narrower margin, so the 120 class fits it
-    local need = math.max(min_w or 0, (kind == 'back' and 24 or 36) + gw + 8 + tw)
+    local need = math.max(min_w or 0, 36 + gw + 8 + tw)
     local w = BTN[#BTN]
     for _, c in ipairs(BTN) do if c >= need then w = c break end end
     local b = P.box(parent, (W - w) // 2, y, w, K.ph)
     local img = P.image(b, 0, 0, 'f_btn_' .. kind .. '_' .. w)
     local x0 = (w - (gw + 8 + tw)) // 2
-    P.image(b, x0, (K.ph - gh) // 2, glyph)
+    P.image(b, x0, (K.ph - gh) // 2, 'g_play')
     local l = K.label(b, x0 + gw + 8 + tw // 2, K.ph // 2, str, 'center', big)
     P.on(b, 'clicked', fn)
     return b, img, l
   end
   --- the BACK button at the foot of every screen
   function K.plaque(parent, y, str, fn) return K.button(parent, K.BACK_Y, str, fn, 'back') end
-  --- section header (reference boards): the section icon left of its name, the pair centred,
-  --- a thin rule below
+  --- section header (reference boards): the section icon above its name, both centred, a rule below
   function K.header(parent, iconName, title)
+    -- the section's coloured menu icon above its title, both centred (owner v0.6.14, 2026-12-17), the
+    -- menu's line under them
     local iw, ih = K.size(iconName)
-    -- icon above the title, both centred (owner v0.6.14)
-    local img = P.image(parent, (W - iw) // 2, M.HEAD_Y - 18 - ih, iconName) -- (owner v0.6.24: a wider gap)
+    local img = P.image(parent, (W - iw) // 2, M.HEAD_Y - 14 - ih, iconName)
     local l = K.label(parent, W // 2, M.HEAD_Y, title, 'center', big)
-    P.box(parent, 24, M.HEAD_Y + 22, W - 48, 1, RIM, 100)
+    P.box(parent, 14, M.HEAD_Y + 22, W - 28, 2, 0x77698D)
     return l, img
+  end
+  --- the window of a locked thing (sections package v3, owner 2026-12-17): over the screen, dimmed; its
+  --- picture with the padlock, its name, the level that opens it, the XP bar to that level; a tap
+  --- anywhere closes it. Make it last on its screen (it must be on top). w:show(pic, name, level, xp, need)
+  function K.locked(parent, loc)
+    local d = P.box(parent, 0, 0, W, H, 0x000000, 55)
+    P.on(d, 'clicked', function() P.visible(d, false) end)
+    local mw = K.size('f_modal')
+    local x0 = (W - mw) // 2
+    P.image(d, x0, 150, 'f_modal')
+    local w = { box = d, pic = P.image(d, (W - 48) // 2, 158, 'm_lock') }
+    P.image(d, 115, 186, 'm_lock')
+    w.name = K.label(d, W // 2, 210, '')
+    w.l1 = K.label(d, W // 2, 230, '')
+    w.l2 = K.label(d, W // 2, 248, '', 'center', big)
+    w.bar = P.box(d, 0, 260, W, 50)
+    P.image(w.bar, 26, 6, 'xp_bar')
+    w.fill = P.box(w.bar, 28, 8, 0, 10)
+    P.image(w.fill, 0, 0, 'xp_fill')
+    w.xp = K.label(w.bar, W // 2, 36, '')
+    w.tip = K.label(d, W // 2, 322, '')
+    P.visible(d, false)
+    function w.show(pic, name, level, xp, need)
+      P.src(w.pic, pic)
+      w.name:set(name)
+      w.l1:set(loc.unlock[1])
+      w.l2:set(string.format(loc.unlock[2], level))
+      P.width(w.fill, K.size('xp_fill') * math.min(xp, need) // need)
+      w.xp:set(string.format(loc.unlock[3], Clock.group(xp), Clock.group(need)))
+      w.tip:set(loc.unlock[4])
+      P.visible(w.bar, true)
+      P.visible(d, true)
+    end
+    --- a section the parent switched off (parent panel): its picture and name, why, no bar
+    function w.note(pic, name, l1, l2)
+      P.src(w.pic, pic)
+      w.name:set(name)
+      w.l1:set(l1)
+      w.l2:set(l2)
+      w.tip:set('')
+      P.visible(w.bar, false)
+      P.visible(d, true)
+    end
+    return w
   end
   -- one 44 px cell of the icon strip (blocks, items, emerald, hand, tools, armour)
   function K.cell(parent, x, y, id)
@@ -104,7 +160,7 @@ function M.new(P, assets, text, big, small)
     local t = K.panel(parent, x, y, 'f_slot')
     local img = P.image(t, -(ix[opts.id or 'dirt'] or 0) * CELL, 0, 'icons')
     local o = { box = t, img = img, x = x, y = y }
-    if opts.count then o.n = K.label(t, CELL - 2, CELL - 8, '', 'right', K.small) end
+    if opts.count then o.n = K.label(t, CELL - 2, CELL - 8, '', 'right') end
     if opts.bar then o.bar = K.bar(t, 5, CELL - 8, CELL - 10) end
     if opts.flash then
       o.flash = P.box(t, 2, 2, CELL - 4, CELL - 4, 0xFFFFFF, 0, 3)
@@ -173,29 +229,49 @@ function M.new(P, assets, text, big, small)
     local function button(x, glyph, d)
       local b = K.panel(row, x, 0, 'f_pg')
       local gw, gh = K.size(glyph)
-      local g = P.image(b, (bw - gw) // 2, (bh - gh) // 2, glyph)
+      P.image(b, (bw - gw) // 2, (bh - gh) // 2, glyph)
       P.on(b, 'clicked', function()
-        local p = pg.page + d
-        if p >= 1 and p <= pg.pages then pg.page = p fn(p) end
+        pg.page = (pg.page - 1 + d) % pg.pages + 1 -- round (owner 2026-12-17): after the last, the first
+        fn(pg.page)
       end)
-      return g -- (LVGL objects are userdata: no extra fields on them)
     end
-    pg.prev = button(W // 2 - 44 - bw, 'g_tri_l', -1)
-    pg.next = button(W // 2 + 44, 'g_tri_r', 1)
+    button(W // 2 - 28 - bw, 'g_tri_l', -1)
+    button(W // 2 + 28, 'g_tri_r', 1)
     pg.text = K.label(row, W // 2, bh // 2, '1 / 1')
     pg.row = row
     function pg.set(page, pages)
       pg.page, pg.pages = page, pages
       P.visible(row, pages > 1)
       pg.text:set(page .. ' / ' .. pages)
-      -- image opacity only (a box's opa would need a layer on the band)
-      P.opa(pg.prev, page > 1 and 255 or M.DIM)
-      P.opa(pg.next, page < pages and 255 or M.DIM)
     end
     return pg
   end
   function K.show(r)
+    K.current = r
     for _, s in ipairs(K.screens) do P.visible(s, s == r) end
+  end
+  --- the shown screen slides up in from the bottom, or (out) down out of view, easing in and out
+  --- (10 frames of 33 ms); `done` runs when it ends, then a screen slid out is put back in place
+  function K.slide(out, done)
+    local r, prev = K.current, K.sliding
+    if prev and prev.out then P.move(prev.r, 0, 0) end -- reopened while closing
+    if not r then if done then done() end return end
+    K.sliding = { r = r, n = 0, out = out, done = done }
+    if not out then P.move(r, 0, H) end
+    K.slider = K.slider or P.timer(33, function()
+      local s = K.sliding
+      if not s then return end
+      s.n = s.n + 1
+      local t = s.n / 10
+      local e = t < 0.5 and 4 * t ^ 3 or 1 - (2 - 2 * t) ^ 3 / 2
+      P.move(s.r, 0, math.floor(H * (s.out and e or 1 - e) + 0.5))
+      if s.n < 10 then return end
+      K.sliding = nil
+      P.pause(K.slider)
+      if s.done then s.done() end
+      if s.out then P.move(s.r, 0, 0) end
+    end)
+    P.resume(K.slider)
   end
   return K
 end

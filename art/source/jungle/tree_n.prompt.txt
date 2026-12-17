@@ -1,0 +1,4 @@
+Image 1 is one layer of a pixel-art jungle scene by DAY (transparent where other layers show). Image 2 is the STYLE REFERENCE: the same scene by day (left) and by NIGHT (right).
+Redraw image 1 as its NIGHT version exactly in the style of the reference's night half: keep EXACTLY the same composition, every shape, outline, leaf, block and pixel position, the same size, and the same transparent areas - only the colours and the light change. Night palette like the reference: deep teal and blue-green foliage with cool cyan-teal highlights on the top edges, dark brown-purple earth, everything darker and bluer, moonlit; no bright yellow-green anywhere. The red flower stays red but darker; the tree trunk dark brown; the hanging vines darker green.
+Chunky 16-bit pixel art, hard square pixels, no anti-aliasing, no blur, no text.
+(image 1: the day source; ground: the day source after this script's haze cut and leaf lift; image 2: the reference at 50 %)

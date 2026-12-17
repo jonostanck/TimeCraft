@@ -1,9 +1,10 @@
 """Cut an AI sprite sheet (sprites on flat magenta) into native-resolution sprites.
 Sprites are found as connected blobs (after a small dilation, so glints and motion marks stay with
 their sprite), taken in reading order, keyed, box-downscaled by a common sheet scale (so relative
-sizes stay as drawn), alpha-binarized and cleaned of magenta fringe. Needs ImageMagick.
+sizes stay as drawn), alpha-binarized and cleaned of magenta fringe (--clear: a sheet drawn on transparency,
+nothing keyed: its pinks and violets kept). Needs ImageMagick.
 usage: python3 -I tools/cutsheet.py <sheet.png> <out_dir> <scale> <name,name,...>
-         [--dilate N] [--min-area N] [--scale-of name=S,...] [--skip name,...]"""
+         [--dilate N] [--min-area N] [--scale-of name=S,...] [--skip name,...] [--clear 1]"""
 import os, re, subprocess, sys
 
 def run(*a): return subprocess.run(a, capture_output=True, check=True, text=True).stdout
@@ -14,7 +15,8 @@ dilate, min_area = int(opts.get('--dilate', 10)), int(opts.get('--min-area', 600
 per = {k: float(v) for k, v in (p.split('=') for p in opts.get('--scale-of', '').split(',') if p)}
 os.makedirs(out, exist_ok=True)
 tmp = os.path.join(out, '_keyed.png')
-run('magick', sheet, '-alpha', 'set', '-fuzz', '24%', '-transparent', '#FF00FF', tmp)
+clear = opts.get('--clear') == '1'
+run('magick', sheet, '-alpha', 'set', *([] if clear else ['-fuzz', '24%', '-transparent', '#FF00FF']), tmp)
 cc = run('magick', tmp, '-alpha', 'extract', '-threshold', '50%', '-morphology', 'Dilate', f'Disk:{dilate}',
          '-define', 'connected-components:verbose=true', '-define', f'connected-components:area-threshold={min_area}',
          '-connected-components', '8', 'null:')
@@ -44,9 +46,9 @@ for (x, y, w, h), n in zip(ordered, names):
     p = os.path.join(out, n + '.png')
     run('magick', tmp, '-crop', f'{w}x{h}+{x}+{y}', '+repage', '-filter', 'Box', '-resize', f'{tw}x{th}!',
         '-channel', 'A', '-threshold', '50%', '+channel',
-        '-fx', 'a>0 && r>0.55 && b>0.55 && g<0.45 ? 0 : u',
+        *([] if clear else ['-fx', 'a>0 && r>0.55 && b>0.55 && g<0.45 ? 0 : u',
         # magenta-tinted edge texels (dark outline mixed with the key colour) -> neutral dark
-        '-channel', 'RGB', '-fx', 'u.r-u.g>0.12 && u.b-u.g>0.12 && abs(u.r-u.b)<0.25 ? (u.r+u.g+u.b)/3*0.8 : u',
-        '+channel', '-trim', '+repage', 'PNG32:' + p)
+        '-channel', 'RGB', '-fx', 'u.r-u.g>0.12 && u.b-u.g>0.12 && abs(u.r-u.b)<0.25 ? (u.r+u.g+u.b)/3*0.8 : u', '+channel']),
+        '-trim', '+repage', 'PNG32:' + p)
     print(n, run('magick', 'identify', '-format', '%wx%h', p))
 os.remove(tmp)

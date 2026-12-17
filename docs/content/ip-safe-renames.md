@@ -1,4 +1,79 @@
-# Revision 2 — owner feedback (2026-12-11), supersedes the names below
+# Revision 3 — item audit (2026-12-17), adds to revision 2
+
+Same rules as revision 2: the block game's coined names are never used, in English or in its Polish
+translation; plain common words stay (iron, wheat, sheep, torch, shears, bucket); English names stay
+close to the original with a pun where possible. The block game's Polish names marked * are from memory
+and must be verified; they are listed only to show what we avoid. A trademark search on every final name
+is still mandatory before release. Where an entry repeats revision 2, the new part is the id or the use.
+
+**Mobs (GAME_RULES §5)**
+
+| Original | New EN | PL | Note |
+|---|---|---|---|
+| stray | **Frostray** | Szroniak | frost + stray |
+| husk | **Sandman** | Piaskun | common folklore word |
+| drowned | **Sunken** | Utopek | Slavic folklore water spirit (MC PL: Topielec*) |
+| breeze | **Zephyr** | Zefir | common word (the west wind) |
+| blaze | **Ember** | Żarek | common word |
+
+**Mob drops and materials**
+
+| Original | New EN (id) | PL | Note |
+|---|---|---|---|
+| breeze rod | **Gust Rod** (`gust_rod`) | Pręt wichru | MC PL: Różdżka bryzy* |
+| wind charge | **Gust Ball** (`gust_ball`) | Kula wichru | MC PL: Ładunek wiatru* |
+| blaze rod | **Ember Rod** (`ember_rod`) | Pręt żaru | MC PL: Płomienna różdżka* |
+| ender pearl | **Wander Pearl** (`wander_pearl`) | Perła wędrowca | MC PL: Perła Kresu* |
+| slimeball | **Slime Ball** (`slimeball`) | Kulka gluta | matches Gluciak; MC PL: Kula szlamu* |
+| redstone dust / ore | **Red Dust** — id **`red_dust`** (was `redstone`) | Czerwony pył | name from rev. 2; only the id is new |
+| redstone lamp | **Glowrock Lamp** (`glowrock_lamp`) | Lampa z jasnoskału | 4 red dust + 4 glowrock dust |
+| glowstone dust | **Glowrock Dust** (`glowrock_dust`) | Pył jasnoskału | from the Never's glowrock |
+| ancient debris | **Ancient Ore** (`ancient_ore`) | Pradawna ruda | rev. 2; MC PL Pradawne zgliszcza* never used |
+| netherite ingot, tools, armour | **Neverite Ingot**, Neverite … (`neverite_*`) | Sztabka newerytu, Newerytowy … | one-step chain; no scrap |
+| deepslate | Deepstone (`deepstone`) | Kamień głębinowy | rev. 2 |
+| netherrack | Cinder Stone (`cinder_stone`) | Kamień żużlowy | rev. 1 name kept |
+| nether quartz | Volcanic Quartz (`volcanic_quartz`) | Kwarc wulkaniczny | rev. 1 name kept |
+| soul sand | Spirit Sand (`spirit_sand`) | Piasek duchów | rev. 2 |
+| end stone | Endless Stone (`endless_stone`) | Kamień Bezkresu | rev. 2 |
+| prismarine | Prismstone (`prismstone`) | Pryzmit | rev. 2; used for the sea lantern and walls |
+| dripstone | Dripstone (`dripstone`) | **Naciek** | real geology term; MC PL Kroplowiec* not used |
+| pottery sherd | Pottery Shard (`pottery_shard`) | Odłamek ceramiki | plain words |
+| turtle scute | Turtle Scute (`turtle_scute`) | Tarczka żółwia | biology term |
+
+**Woods, plants and food**
+
+| Original | New EN (id) | PL | Note |
+|---|---|---|---|
+| chorus plant (the End's tree) | **Purpura** (`purpura_log`, `purpura_planks`) | Kłoda purpury, Deski z purpury | our own tree; ties to rev. 2 Purpura Block |
+| chorus fruit | **Purpura Fruit** (`purpura_fruit`) | Owoc purpury | MC PL: Owoc refrenu*; PIEC → purpura block |
+| chorus flower | **Purpura Flower** (`purpura_flower`) | Kwiat purpury | the Endless rare flower |
+| warped stem, planks, fungus | **Twisted** Stem, Planks, Fungus (`twisted_*`) | Wykrzywiony trzon, Wykrzywione deski, Wykrzywiony grzyb | rev. 2 "Twisted"; MC PL Spaczony* |
+| crimson stem | Crimson Stem (`crimson_stem`) | Szkarłatny trzon | crimson is generic; "trzon" instead of MC PL pień* |
+| glow berries | **Shine Berries** (`shine_berries`) | Lśniące jagody | rev. 2; MC PL Świecące jagody* not used |
+| spore blossom | Hanging Bloom (`hanging_bloom`) | Zwisający kwiat | rev. 1 name kept (a Lush Caves flower) |
+| dripleaf | Droopleaf (`droopleaf`) | Opadlist | rev. 2 (the Lush Caves rare flower) |
+| red / brown mushroom | Porcini, Chanterelle (+ Truffle from pigs) | Borowik, Kurka, Trufla | real edible fungi instead of the block game's two |
+| oak log (all logs) | Oak Log … | **Dębowa kłoda** … | PL avoids MC PL Drewno dębowe* |
+| mooshroom | Mashroom (cow colours `mashroom_red/brown`) | Mashroom | rev. 2 |
+| snow golem | **Snowman** (garden part) | Bałwan | common word |
+
+**Not IP, recorded for consistency:** the menu tile LAS / WOODS becomes **DRWAL / CHOPPING** (code id
+`chop`).
+
+**Kept as common words** (no change): shears, bucket, boat, bow, crossbow, arrow, flint, torch, lantern,
+copper lantern, candle, bed, carpet, banner, painting, bookshelf, chest (`wooden_chest`, PL Kufer), clock,
+compass, spyglass, lightning rod, sea lantern, jack o'lantern, slime block, hay bale, decorated pot, goat
+horn, nautilus shell, firework rocket, bone meal, rotten flesh, spider eye, gunpowder, steak, porkchop,
+the 16 wool colours, packed ice, blue ice, mossy cobblestone, amethyst, obsidian, pink petals, real
+flower names (items.md §8). Not used: torchflower, wither rose, pitcher plant, froglight, shulker, elytra,
+end rod, heart of the sea, trident, totem, the block game's painting titles.
+
+**Names for the trademark search before release:** Frostray, Sandman, Sunken, Zephyr, Ember, Gust Rod,
+Gust Ball, Ember Rod, Wander Pearl, Purpura, Neverite, Ancient Ore, Glowrock, Red Dust, Shine Berries,
+Prismstone, Deepstone, Endless Stone, Spirit Sand, Cinder Stone, Droopleaf, Hanging Bloom, Mashroom,
+Slimey, Creepy, Wanderman, Never, Endless.
+
+# Revision 2 — owner feedback (2026-12-11), supersedes the names below (revision 3 above adds to it)
 
 Rules: English name first, **as close in sound/role as possible while still a different word**. Plain English words that Mojang did not coin (zombie, skeleton, spider, slime, villager, strider, crimson, sea lantern) stay — only the art is redrawn. A Polish name is given only where Minecraft's Polish version translates the original; otherwise the English name is used in PL too. Official Minecraft PL names marked * are from memory and must be verified before locking. Closer names raise association *and* risk; a trademark search on every final name is mandatory before release. The design briefs in the tables below still apply.
 

@@ -57,14 +57,14 @@ local function pick(state)
   if mine.since_new >= M.FIRST_FIND_AFTER then
     local cands = {}
     for _, b in ipairs(C.blocks) do
-      if not state.discoveries[b.id] and open_with(b, state.tools) then cands[#cands + 1] = b.id end
+      if not b.chop and not state.discoveries[b.id] and open_with(b, state.tools) then cands[#cands + 1] = b.id end
     end
     if #cands > 0 then
       mine.since_new = 0
       return cands[rand(mine) % #cands + 1]
     end
   end
-  local r, acc, tier = rand(mine) % 100, 0, 'common'
+  local r, acc, tier = rand(mine) % 1000, 0, 'common'
   for _, w in ipairs(C.weights) do
     acc = acc + w[2]
     if r < acc then tier = w[1] break end
@@ -74,7 +74,7 @@ local function pick(state)
   local function list_of(t)
     local list = {}
     for _, b in ipairs(C.blocks) do
-      if b.tier == t and open_with(b, state.tools) then list[#list + 1] = b.id end
+      if b.tier == t and not b.chop and open_with(b, state.tools) then list[#list + 1] = b.id end
     end
     return list
   end
@@ -131,7 +131,7 @@ function M.hit(state, i, toolId)
   if cell.hp > 0 then return { kind = 'crack', id = cell.id, hp = cell.hp, max = 2 * block.hp } end
   -- broken: reward, discovery, reveal the preselected next block, preselect another
   local id = cell.id
-  state.bag[id] = (state.bag[id] or 0) + 1
+  if C.by_id[id].wallet then state.wallet = state.wallet + 1 else state.bag[id] = (state.bag[id] or 0) + 1 end
   local new = not state.discoveries[id]
   local mine = state.mine
   if new then state.discoveries[id] = true mine.since_new = 0 else mine.since_new = mine.since_new + 1 end

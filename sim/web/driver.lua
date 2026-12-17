@@ -43,6 +43,13 @@ function SIM_up(x, y)
   if scene.hit(lvgl, x, y) == o then o:fire(lvgl.EVENT.CLICKED) else o:fire(lvgl.EVENT.PRESS_LOST) end
 end
 
+-- the world on the watchface (as if chosen in the game's menu)
+function SIM_biome(id)
+  if not started then return end
+  TC_APP.game.state.world = id
+  TC_APP.face:set_look({ biome = id })
+end
+
 function SIM_screen(on)
   if on then pageOnResume() else pageOnPause() end
 end
