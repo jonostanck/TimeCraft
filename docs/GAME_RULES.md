@@ -39,8 +39,9 @@ The watchface is one wide scene in three parts. The hero and the dog live in the
 | **Middle** | The chosen world, the hero and the dog; the night camp | PLAY / the game (unchanged) |
 | **Right** | The hero's house, built from painted parts (§10) | The hero and the dog go inside to rest (§9) |
 
-- **Moving left/right:** swipes belong to the band's system (ADR 0002), so the face pans with small arrow
-  buttons at its sides (or by tapping the part of the house or mob that shows at the edge). If swipes on
+- **Moving left/right:** swipes belong to the band's system (ADR 0002), so the face pans by a tap on its
+  left or right edge strip, **with no visible arrows** (owner 2026-12-14, confirmed 2026-12-18: the child
+  finds it). If swipes on
   the face ever turn out to work on the band (unverified), they are added on top.
 - What stands left, middle and right is chosen in **ŚWIATY** (§3).
 - The companion on the face is chosen in **ZWIERZAKI**: the dog (always) or any hatched animal.
@@ -79,8 +80,9 @@ also shows **what the next level brings** (pictures of its world, mob, outfit or
 - **USTAW.** (settings): the **parent panel** (GDD 05; board `art/reference/boards/parent-panel.png`) behind the
   parent's 4-digit PIN: CZAS GRY (limit and schedule), TREŚCI (game mode and access), POSTĘPY (activity
   and learning), KONTO (child profile and data; **the city** for the real sunrise and sunset — computed
-  on the band from the date and the city, no internet; 80 cities in `content/places.lua`, the language's
-  own city until the parent picks one). The GDD's other way in (hold the date 5 s) stays.
+  on the band from the date and the city, no internet; 222 places in `content/places.lua`: each capital, one
+  city per time zone in multi-zone countries, Kosovo and Taiwan included, Poland = Warsaw only; the
+  clock uses the band's own time zone, the city only gives the position). The GDD's other way in (hold the date 5 s) stays.
 - **Pressed tile:** a tile turns **green for a moment when tapped** (the board's green MINE tile is that
   pressed state); no tile is green at rest.
 - **A small static dot** on a tile when something good waits: a chest to open, a furnace batch done, a crop
@@ -122,7 +124,7 @@ round.
 | Academy round finished (3–5 tasks; mistakes and hints allowed) | **10** |
 | First time a difficulty level of an Academy game is finished | **+20** |
 | Skill game round finished (minecart, balance, other eye–hand games) | **5** |
-| Quest completed | **25** |
+| Quest completed | **10** (5 for a daily quest, §14) |
 | **Trip find**: Wycieczka / Wyprawa / Wielka wyprawa (§11) | **50 / 100 / 150** |
 | House part built | 5 |
 | New mine level, new discovery (first of an item type), mob defeated | 3 |

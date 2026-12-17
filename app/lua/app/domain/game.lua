@@ -311,22 +311,13 @@ function M.select_tool(s, kind)
   return false
 end
 
---- Craft a recipe. A new tool is carried at once when the hero carries none of its kind or a
---- weaker or broken one; new armour is put on when its slot is empty or weaker (the hero screen
---- can change both back). Returns 'crafted', what was made, levels gained; or nil.
+--- Craft a recipe. What is made goes to the bag: the child puts tools and armour on in BOHATER
+--- (owner 2026-12-12 and 12-18: nothing is put on by itself). Returns 'crafted', what was made,
+--- levels gained; or nil.
 function M.craft(s, r)
   local ok, made = Workshop.craft(s, r)
   if not ok then return nil end
   s.stats.crafted = (s.stats.crafted or 0) + 1
-  if made.inst then
-    local kind = C.tools[made.id].kind
-    local cur = M.active(s, kind)
-    if not cur or cur.dur == 0 or C.tools[cur.id].tier < tier(made.id) then s.equip[kind] = made.inst.uid end
-  elseif C.armor[made.id] then
-    local slot = C.armor[made.id].slot
-    local cur = s.equip[slot]
-    if not cur or C.armor[cur].tier < tier(made.id) then s.equip[slot] = made.id end
-  end
   return 'crafted', made, M.add_xp(s, R.xp.craft)
 end
 

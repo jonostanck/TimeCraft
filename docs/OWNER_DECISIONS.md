@@ -70,8 +70,9 @@ Quotes are the owner's words (Polish), with the date.
 - **Only the current world is built**; the old one is removed first (the band restarted on world switches,
   12-17). Animated images stay at most ~450 KB decoded (Never and forest stuttered; `tests/redraw_cost.lua`).
 - **Size per world:** ~220 KB is "trochę dużo"; each new world reports its KB and aims well below (12-14/15).
-- **Starfall Isles:** islands drift in several directions; a distant winged silhouette was asked for (12-12).
-  It clashes with the IP brief's "avoid dragon": ask the owner.
+- **Starfall Isles:** islands drift in several directions (12-12). No dragon, not even a distant silhouette
+  (owner 2026-12-18).
+- **No emerald counter on the watchface** (owner 2026-12-18).
 
 ## 3. Game and screens
 
@@ -113,22 +114,21 @@ Quotes are the owner's words (Polish), with the date.
 | Doc | Outdated text | Owner's current rule |
 |---|---|---|
 | `AGENTS.md`, `README.md`, `docs/solutions/band10-graphics-handoff.md` | "placeholder-only baseline", Geist Pixel, 60 % shade, no worlds | eleven world watchfaces done (ADR 0009); two text fonts + Cantarell date; 20 % figure shade |
-| `docs/GAME_RULES.md` §3 | "80 cities, the language's own city" | 222 places, Warsaw only (§3 above) |
-| `docs/GAME_RULES.md` §5 | quest 25 XP | 10 XP, 5 for a daily (§14 there) |
 | `docs/design/main-menu-brief.md` | LAS/WOODS, dimmed pager arrows | pagers wrap |
 | `docs/design/parent-panel-brief.md` | IMIĘ row, a week only | §3 above |
 | `docs/design/break-screen-brief.md` | "ODPOCZNIJ…" | §3 above |
 | `docs/solutions/night-from-day.md` | local night grading | Vercel night layers (§1) |
 | `docs/research/band10-platform.md` | AstroBox as a route | owner rejected AstroBox |
-| ADR 0005 | "POZIOM n" in the mine, hero counters row, auto-equip | §3 above; auto-equip: question below |
+| ADR 0005 | "POZIOM n" in the mine, hero counters row | §3 above |
 | ADR 0007 | progress up to v0.6.21, code 118 KB | code ceiling 150 KB stripped; slim the code before new sections |
 
-## 6. Questions for the owner
+## 6. Answered on 2026-12-18
 
-1. **Auto-equip:** "nie, samo niech się nie zakłada" (12-12), but `M.craft` in `app/lua/app/domain/game.lua`
-   puts on a better new tool or armour. Still valid?
-2. **Edge panning:** arrows removed on 12-14 ("niech dziecko samo wpadnie"), small arrow buttons in
-   GAME_RULES §2 (12-17). The later rule is assumed.
-3. **Starfall Isles silhouette** vs the IP brief (§2).
-4. **Emerald badge on the watchface:** the v0.7.0 face has none. Wanted?
-5. **Heavy worlds' glows** and the locked-item window artwork: open since 12-17.
+- **No auto-equip:** crafted tools and armour go to the bag; the child puts them on (done in `M.craft`, ADR 0005).
+- **No visible arrows** for panning the watchface (GAME_RULES §2).
+- **No dragon** in Starfall Isles; **no emerald counter** on the watchface.
+- **Glows of the heavy worlds** (Never, Starfall Isles, ocean and desert at night): the worlds are done; the
+  open point is only their drawing cost (`tmp/app_build_classic/redraw_cost.txt`: Never and Starfall Isles
+  blend ~1.2–1.6 MPx/s against plains' 0.2). To optimise only if the band stutters or the battery suffers.
+- **Locked-item window artwork:** the owner had said he would send its look with new GPT assets (12-17); the
+  window works with the current look until then.

@@ -132,7 +132,7 @@ Count columns: **Own** = catalog records with this ID (item / pet / mob / biome 
 | Group | IDs | Brief (evoke the role, change silhouette/face/proportions/palette) |
 |---|---|---|
 | biome_nether | `nether` | Underground lava world (owner decision 2026-12-12: "like the Nether, underground, full of lava, strongly red-orange from the lava and its light"): a deep cavern lit red-orange, lava lakes, lavafalls and glowing lava streams, dark red-brown Cinder Stone with glowing cracks, basalt columns, Glowrock clusters; friendly and cozy for kids. No mushrooms (owner, 2026-12-12). Avoid: netherrack red-diamond texture, soul-fire blue flames, skulls, scary or gloomy hell mood. |
-| biome_end | `end` | Pastel floating islands in a twilight-violet sky with shooting stars and a big friendly moon: silver-blue cratered Lunar Rock, glowing lilac crystal trees, cloud bridges. Avoid: pale-yellow speckled stone in a black void, obsidian pillars, chorus plants, purple 'End city' towers, dragon. |
+| biome_end | `end` | Pastel floating islands in a twilight-violet sky with shooting stars and a big friendly moon: silver-blue cratered Lunar Rock, glowing lilac crystal trees, cloud bridges. Avoid: pale-yellow speckled stone in a black void, obsidian pillars, chorus plants, purple 'End city' towers, dragon (owner 2026-12-18: no dragon, not even a distant silhouette). |
 
 ## 3. Mobs (peaceful encounters & merchant)
 

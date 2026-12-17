@@ -194,14 +194,14 @@ eq(act, 'repair') eq(can, true)
 eq((W.offer(gs, R.craft_wooden_shovel)), 'owned', 'an owned tool is not crafted again (repair tab)')
 eq(Game.repair(gs, shovel), 'repaired') eq(shovel.dur, 12) eq(gs.bag.oak_planks, 1)
 eq((W.repair_offer(gs, Game.active(gs, 'axe'))), 'full')
--- stone tools need cobblestone; the new tool is carried at once (better than wooden)
+-- stone tools need cobblestone; the new tool goes to the bag, the wooden one stays carried
 eq(W.unlocked(gs, R.craft_stone_pickaxe), false, 'stone tools appear after finding cobblestone')
 gs.bag.cobblestone = 3 gs.discoveries.cobblestone = true
 eq(W.unlocked(gs, R.craft_stone_pickaxe), true)
 eq(Game.craft(gs, R.craft_stone_pickaxe), 'crafted') eq(gs.bag.cobblestone, nil) eq(gs.bag.stick, 6)
-eq(Game.active(gs, 'pickaxe').id, 'stone_pickaxe', 'a better new tool is carried')
+eq(Game.active(gs, 'pickaxe').id, 'wooden_pickaxe', 'a new tool is not carried by itself')
 eq(Game.craft(gs, R.craft_stone_axe), nil, 'not enough materials: nothing changes') eq(gs.bag.stick, 6)
--- the hero can carry the wooden pickaxe again (hero screen); choices are best first
+-- the hero screen picks what to carry; choices are best first
 local picks = Game.choices(gs, 'pickaxe')
 eq(#picks, 2) eq(picks[1].id, 'stone_pickaxe') eq(picks[2].id, 'wooden_pickaxe')
 assert(Game.equip(gs, 'pickaxe', picks[2])) eq(Game.active(gs, 'pickaxe').id, 'wooden_pickaxe')
@@ -248,13 +248,13 @@ for _, r in ipairs(C.recipes) do
 end
 eq(#C.recipes, 31, '3 items + 12 tools + 16 armour pieces')
 
--- ---- armour (v0.6): crafted once, put on when better, cosmetic ------------------------------
+-- ---- armour (v0.6): crafted once, put on by the child (never by itself), cosmetic ------------------------------
 gs = Game.new_state(9)
 gs.bag.oak_planks, gs.bag.cobblestone = 20, 10
 eq(Game.craft(gs, R.make_wooden_helmet), 'crafted') eq(gs.bag.oak_planks, 15)
-eq(gs.equip.helmet, 'wooden_helmet', 'a first helmet is put on')
+eq(gs.equip.helmet, nil, 'a new helmet is not put on by itself')
 eq((W.offer(gs, R.make_wooden_helmet)), 'owned')
-eq(Game.craft(gs, R.make_stone_helmet), 'crafted') eq(gs.equip.helmet, 'stone_helmet', 'a better one replaces it')
+eq(Game.craft(gs, R.make_stone_helmet), 'crafted') eq(gs.equip.helmet, nil, 'nor a better one')
 eq(#Game.choices(gs, 'helmet'), 2)
 assert(Game.equip(gs, 'helmet', 'wooden_helmet')) eq(gs.equip.helmet, 'wooden_helmet')
 assert(Game.equip(gs, 'helmet', nil)) eq(gs.equip.helmet, nil, 'armour can be taken off')
