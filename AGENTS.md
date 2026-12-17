@@ -1,6 +1,7 @@
 # Project instructions — TimeCraft
 
 - This is the official work in progress (formerly the "tabula rasa" variant, moved here on 2026-12-17). v0.6.24 lives on only in git history (commit `430045f`).
+- Owner decisions found only in chat or code comments, contradicting docs and open questions: `docs/OWNER_DECISIONS.md` (audit of 2026-12-17). Read it before changing art, worlds or screens; move items into their proper doc when touched.
 - Game rules and numbers: `docs/GAME_RULES.md` (owner plan, ADR 0009). It overrides the handoff GDD where they differ; its numbers are fixed — implement them, do not tune balance during tests. Owner screen boards: `art/reference/boards/`.
 - Before changing visuals, graphics formats, package previews or device behavior, read `docs/solutions/band10-graphics-handoff.md` for owner decisions and measured device results.
 - Preserve the game behavior and the Jersey fonts (no third text font). The owner restored the placeholder-only baseline; add artwork only on request. Player text belongs in the PL and EN locale files; English for code and docs.
