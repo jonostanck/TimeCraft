@@ -231,6 +231,14 @@ do
   end
   for _, n in ipairs({ 1, 2, 3, 9, 'del', 4, 'ok', 1, 2, 3, 4, 'ok' }) do key(n) end
   check(game.current == pu:shown() and Parent.has_pin(st.parent) and st.parent.pin ~= '1234', 'the PIN set (hashed), the panel open')
+  do -- a row turns green while held (owner 2026-12-18: every tile), back when let go
+    local o = scene.hit(lvgl, 106, 174 + 32)
+    local frame = o.children[1]
+    o:fire(lvgl.EVENT.PRESSED)
+    local held = frame.props.src
+    o:fire(lvgl.EVENT.RELEASED)
+    check(held:match('f_row_64_on') and not frame.props.src:match('_on'), 'a parent row green while held, got ' .. tostring(held))
+  end
   tap(106, 174 + 32) -- TREŚCI
   check(game.current == pu:shown(), 'content')
   tap(60, 102 + 3 * 48 + 21) -- the fishing switch

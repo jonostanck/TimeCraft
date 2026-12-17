@@ -41,7 +41,7 @@ function M.new(ctx)
     local w, h = size(frame)
     local b = P.box(parent, 12, y, w, h)
     local r = { box = b, frame = P.image(b, 0, 0, frame) }
-    if fn then P.on(b, 'clicked', fn) end
+    if fn then P.on(b, 'clicked', fn) K.press(b, r.frame, frame) end
     return r
   end
   local sections = {} -- the 17 the parent can switch off (settings never)
@@ -140,7 +140,8 @@ function M.new(ctx)
     local r = row(scr, y, 'f_row_56')
     label(r.box, 10, 16, name, 'left')
     for k, g in ipairs({ 'g_minus', 'g_plus' }) do
-      local b = K.panel(r.box, 114 + (k - 1) * 36, 13, 'f_pg')
+      local b = P.box(r.box, 114 + (k - 1) * 36, 13, 30, 30)
+      K.press(b, P.image(b, 0, 0, 'f_pg'), 'f_pg')
       P.image(b, 8, 8, g)
       P.on(b, 'clicked', function() change(k * 2 - 3) ctx.persist() end)
     end

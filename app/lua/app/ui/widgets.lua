@@ -41,6 +41,14 @@ function M.new(P, assets, text, big)
     local l = looks[o]
     if l.on then P.visible(l.on, on) P.visible(l.off, not on) end
   end
+  --- a tappable frame turns green while held (owner 2026-12-18: every tile): img shows frame, or
+  --- frame .. '_on' while the finger is on box. frame: a name, or a function giving the frame shown
+  --- now and its green one (none: not tappable now)
+  function K.press(box, img, frame)
+    local look = type(frame) == 'function' and frame or function() return frame, frame .. '_on' end
+    P.on(box, 'pressed', function() local _, on = look() if on then P.src(img, on) end end)
+    for _, ev in ipairs({ 'released', 'lost' }) do P.on(box, ev, function() P.src(img, (look())) end) end
+  end
   local function cy(t, y) return y - t.cap[1] - t.cap[2] // 2 end
   --- text centred vertically on ycentre
   function K.label(parent, x, ycentre, s, align, t, max)
@@ -230,6 +238,7 @@ function M.new(P, assets, text, big)
     local row = P.box(parent, 0, y, W, bh)
     local function button(x, glyph, d)
       local b = K.panel(row, x, 0, 'f_pg')
+      K.press(b, looks[b].off, 'f_pg')
       local gw, gh = K.size(glyph)
       P.image(b, (bw - gw) // 2, (bh - gh) // 2, glyph)
       P.on(b, 'clicked', function()

@@ -24,6 +24,7 @@ function M.new(ctx)
       sub = K.label(row, 64, 39, '', 'left'), lv = K.label(row, RW - 10, 14, '', 'right') }
     self.rows[j] = r
     P.on(row, 'clicked', function() self:choose(j) end)
+    K.press(row, r.frame, function() return r.look, r.open and 'f_row_56_on' end) -- (a locked one stays)
   end
   self.pager = K.pager(scr, 384, function(p) self.page = p self:paint() end)
   K.plaque(scr, 420, loc.back, function() game:show_hub() end)
@@ -45,7 +46,8 @@ function M.new(ctx)
       local w = list[(self.page - 1) * PER + j]
       P.visible(r.box, w ~= nil)
       if w then
-        P.src(r.frame, w.current and 'f_row_56_gold' or w.open and 'f_row_56' or 'f_row_56_locked')
+        r.look, r.open = w.current and 'f_row_56_gold' or w.open and 'f_row_56' or 'f_row_56_locked', w.open
+        P.src(r.frame, r.look)
         P.src(r.badge, w.badge)
         P.opa(r.badge, w.open and 255 or 140)
         P.visible(r.lock, not w.open)

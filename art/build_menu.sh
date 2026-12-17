@@ -31,6 +31,10 @@ frame() { # x y w h left right out [width]
     \( -clone 0 -crop "$6x$4+$(($3 - $6))+0" \) -delete 0 +append +repage -fuzz 1% -transparent "$BG" PNG32:"$7"
 }
 frame 134 372 30 30 9 11 "$O/f_pg.png"
+# pressed: the frame in the menu tile's pressed greens (art/source/menu tile_pressed), colour for colour
+green() { magick "$O/$1.png" -fill '#407C1E' -opaque '#443B55' -fill '#B1DF78' -opaque '#B2A1C0' -fill '#315C1C' \
+  -opaque '#51445E' -fill '#68A632' -opaque '#847490' PNG32:"$O/$1_on.png"; }
+green f_pg
 frame 18 440 176 46 12 12 "$O/f_btn_back_120.png" 120 # narrower than the board: clear of the rounded bottom
 # the glyphs: what differs from the button's fill
 glyph() { # x y w h fill out
