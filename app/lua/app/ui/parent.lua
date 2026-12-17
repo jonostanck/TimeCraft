@@ -384,14 +384,7 @@ function M.new(ctx)
     game.wallet_changed()
     self:account()
   end)
-  -- TEMPORARY probe for the band (owner 2026-12-17): its time zone (os.date %z, and the offset of local
-  -- from UTC) and whether the face can read its own files (the city by zone, the Academy's data)
-  local diag = muted(ac, W // 2, 352, '', 'center')
   return ac, function()
-    local t, f = P.now(), io and io.open(P.A .. 'main.lua', 'rb')
-    if f then f:close() end
-    diag:set(string.format('TZ %s, UTC%+d, PLIKI %s', os.date('%z', t) or '?',
-      (os.time(os.date('*t', t)) - os.time(os.date('!*t', t))) // 3600, f and 'TAK' or 'NIE'))
     city = state.place
     local c, pl = city_of(city or loc.place)
     if pl then acCity.sub:set(place_name(pl)) cont = c end
