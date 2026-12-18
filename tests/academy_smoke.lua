@@ -22,7 +22,7 @@ for _, id in ipairs(Academy.GAMES) do
     for n = 1, Academy.TASKS do
       local t = ac.task
       assert(t, id .. lv .. ' no task ' .. n)
-      if t.mode == 'missing' then ac.wait = 1 ac:tick() end
+      if t.mode == 'missing' then lvgl.tick(50) end -- (the band's timer, not a direct call)
       if t.mode == 'pairs' then
         local seen = {}
         for i, p in ipairs(t.show.list) do
@@ -30,9 +30,10 @@ for _, id in ipairs(Academy.GAMES) do
           if seen[k] then ac:flip(seen[k]) ac:flip(i) else seen[k] = i end
         end
       elseif t.mode == 'clock' then
-        local step = t.show.step
-        for _ = 1, (t.goal.h % 12 * 60 + t.goal.m) // step do ac:answer(2) end
-        ac:answer(3)
+        ac:answer(3) -- (12:00 first: wrong unless asked for)
+        for _ = 1, t.goal.h % 12 do ac:answer(1) end -- the hour hand
+        for _ = 1, t.goal.m // t.show.step do ac:answer(2) end -- the minute hand
+        if not ac.wait then ac:answer(3) end
       elseif t.mode == 'path' then -- walk the shortest way (search)
         local prev, q, goal = { [t.show.start] = 0 }, { t.show.start }, t.show.goal
         local D = { -1, -4, 4, 1 }
@@ -53,8 +54,7 @@ for _, id in ipairs(Academy.GAMES) do
         ac:answer(t.right)
       end
       assert(ac.wait, id .. lv .. ' task ' .. n .. ' (' .. tostring(t.mode) .. ') not solved')
-      ac.wait = 1
-      ac:tick()
+      lvgl.tick(8) -- the timer moves to the next task (0.6 s)
     end
     assert(ac.mode == 'done', id .. lv .. ' no end')
     rounds = rounds + 1
@@ -73,3 +73,97 @@ for k = 1, 400 do
   end
 end
 print('academy counting pictures OK')
+
+-- every task of every game and level (many seeds): the right answer is right (checked apart from the
+-- generator), the answers differ as shown, every letter is in the fonts, the texts fit their places
+local Upper = require('app.content.upper')
+local small, big = require('app.content.font'), require('app.content.font_big')
+local function up(s) return (s:upper():gsub('[\194-\244][\128-\191]+', Upper)) end
+X.up = up
+X.fits = function(s_) local w = 0 for ch in s_:gmatch('[%z\1-\127\194-\244][\128-\191]*') do w = w + (small.glyphs[ch] or { 0, 0, 0 })[3] end return w <= 148 end
+local function width(f, s)
+  local w = 0
+  for ch in s:gmatch('[%z\1-\127\194-\244][\128-\191]*') do
+    local g = f.glyphs[ch]
+    assert(g or ch == ' ' and false, 'letter missing in the font: "' .. ch .. '" in ' .. s)
+    w = w + g[3]
+  end
+  return w
+end
+local function key(a) return a.t or (a.p and table.concat(a.p, ',')) or table.concat(a.coins or {}, '+') end
+local n = 0
+for _, id in ipairs(Academy.GAMES) do
+  for lv = 1, Academy.LEVELS do
+    for k = 1, 150 do
+      local t = Academy.G[id](Academy.rng(k * 7 + lv), lv, X)
+      n = n + 1
+      local where = id .. ' ' .. lv .. ' #' .. k .. ' (' .. tostring(t.q) .. ')'
+      local q = up(t.q)
+      if width(small, q) > 156 then -- two lines at the nearest space to the middle (ui/academy ask)
+        local best
+        for i in q:gmatch('() ') do if not best or math.abs(i - #q // 2) < math.abs(best - #q // 2) then best = i end end
+        assert(best and width(small, q:sub(1, best - 1)) <= 180 and width(small, q:sub(best + 1)) <= 180, 'question too long: ' .. where)
+      end
+      if t.ans then
+        assert(t.ans[t.right], 'no right answer: ' .. where)
+        local seen = {}
+        for _, a in ipairs(t.ans) do
+          local kk = key(a)
+          assert(not seen[kk], 'two answers alike (' .. kk .. '): ' .. where)
+          seen[kk] = true
+          if a.t then
+            local s = up(a.t)
+            local w = t.words and width(small, s) or width(big, s)
+            assert(w <= (t.words and 148 or (width(big, s) <= 42 and 42 or 999)), 'answer too wide (' .. s .. '): ' .. where)
+            if not t.words and width(big, s) > 42 then assert(width(small, s) <= 44, 'answer too wide (' .. s .. '): ' .. where) end
+          end
+        end
+      end
+      for _, l in ipairs(t.show.list or {}) do if type(l) == 'string' then assert(width(small, up(l)) <= 184, 'clue too long: ' .. l) end end
+      if t.show.t then width(big, up(t.show.t)) end
+      -- the right answer, worked out apart from the generator
+      local right = t.ans and t.ans[t.right]
+      local s = t.show
+      if id == 'count' and s.kind == 'pics' then assert(tonumber(right.t) == s.n, where)
+      elseif id == 'count' and s.kind == 'pairs_n' then assert(tonumber(right.t) == math.max(s.a, s.b) and s.a ~= s.b, where)
+      elseif (id == 'math' or id == 'count') and s.kind == 'text' and s.t:find('= ?', 1, true) or s.kind == 'text' and s.t:find('? =', 1, true) then
+        local expr = s.t:gsub('×', '*'):gsub(':', '//'):gsub(' = %?', '')
+        if expr:find('?', 1, true) then -- a missing number: x op ? = r
+          local x, op, r_ = expr:match('^(%d+) ([%+%-]) %? = (%d+)$')
+          local v = tonumber(right.t)
+          assert(op and (op == '+' and tonumber(x) + v or tonumber(x) - v) == tonumber(r_), where)
+        else
+          assert(load('return ' .. expr)() == tonumber(right.t), where .. ' = ' .. tostring(load('return ' .. expr)()))
+        end
+      elseif id == 'count' and s.kind == 'text' and right and (right.t == '<' or right.t == '>' or right.t == '=') then
+        local a_, b_ = s.t:match('(%d+) %? (%d+)')
+        a_, b_ = tonumber(a_), tonumber(b_)
+        assert(right.t == (a_ < b_ and '<' or a_ > b_ and '>' or '='), where)
+      elseif id == 'math' and s.kind == 'sum' then assert(tonumber(right.t) == (s.op == 1 and s.a + s.b or s.a - s.b), where)
+      elseif id == 'math' and s.kind == 'scale' then assert(tonumber(right.t) == s.a + s.b, where)
+      elseif id == 'coins' and right.coins then
+        local sum = 0
+        for _, c in ipairs(right.coins) do sum = sum + c end
+        assert(sum == s.price, where)
+        for i, a in ipairs(t.ans) do
+          if i ~= t.right then local w = 0 for _, c in ipairs(a.coins) do w = w + c end assert(w ~= s.price, 'two coin answers pay: ' .. where) end
+        end
+      elseif id == 'coins' and s.kind == 'prices' then local sum = 0 for _, v in ipairs(s.list) do sum = sum + v end assert(tonumber(right.t) == sum, where)
+      elseif id == 'coins' and s.kind == 'price' then local pay = tonumber(t.q:match('%d+')) assert(tonumber(right.t) == pay - s.price, where)
+      elseif id == 'clock' and s.kind == 'clock' and t.mode ~= 'clock' and not t.q:find('%d') then
+        local hh, mm = right.t:match('(%d+):(%d+)')
+        assert(tonumber(hh) % 12 == s.h % 12 and tonumber(mm) == s.m, where)
+      elseif id == 'colors' and s.kind == 'row' and t.mode == 'odd' then
+        local cnt = {}
+        for _, p in ipairs(s.list) do cnt[p[2]] = (cnt[p[2]] or 0) + 1 end
+        assert(cnt[s.list[t.right][2]] == 1, 'the odd one is not alone: ' .. where)
+      elseif id == 'colors' and s.kind == 'row' then
+        local c, m = nil, 0
+        for _, cw in ipairs(X.L.colour_wool) do if t.q:find(cw[2], 1, true) then c = cw[1] end end
+        for _, p in ipairs(s.list) do if p[2] == c then m = m + 1 end end
+        assert(tonumber(right.t) == m, where)
+      end
+    end
+  end
+end
+print('academy tasks OK (' .. n .. ' checked)')

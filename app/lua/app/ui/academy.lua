@@ -52,6 +52,7 @@ function M.new(ctx)
       local w = fw * zz
       P.guard(function() s.clip:set({ x = cx - w // 2, y = cy - w // 2, w = w, h = w }) end)
       P.src(s.img, name)
+      P.opa(s.img, 255)
       P.move(s.img, -i * w, 0)
       P.visible(s.clip, true)
     end
@@ -153,6 +154,7 @@ function M.new(ctx)
     o.pan1 = K.label(o.scale, 58, 238, '', 'center', K.big)
     o.pan2 = K.label(o.scale, 154, 238, '?', 'center', K.big)
     o.gap = P.box(o.show, 0, 0, 22, 22, 0x14101E, 100, 3)
+    o.split = P.box(o.show, 105, 176, 2, 92, 0x77698D) -- between the two groups to compare
     o.mark = P.image(o.show, 0, 0, 'a_gold_24x22')
     -- the path game: a 4 x 4 meadow, the hero, the flag
     o.grid = P.box(o.show, 26, 176, 160, 160)
@@ -278,6 +280,7 @@ function M.new(ctx)
     self.level, self.mode = lv, 'task'
     self.tasks = Academy.round(state.academy, self.game, lv, X)
     self.n, self.right = 0, 0
+    P.resume(parts.timer) -- (the levels paused it: the next task, the cards and the memory wait run on it)
     only('task')
     self:next_task()
   end
@@ -290,7 +293,7 @@ function M.new(ctx)
     o.big:set('')
     for _, l in ipairs(o.lines) do l:set('') end
     for _, l in ipairs(o.tags) do l:set('') end
-    for _, k in ipairs({ 'clock', 'card', 'pizza', 'sector', 'scale', 'gap', 'mark', 'grid' }) do P.visible(o[k], false) end
+    for _, k in ipairs({ 'clock', 'card', 'pizza', 'sector', 'scale', 'gap', 'mark', 'grid', 'split' }) do P.visible(o[k], false) end
     for _, c in ipairs(o.cards) do P.visible(c.box, false) end
     for _, t in ipairs(o.taps) do P.visible(t, false) end
     for i = 1, 3 do P.visible(o.wrows[i].box, false) end
@@ -342,9 +345,10 @@ function M.new(ctx)
       if s.big and t.words then o.mid[1].put(s.pic, W // 2, 204) elseif s.big then o.bigpic.put(s.pic, W // 2, 222) else many(s.pic, s.n, 214) end
       if s.t then tag(W // 2, 262, s.t, K.big) end
     elseif k == 'pairs_n' then
-      for i = 1, s.a do o.small[i].put(s.pic, 40 + ((i - 1) % 5) * 26, 186 + ((i - 1) // 5) * 24) end
-      for i = 1, s.b do o.small[10 + i].put(s.pic, 40 + ((i - 1) % 5) * 26, 240 + ((i - 1) // 5) * 24) end
-      tag(170, 198, tostring(s.a), K.big) tag(170, 252, tostring(s.b), K.big)
+      -- two groups side by side, a line between them (one above the other looked like one heap)
+      P.visible(o.split, true)
+      for i = 1, s.a do o.small[i].put(s.pic, 44 + ((i - 1) % 3) * 24, 188 + ((i - 1) // 3) * 22) end
+      for i = 1, s.b do o.small[10 + i].put(s.pic, 120 + ((i - 1) % 3) * 24, 188 + ((i - 1) // 3) * 22) end
     elseif k == 'text' then o.big:set(s.t)
     elseif k == 'sum' then
       for i = 1, s.a do o.small[i].put(s.pic, 40 + ((i - 1) % 3) * 22, 196 + ((i - 1) // 3) * 22) end
@@ -450,8 +454,8 @@ function M.new(ctx)
       for i = 1, 3 do
         local b = o.tiles[i]
         P.visible(b.box, true) P.src(b.frame, 'a_tile_24x22') b.label:set('') b.small:set('') b.pic.hide()
-        P.visible(b.ar_clip, i < 3) P.visible(b.check, i == 3)
-        P.move(b.ar, i == 1 and -3 * 16 * Z or -16 * Z, 0)
+        P.visible(b.ar_clip, false) P.visible(b.check, i == 3)
+        b.small:set(i == 1 and L.hour_btn or i == 2 and L.min_btn or '') -- the hour hand, the minute hand
       end
       self.hand = 0
       return
@@ -507,8 +511,10 @@ function M.new(ctx)
     if not t or self.wait or game:debounced() then return end
     if t.mode == 'clock' then
       local step = t.show.step or 5
-      if i == 1 then self.hand = (self.hand - step) % 720 elseif i == 2 then self.hand = (self.hand + step) % 720 end
       local h, m = self.hand // 60, self.hand % 60
+      if i == 1 then h = (h + 1) % 12 elseif i == 2 then m = (m + step) % 60 end
+      self.hand = h * 60 + m
+      if i < 3 then P.src(parts.tiles[3].frame, 'a_tile_24x22') end
       set_clock(h == 0 and 12 or h, m)
       if i == 3 then
         if (h == 0 and 12 or h) == t.goal.h and m == t.goal.m then correct(self)
@@ -529,8 +535,12 @@ function M.new(ctx)
       return
     end
     if i == t.right then
-      look(t, i, 'green')
+      if t.mode ~= 'odd' then look(t, i, 'green') end
       correct(self)
+    elseif t.mode == 'odd' then -- a wrong picture of the row fades
+      self.tries = self.tries + 1
+      local slot = #t.show.list > 4 and parts.small[i] or parts.mid[i]
+      P.opa(slot.img, 90)
     else
       self.tries = self.tries + 1
       look(t, i, 'red')
@@ -628,7 +638,7 @@ function M.new(ctx)
 
   function self:open()
     if not X then
-      X = { L = L, lang = ctx.loc.id or 'pl', index = Index, up = up,
+      X = { L = L, lang = ctx.loc.id or 'pl', index = Index, up = up, fits = function(s_) return K.text:width(s_) <= 148 end,
         lex = Academy.lexicon(require('app.content.academy_words'), Index) }
     end
     if not scr then build() end

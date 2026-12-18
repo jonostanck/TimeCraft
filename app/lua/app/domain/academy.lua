@@ -150,6 +150,8 @@ local function of_cat(X, cat, filter)
   return t
 end
 local function word(X, w) return w[X.lang] end
+-- a word too wide for an answer button (X.fits: the screen's measure; none: all fit)
+local function wide(X, w, lang) return X.fits and not X.fits(X.up(w[lang or X.lang])) end
 
 function G.count(r, lv, X)
   local L = X.L
@@ -162,11 +164,11 @@ function G.count(r, lv, X)
     local x, y = r.int(1, 10), r.int(1, 10)
     while y == x do y = r.int(1, 10) end
     local a, k = three(r, math.max(x, y), function() return r.int(1, 10) end)
-    return { q = L.more, board = 'green', show = { kind = 'pairs_n', pic = thing, a = x, b = y }, ans = texts(a), right = k }
+    return { q = L.bigger, board = 'green', show = { kind = 'pairs_n', pic = thing, a = x, b = y }, ans = texts(a), right = k }
   elseif lv == 4 then
     local n = r.int(11, 20)
     local a, k = three(r, n, near(r, n, 10, 20, 3))
-    return { q = L.how_many, board = 'green', show = { kind = 'text', t = '10 + ' .. (n - 10) }, ans = texts(a), right = k }
+    return { q = L.result, board = 'green', show = { kind = 'text', t = '10 + ' .. (n - 10) .. ' = ?' }, ans = texts(a), right = k }
   elseif lv == 5 then
     local n, d = r.int(2, 98), r.pick({ -1, 1 })
     local a, k = three(r, n + d, near(r, n, 1, 99, 3))
@@ -218,7 +220,7 @@ function G.math(r, lv, X)
   local a, k = three(r, res, near(r, res, 0, cap * 2, lv >= 4 and 10 or 2))
   if lv == 1 then
     local thing = lexpic(r.pick(of_cat(X, FOOD, function(w) return not w.many end)))
-    return { q = L.together, board = 'green', show = { kind = 'sum', pic = thing, a = x, b = y, op = op, t = x .. sign .. y .. ' = ?' },
+    return { q = op == 1 and L.together or L.left_over, board = 'green', show = { kind = 'sum', pic = thing, a = x, b = y, op = op, t = x .. sign .. y .. ' = ?' },
       ans = texts(a), right = k }
   end
   return { q = L.result, board = 'green', show = { kind = 'text', t = x .. sign .. y .. ' = ?' }, ans = texts(a), right = k }
@@ -278,7 +280,8 @@ function G.clock(r, lv, X)
   local h, m = r.int(1, 12), r.int(0, 60 // step - 1) * step
   if lv == 5 then -- the 24-hour time: the part of the day says which (owner 2026-12-18)
     local pm = r.int(1, 2) == 2
-    local h24 = pm and h % 12 + 12 or h % 12
+    h = pm and r.int(1, 9) or r.int(6, 11)
+    local h24 = pm and h + 12 or h
     local a, k = three(r, hhmm(h24, m), function()
       return hhmm(r.pick({ h24, (h24 + 12) % 24, (h24 + 1) % 24 }), r.pick({ m, (m + 30) % 60 }))
     end)
@@ -327,7 +330,7 @@ function G.calendar(r, lv, X)
   local j = (i - 1 + (back and -d or d)) % n + 1
   local a, k = three(r, list[j], function() return list[(j - 1 + r.pick({ -1, 1, 2 })) % n + 1] end)
   local q = (back and L.before_x or L.after_x)
-  if d > 1 then q = (back and L.before_n or L.after_n):format(d) end
+  if d > 1 then q = (back and L.before_n or L.after_n)[list == X.L.months and 2 or 1]:format(d) end
   return { q = q, board = 'purple', show = { kind = 'week', t = list[i], months = list == X.L.months }, ans = texts(a), right = k, words = true }
 end
 
@@ -451,11 +454,11 @@ end
 function G.reading(r, lv, X)
   local L, lang = X.L, X.lang
   local pool = {}
-  for _, w in ipairs(X.lex) do if #letters(w[lang]) <= (lv <= 2 and 7 or 12) then pool[#pool + 1] = w end end
+  for _, w in ipairs(X.lex) do if #letters(w[lang]) <= (lv <= 2 and 7 or 12) and not wide(X, w) then pool[#pool + 1] = w end end
   local w = r.pick(pool)
   local idk = function(o) return o.i end
   if lv == 1 or lv == 3 then -- picture -> word
-    local a, k = three(r, w, function() return r.pick(pool) end, idk)
+    local a, k = three(r, w, function() return r.pick(pool) end, function(o) return o[lang] end)
     local ans = {}
     for i, o in ipairs(a) do ans[i] = { t = X.up(o[lang]) } end
     return { q = L.what_is, board = 'purple', show = { kind = 'pics', pic = lexpic(w), n = 1, big = true }, ans = ans, right = k, words = true }
@@ -480,10 +483,10 @@ function G.reading(r, lv, X)
   end
   -- the odd word out: two of a category, one of another
   local cat = w.cat
-  local same = of_cat(X, cat)
-  local o1, o2 = r.pick(same), r.pick(same)
+  local same = of_cat(X, cat, function(o) return not wide(X, o) end)
+  local o1 = r.pick(same)
   local odd
-  repeat odd = r.pick(X.lex) until odd.cat ~= cat
+  repeat odd = r.pick(X.lex) until odd.cat ~= cat and not wide(X, odd)
   local list = r.shuffle({ w, o1 ~= w and o1 or same[1] ~= w and same[1] or same[2], odd })
   local ans, k = {}, 1
   for i, o in ipairs(list) do ans[i] = { t = X.up(o[lang]) } if o == odd then k = i end end
@@ -652,12 +655,16 @@ function G.nature(r, lv, X)
   return { q = L.rel_q[key], scene = 'meadow', show = { kind = 'none' }, ans = pics(p), right = k }
 end
 
+-- things a riddle's clues would fit too: never offered as its wrong answers
+local LOOKALIKE = { gitara = 'ukulele skrzypce wiolonczela harfa', lekarz = 'pielęgniarka weterynarz dentysta',
+  samolot = 'helikopter sterowiec rakieta', mysz = 'chomik', parasol = 'płaszcz kalosze', rower = 'hulajnoga' }
 function G.riddles(r, lv, X)
   local L = X.L
-  local list = L.riddles -- { { 'słoń', 'clue', ... }, ... } (lexicon key, text clues; picture clues as clue indexes)
+  local list = L.riddles -- { { lexicon word, clue lines (the first one alone names it) }, ... }
   local rd = r.pick(list)
   local w = X.lex.by[rd[1]]
-  local src = of_cat(X, w.cat)
+  local like = ' ' .. (LOOKALIKE[rd[1]] or '') .. ' '
+  local src = of_cat(X, w.cat, function(o) return not like:find(' ' .. o.pl:match('^%S+') .. ' ', 1, true) end)
   local a, k = three(r, w, function() return r.pick(src) end, function(o) return o.i end)
   local p = {}
   for i, o in ipairs(a) do p[i] = lexpic(o) end
@@ -669,7 +676,10 @@ end
 
 -- feelings: the hero's eight faces (disgust instead of pride, owner 2026-12-18) and eight situations
 local SIT_EMO = { 1, 2, 3, 4, 1, 6, 1, 3 } -- present joy, lost toy sad, fallen tower anger, dark room fear, new friend joy, sleep tired, win joy, argument anger
-local OPP = { 2, 1, 7, 7, 7, 1, 3, 1 }
+-- feelings that would also fit a situation: never offered as a wrong answer for it
+local SIT_ALSO = { { 5 }, { 3, 4 }, { 2 }, { 5 }, { 5 }, { 7 }, { 5 }, { 2 } }
+-- opposites (feeling -> its opposite) and the wrong answers that cannot be argued for: the same side
+local OPP = { [1] = { 2, 1, 5 }, [2] = { 1, 2, 6 }, [3] = { 7, 3, 8 }, [4] = { 7, 4, 2 } }
 function G.feelings(r, lv, X)
   local L = X.L
   local e = r.int(1, 8)
@@ -682,15 +692,18 @@ function G.feelings(r, lv, X)
   elseif lv == 2 or lv == 5 then
     local s = r.int(1, 8)
     e = SIT_EMO[s]
-    local a, k = three(r, e, other)
+    local bad = {}
+    for _, v in ipairs(SIT_ALSO[s]) do bad[v] = true end
+    local a, k = three(r, e, function() local v = r.int(1, 8) if not bad[v] then return v end end)
     return { q = L.feel_when, board = 'purple', show = { kind = 'pics', pic = { 'sit', s }, n = 1, big = true },
       ans = lv == 2 and faces(a) or names(a), right = k, words = lv ~= 2 }
   elseif lv == 3 then
     local a, k = three(r, e, other)
     return { q = L.who_feels:format(L.emotion[e]), board = 'purple', show = { kind = 'none' }, ans = faces(a), right = k }
   end
+  e = r.int(1, 4)
   local o = OPP[e]
-  local a, k = three(r, o, other)
+  local a, k = three(r, o[1], function() return r.pick({ o[2], o[3] }) end)
   return { q = L.opposite:format(L.emotion[e]), board = 'purple', show = { kind = 'none' }, ans = faces(a), right = k }
 end
 
@@ -698,7 +711,7 @@ end
 function G.words(r, lv, X)
   local L = X.L
   local pool = {}
-  for _, w in ipairs(X.lex) do if #letters(w.en) <= 10 and not w.en:find(' ') then pool[#pool + 1] = w end end
+  for _, w in ipairs(X.lex) do if #letters(w.en) <= 10 and not w.en:find(' ') and not wide(X, w, 'pl') then pool[#pool + 1] = w end end
   local w = r.pick(pool)
   local idk = function(o) return o.i end
   if #L.en_numbers > 0 and (lv == 5 or lv == 6 and r.int(1, 2) == 1) then -- numbers and colours
@@ -707,8 +720,9 @@ function G.words(r, lv, X)
     local a, k = three(r, list[i][2], function() return r.pick(list)[2] end)
     return { q = L.in_english, board = 'purple', show = { kind = 'text', t = list[i][1] }, ans = texts(a), right = k, words = true }
   end
-  local a, k = three(r, w, function() return r.pick(pool) end, idk)
+  local a, k = three(r, w, function() return r.pick(pool) end, function(o) return o.en .. '|' .. o.pl end)
   if lv == 1 or lv == 3 then
+    a, k = three(r, w, function() return r.pick(pool) end, function(o) return o.en end)
     local ans = {}
     for i, o in ipairs(a) do ans[i] = { t = o.en:upper() } end
     return { q = L.in_english, board = 'purple', show = { kind = 'pics', pic = lexpic(w), n = 1, big = true }, ans = ans, right = k, words = true }
@@ -717,6 +731,7 @@ function G.words(r, lv, X)
     for i, o in ipairs(a) do p[i] = lexpic(o) end
     return { q = L.find_it, board = 'purple', show = { kind = 'text', t = w.en:upper() }, ans = pics(p), right = k }
   end
+  a, k = three(r, w, function() return r.pick(pool) end, function(o) return o.pl end)
   local ans = {}
   for i, o in ipairs(a) do ans[i] = { t = X.up(o.pl) } end
   return { q = L.in_polish, board = 'purple', show = { kind = 'text', t = w.en:upper() }, ans = ans, right = k, words = true }
