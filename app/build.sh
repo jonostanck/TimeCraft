@@ -127,6 +127,10 @@ lua5.4 tools/bundle.lua $OUT/main.lua app/lua/main.lua \
 # the package carries only what it must (ADR 0008): comments and indentation out of the bundle
 # (tests, renders and the simulator run this stripped bundle), and no image the code never names
 python3 -I tools/strip_lua.py $OUT/main.lua
+# luavgl calls that crash the whole band process (luavgl issues #90-#93; docs/research/band10-platform.md)
+if grep -nE 'repeat_count|:Anim[({]|lvgl\.Anim|get_parent|get_screen' $OUT/main.lua; then
+  echo 'luavgl calls that crash the band: see docs/research/band10-platform.md' >&2; exit 1
+fi
 python3 -I tools/asset_lint.py $OUT
 lua5.4 tests/clock_test.lua
 lua5.4 tests/appearance_test.lua
@@ -160,7 +164,13 @@ case "$PREVIEW_MODE" in
   small) PREVIEW_FLAG=; PREVIEW="$B/render_day.png" ;;
   *) echo 'TC_PREVIEW must be small, compressed or raw' >&2; exit 1 ;;
 esac
-$T pack "$OUT" "$PREVIEW" "$DIST/${NAME}_${VER}.face" --id "$ID" --title "$TITLE" $PREVIEW_FLAG >/dev/null
+# the package carries Lua 5.4.0 bytecode, debug info stripped (owner 2026-12-18; RedBand-GB: ~10x faster to
+# load, less memory, no compiling on the band); the tests above ran the same bundle as source
+PKG=$B/pkg; rm -rf $PKG; cp -r $OUT $PKG
+LUAC=$(tools/lua540.sh)
+$LUAC -s -o $PKG/main.lua $OUT/main.lua
+${LUAC%luac}lua tests/face_smoke.lua $PKG/main.lua >/dev/null # (the bytecode runs on 5.4.0)
+$T pack "$PKG" "$PREVIEW" "$DIST/${NAME}_${VER}.face" --id "$ID" --title "$TITLE" $PREVIEW_FLAG >/dev/null
 if [ "$PREVIEW_MODE" = small ]; then
   python3 -I tools/resize_raw_preview.py "$DIST/${NAME}_${VER}.face" 106 260
   $T inspect "$DIST/${NAME}_${VER}.face" >/dev/null
@@ -168,4 +178,4 @@ fi
 cp "$DIST/${NAME}_${VER}.face" "$DIST/${NAME}_${VER}.bin"
 echo "$DIST/${NAME}_${VER}.face $(stat -c %s $DIST/${NAME}_${VER}.face) bytes"
 # size budget (ADR 0007): the whole face must stay under 3.5 MB
-python3 -I tools/size_budget.py "$DIST/${NAME}_${VER}.face" $OUT
+python3 -I tools/size_budget.py "$DIST/${NAME}_${VER}.face" $PKG $OUT

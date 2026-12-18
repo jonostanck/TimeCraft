@@ -8,7 +8,8 @@ LIMIT = 3_500_000        # practical band limit (empirical, community)
 CEILING = 3_000_000      # hard build failure: keeps 0.5 MB reserve for unknowns
 # group allowances (bytes), the plan for the full game (ADR 0007 table)
 GROUPS = [
-    ('code', 300_000,  # stripped bundle (ADR 0008) without its data modules; 150 KB until 2026-12-18 (owner: room for the 18 sections)
+    ('code', 380_000,  # the bundle (ADR 0008) without its data modules; 150 KB until 2026-12-18 (owner: room for the 18 sections);
+     # 300 KB until 2026-12-18 evening: the package carries Lua 5.4.0 bytecode, ~20 % bigger than the stripped source
      lambda n: n.endswith('.lua')),
     # data modules inside the bundle (owner 2026-12-17: the Academy's banks get their own allowance,
     # ~140 KB; the world's capitals for the city picker are data too)
@@ -24,6 +25,7 @@ GROUPS = [
     # whole, 4 bytes a pixel: 450 KB a strip and 576 KB a hand were too much memory, the band reset)
 ]
 face, bundle = sys.argv[1], sys.argv[2]
+source = sys.argv[3] if len(sys.argv) > 3 else bundle # (the bundle's source: the package's main.lua is bytecode)
 total = os.path.getsize(face)
 use = {g[0]: 0 for g in GROUPS}
 for n in sorted(os.listdir(bundle)):
@@ -36,12 +38,13 @@ for n in sorted(os.listdir(bundle)):
             break
 # the data modules' share of main.lua (their package.preload chunks) is counted as data, not code
 DATA = ('app.content.places', 'app.content.money', 'app.content.academy_pl', 'app.content.academy_en') # (the Academy's text banks: data, owner 2026-12-17)
-src = open(os.path.join(bundle, 'main.lua'), encoding='utf-8').read()
+src = open(os.path.join(source, 'main.lua'), encoding='utf-8').read()
+scale = os.path.getsize(os.path.join(bundle, 'main.lua')) / len(src.encode('utf-8')) # (the bytecode's size to the source's)
 for m in DATA:
     i = src.find('package.preload["%s"]' % m)
     if i >= 0:
         j = src.find('package.preload[', i + 1)
-        n = len(src[i:j if j > 0 else len(src)].encode('utf-8'))
+        n = int(len(src[i:j if j > 0 else len(src)].encode('utf-8')) * scale)
         use['data'] += n
         use['code'] -= n
 bad = []

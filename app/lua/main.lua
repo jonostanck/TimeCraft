@@ -63,17 +63,17 @@ if not subscribed then
 end
 
 -- the black box (owner 2026-12-18: band restarts): the previous run's last two lines on the face for 20 s, each
--- in two rows (the time and where; the memory)
+-- in three rows (the time and where; the memory; the time our callbacks take)
 local boxFrames
 if lastRun and lastRun ~= '' then
   local rows = {}
   for l in lastRun:gmatch('[^\n]+') do rows[#rows + 1] = l end
-  local b = P.box(face.root, 4, 104, 204, 86, 0x000000, 85, 6)
+  local b = P.box(face.root, 4, 104, 204, 126, 0x000000, 85, 6)
   for i = 1, 2 do
     local l = rows[#rows - 2 + i]
     if l then
-      local where, mem = l:match('^(.-) (W.*)$')
-      for j, t in ipairs({ where or l, mem or '' }) do text:text(b, 4, 4 + ((i - 1) * 2 + j - 1) * 20, t, 'left', 196):set(t) end
+      local where, mem, cpu = l:match('^(.-) (W.-) (C.*)$')
+      for j, t in ipairs({ where or l, mem or '', cpu or '' }) do text:text(b, 4, 4 + ((i - 1) * 3 + j - 1) * 20, t, 'left', 196):set(t) end
     end
   end
   boxFrames = { b = b, n = 300 }

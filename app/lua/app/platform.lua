@@ -108,16 +108,27 @@ function P.delete(o) guard(function() o:delete() end) end
 
 --- Touch handler; ev is one of 'clicked', 'pressed', 'released', 'long'.
 local EV = { clicked = 'CLICKED', pressed = 'PRESSED', released = 'RELEASED', lost = 'PRESS_LOST', long = 'LONG_PRESSED' }
+-- the time our callbacks take (the black box: the band's watchdog restarts it when the UI thread stays busy;
+-- RedBand-GB keeps it under 80 %): P.busy seconds since the last note, P.worst the longest callback
+P.busy, P.worst = 0, 0
+local clock = os.clock
+local function timed(fn, ...)
+  local t0 = clock()
+  guard(fn, ...)
+  local d = clock() - t0
+  P.busy = P.busy + d
+  if d > P.worst then P.worst = d end
+end
 function P.on(o, ev, fn)
   guard(function()
     o:add_flag(lvgl.FLAG.CLICKABLE)
-    o:onevent(lvgl.EVENT[EV[ev]], function(...) guard(fn, ...) end)
+    o:onevent(lvgl.EVENT[EV[ev]], function(...) timed(fn, ...) end)
   end)
 end
 
 function P.timer(period, fn)
   local t
-  guard(function() t = lvgl.Timer({ period = period, cb = function() guard(fn) end }) end)
+  guard(function() t = lvgl.Timer({ period = period, cb = function() timed(fn) end }) end)
   return t
 end
 
@@ -262,11 +273,13 @@ function P.meminfo()
   if not best then return nil end
   return best.free // 1024, (best.maxfree or best.largest or best.free) // 1024
 end
---- P.note(where): a line (time, where, W free KB, N largest free block KB, L Lua heap KB) into a small file in
---- /data, the last six kept, so the line before a restart survives it; P.note() adds one where it is
+--- P.note(where): a line (time, where; W free KB, N largest free block KB, L Lua heap KB; C our callbacks' share
+--- of the time since the last line, M the longest one in ms) into a small file in /data, the last six kept, so
+--- the line before a restart survives it; P.note() adds one where it is. Under 2 MB free the Lua heap is
+--- collected at once (RedBand-GB keeps the band's memory free)
 P.where = 'TARCZA'
 P.BOX = P.SAVE_DIR .. 'timecraft_box.txt'
-local box = {}
+local box, since = {}, os.time()
 function P.note(where)
   if where then
     where = where:upper()
@@ -274,8 +287,13 @@ function P.note(where)
     P.where = where
   end
   local free, big = P.meminfo()
+  if free and free < 2048 then pcall(collectgarbage) free, big = P.meminfo() end
   local ok, lua = pcall(collectgarbage, 'count')
-  box[#box + 1] = string.format('%s %s W%s N%s L%d', os.date('%H:%M:%S'), P.where, free or '?', big or '?', ok and math.floor(lua) or 0)
+  local now = os.time()
+  local busy = math.floor(100 * P.busy / math.max(1, now - since))
+  box[#box + 1] = string.format('%s %s W%s N%s L%d C%d M%d', os.date('%H:%M:%S'), P.where, free or '?', big or '?',
+    ok and math.floor(lua) or 0, math.min(busy, 999), math.floor(P.worst * 1000))
+  P.busy, P.worst, since = 0, 0, now
   if #box > 6 then table.remove(box, 1) end
   pcall(function() local f = io.open(P.BOX, 'wb') if f then f:write(table.concat(box, '\n')) f:close() end end)
 end

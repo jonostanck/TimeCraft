@@ -95,8 +95,11 @@ See [LINKS.md](../LINKS.md) for sources.
   memory; a black box line every 10 s in `/data` says after a crash whether it was memory or the CPU.
   luavgl issues #90-#93 (fixed upstream 2026-10, the band's copy unknown): a `Timer` with `repeat_count`, an `Anim`
   without `exec_cb` and `get_parent()` on a screen crash the process; TimeCraft uses none of them.
-  TimeCraft's black box: `timecraft_box.txt` in `/data` (where, free KB, largest block, Lua KB), its last lines on
-  the face for 20 s after a start.
+  TimeCraft adopts all of it (2026-12-18): the black box `timecraft_box.txt` in `/data` (where; W free KB, N largest
+  block, L Lua KB; C our callbacks' share of the time, M the longest in ms), its last lines on the face for 20 s
+  after a start; under 2 MB free the Lua heap is collected; the package's `main.lua` is Lua 5.4.0 bytecode
+  (`tools/lua540.sh`, `luac -s`; **unverified on the band**: if the face stays black, the band refused it); the build
+  fails on the crashing luavgl calls; pictures in small strips.
 - Unverified: whether the `os.time()` wall clock stays correct after a reboot before the phone syncs. GameGate never shortens a break when the clock goes backwards.
 
 
