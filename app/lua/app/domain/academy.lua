@@ -995,11 +995,16 @@ function G.riddles(r, lv, X)
 end
 
 -- feelings: the hero's eight faces (disgust instead of pride, owner 2026-12-18) and eight situations
-local SIT_EMO = { 1, 2, 3, 4, 1, 6, 1, 3 } -- present joy, lost toy sad, fallen tower anger, dark room fear, new friend joy, sleep tired, win joy, argument anger
--- feelings that would also fit a situation: never offered as a wrong answer for it
--- (owner 2026-12-18) the pictures read at a glance; the dark room and the fallen tower did not: words only
-local SIT_CLEAR = { 1, 2, 5, 6, 7, 8 }
-local SIT_ALSO = { { 5 }, { 3, 4 }, { 2 }, { 5 }, { 5 }, { 7 }, { 5 }, { 2 } }
+-- the situation pictures ('sit' 1-8): present (joy), lost toy (sad), fallen tower, dark room, new friend (joy), sleep
+-- (tired), win (joy), argument (anger)
+-- each feeling's pictures: the situations that read at a glance (not the dark room, the fallen tower) and lexicon
+-- pictures of one feeling (owner 2026-12-18: too many presents and cups, too much joy); a feeling is drawn first
+local SIT_PICS = { { { 'sit', 1 }, { 'sit', 5 }, { 'sit', 7 }, 'lody', 'balon' }, { { 'sit', 2 }, 'deszcz' }, { { 'sit', 8 } },
+  { 'burza', 'błyskawica', 'trąba powietrzna', 'wulkan', 'rekin', 'krokodyl' }, nil, { { 'sit', 6 }, 'poduszka', 'kołyska' },
+  nil, { 'kosz na śmieci' } }
+local SIT_FEEL = { 1, 2, 3, 4, 6, 8 } -- (the feelings with pictures)
+-- the feelings near each one: never offered as a wrong answer for it
+local NEAR = { { 5, 7 }, { 3, 6 }, { 2, 8 }, { 5 }, {}, { 7 }, {}, { 3 } }
 -- opposites (feeling -> its opposite) and the wrong answers that cannot be argued for: the same side
 local OPP = { [1] = { 2, 1, 5 }, [2] = { 1, 2, 6 }, [3] = { 7, 3, 8 }, [4] = { 7, 4, 2 } }
 -- the feeling of each told scene and the feelings too near it to be wrong (owner 2026-12-18)
@@ -1032,18 +1037,18 @@ function G.feelings(r, lv, X)
   end
   -- levels 1-2 read nothing (owner 2026-12-18, age 4-5): a scene -> its face; a face -> its scene
   if lv == 1 or lv == 2 or lv == 5 then
-    local s = r.pick(SIT_CLEAR)
-    e = SIT_EMO[s]
+    local function pic(f) local v = r.pick(SIT_PICS[f]) return type(v) == 'table' and v or lexpic(X.lex.by[v]) end
+    e = r.pick(SIT_FEEL)
     local bad = {}
-    for _, v in ipairs(SIT_ALSO[s]) do bad[v] = true end
-    if lv == 2 then
-      local a, k = three(r, s, function() local v = r.pick(SIT_CLEAR) if not bad[SIT_EMO[v]] and SIT_EMO[v] ~= e then return v end end)
+    for _, v in ipairs(NEAR[e]) do bad[v] = true end
+    if lv == 2 then -- the face; which picture makes it (each answer a different feeling)
+      local a, k = three(r, e, function() local v = r.pick(SIT_FEEL) if not bad[v] then return v end end)
       local p = {}
-      for i, v in ipairs(a) do p[i] = { 'sit', v } end
+      for i, v in ipairs(a) do p[i] = pic(v) end
       return { q = L.when_face, board = 'purple', show = { kind = 'pics', pic = { 'emo', e }, n = 1, big = true }, ans = pics(p), right = k }
     end
     local a, k = three(r, e, function() local v = r.int(1, 8) if not bad[v] then return v end end)
-    return { q = L.feel_when, board = 'purple', show = { kind = 'pics', pic = { 'sit', s }, n = 1, big = true },
+    return { q = L.feel_when, board = 'purple', show = { kind = 'pics', pic = pic(e), n = 1, big = true },
       ans = lv == 1 and faces(a) or names(a), right = k, words = lv ~= 1 }
   elseif lv == 3 then
     local a, k = three(r, e, other)

@@ -89,7 +89,7 @@ function M.new(ctx)
     cur[img] = name
     K.press(parent, img, function()
       local f = cur[img]
-      if f:find('locked', 1, true) then return f end
+      if f:find('locked', 1, true) or f:find('red', 1, true) then return f end -- (shut or answered wrong: stays)
       return f, (f:gsub('^a_%a+', 'a_green'))
     end)
     return img
@@ -494,7 +494,7 @@ function M.new(ctx)
     hide_show()
     local k = s.kind
     if k == 'pics' then
-      if s.big and t.words then o.bigpic.put(s.pic, W // 2, 216) elseif s.big then o.bigpic.put(s.pic, W // 2, 222, 4) else many(s.pic, s.n, 214) end -- (alone: 88 px)
+      if s.big and t.words then o.bigpic.put(s.pic, W // 2, 216) elseif s.big then o.bigpic.put(s.pic, W // 2, 222, s.pic[1] == 'lex' and 4 or 3) else many(s.pic, s.n, 214) end -- (a lexicon one alone: 88 px)
       if s.t then tag(W // 2, 262, s.t, K.big) end
     elseif k == 'pairs_n' then
       -- two groups side by side, a line between them (one above the other looked like one heap)
@@ -825,20 +825,20 @@ function M.new(ctx)
         P.visible(b.check, true)
       end
       correct(self)
-    elseif t.show.kind == 'wools' then -- a wrong block's tile goes grey (as the other tiles, board pl:hint)
+    elseif t.show.kind == 'wools' then -- a wrong block's tile goes red (as the other tiles, owner 2026-12-18)
       self.tries = self.tries + 1
-      fset(parts.wools[i].frame, 'a_locked_19x22')
+      fset(parts.wools[i].frame, 'a_red_19x22')
       P.src(parts.prof, 'a_teacher_think')
     elseif t.mode == 'odd' then -- a wrong picture of the row fades
       self.tries = self.tries + 1
       local slot = #t.show.list > 4 and parts.small[i] or parts.mid[i]
       P.opa(slot.img, 90)
     else
-      -- (board pl:hint) the wrong tile goes grey and a gold line asks to try again: in the question's place a
+      -- (board pl:hint) the wrong tile goes red (owner 2026-12-18, was grey) and a gold line asks to try again: in the question's place a
       -- moment, then the question again (elsewhere it covered the question or the pictures, owner 2026-12-18)
       self.tries = self.tries + 1
       P.src(parts.prof, 'a_teacher_think')
-      look(t, i, 'locked')
+      look(t, i, 'red')
       local h = parts.hint
       h.str = nil
       P.guard(function() h.holder:set({ y = self.qy - F18G.cap[1] - F18G.cap[2] // 2 }) end)
@@ -1005,6 +1005,7 @@ function M.new(ctx)
     if not X then
       X = { L = L, lang = ctx.loc.id or 'pl', index = Index, up = up, fits = function(s_, w) return F22:width(s_) <= (w or 140) end,
         lex = Academy.lexicon(require('app.content.academy_words'), Index) }
+      self.X = X -- (tests: the generators' context)
     end
     if not scr then build() end
     self.mode, self.task = 'list', nil
