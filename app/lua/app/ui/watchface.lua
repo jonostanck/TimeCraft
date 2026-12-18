@@ -290,9 +290,9 @@ function M.new(P, L, assets, text, loc, opts)
   end
   function self:set_rest(on) self.resting = on and true or false end
 
-  -- the wrist-tilt sensor opens 3 s after the screen wakes, not while the band redraws the whole screen
+  -- the wrist-tilt sensor opens ~0.7 s after the screen wakes (3 s hid the parallax, owner 2026-12-18), not while the band redraws the whole screen
   -- (owner 2026-12-18: the band restarted on waking after a night; sensors can restart it, platform notes)
-  function self:tilt_on() self.tiltAt = self.tick + 45 end
+  function self:tilt_on() self.tiltAt = self.tick + 10 end
   function self:tilt_off() self.tiltAt = nil P.tilt_close(self.tilt) self.tilt = nil end
   self:tilt_on()
 
