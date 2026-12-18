@@ -88,12 +88,12 @@ return {
   -- panning with it but in front of it and of the figures, all the screen high; none the front picture),
   -- seq: frame per step (one past the strip: none), opa: opacity per step, night: only at night,
   -- fly: wanders this far around, xs, ys: x, y offset per step, at: its phase (default: by its place) }, each at its own phase, a step every 2 ticks
-  scenes = {
-    plains = { sky = true, seen = { 0.34, 0.85 }, sink = 8,
-      layers = { { 'mountain', -58, 250, -40, 36 }, { 'tree', -51, 185, -22, 120 }, { 'ground', -220, 374, 0, 220 } } },
+  scenes = { -- (builders: content/scenes keeps only the shown world's, owner 2026-12-18: memory)
+    plains = function() return { sky = true, seen = { 0.34, 0.85 }, sink = 8,
+      layers = { { 'mountain', -58, 250, -40, 36 }, { 'tree', -51, 185, -22, 120 }, { 'ground', -220, 374, 0, 220 } } } end,
     -- the cherry grove: the plains (their mountain; the ground's grass at theirs) with a blossoming tree, a grove of small
     -- cherry trees on hills between the mountain and the tree, the ground in spring, petals falling from the tree
-    cherry = { sky = true, seen = { 0.33, 0.85 }, sink = 8, layers = { { 'mountain', -58, 250, -40, 36 }, { 'cherry_grove', -94, 296, -30, 70 },
+    cherry = function() return { sky = true, seen = { 0.33, 0.85 }, sink = 8, layers = { { 'mountain', -58, 250, -40, 36 }, { 'cherry_grove', -94, 296, -30, 70 },
       { 'cherry_tree', -51, 185, -22, 120 }, { 'cherry_ground', -220, 321, 0, 220 } },
       anims = {
         petal(305, 271, -90, 0),
@@ -111,13 +111,13 @@ return {
         petal(207, 272, 210, 108, true),
         petal(288, 208, 60, 117),
         petal(193, 252, -140, 126),
-        petal(238, 257, 170, 135, true) } },
+        petal(238, 257, 170, 135, true) } } end,
     -- the fiery cave (Never): the far cave with the lava fall, the middle (the crimson fungus tree, rock
     -- steps, the further stalactites), the front (the near stalactites, the ground with lava veins in
     -- its cut); the centred view is the reference's (art/reference/never-preview.png). The lava glows
     -- (its pixels on each picture, pulsing, bright at night too; the ground's veins light the rock round them),
     -- the far lava bubbles and glows round it faintly, the fall's lava flows
-    never = { sink = 6, layers = { { 'never_far', -62, 0, -40, 36 }, { 'never_mid', -134, 0, -22, 120 },
+    never = function() return { sink = 6, layers = { { 'never_far', -62, 0, -40, 36 }, { 'never_mid', -134, 0, -22, 120 },
       { 'never_front', -222, 0, 0, 222 } },
       anims = { { 'never_far_glow', 1, 0, 0, layer = 1, opa = LAVA2, every = 3, at = 0 }, { 'never_far_halo', 1, 0, 0, layer = 1, opa = HALO2, every = 3, at = 0 }, { 'lava_bubble', 4, 96, 145, layer = 1, seq = { 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3 } },
         { 'lava_fall', 4, 235, 150, layer = 1, seq = { 0, 1, 2, 3 } },
@@ -125,10 +125,10 @@ return {
         { 'never_front_glow_a', 1, 0, 0, layer = 3, opa = LAVA2, every = 3, at = 0 },
         { 'never_front_glow_b', 1, 0, 0, layer = 3, opa = LAVA2, every = 3, at = 0 },
         { 'never_front_glow_c', 1, 0, 0, layer = 3, opa = LAVA2, every = 3, at = 0 },
-        { 'never_halo', 1, 0, 340, layer = 3, opa = HALO2, every = 3, at = 0 } } },
+        { 'never_halo', 1, 0, 340, layer = 3, opa = HALO2, every = 3, at = 0 } } } end,
     -- the starfall isles: its own sky (and night sky) with the waving aurora; the floating islands farther than
     -- the trees (they pan slower); the flowers pulse with a soft glow, the crystals sparkle; a shooting star at night
-    endless = { sink = 5, meteor = 1, layers = { { 'endless_sky', -62, 0, -40, 16 }, { 'endless_far', -62, 0, -40, 36 },
+    endless = function() return { sink = 5, meteor = 1, layers = { { 'endless_sky', -62, 0, -40, 16 }, { 'endless_far', -62, 0, -40, 36 },
       { 'endless_isles', -134, 20, -30, 70 }, { 'endless_mid', -134, 20, -22, 120 }, { 'endless_front', -222, 0, 0, 222 } },
       anims = { { 'endless_aurora', 3, 46, 0, layer = 1, seq = { 0 }, opa = AURORA2, every = 3, at = 0 },
         { 'endless_aurora', 3, 46, 0, layer = 1, seq = { 1 }, opa = AURORA2, every = 3, at = 5 },
@@ -136,14 +136,14 @@ return {
         bloom(0, 151, 185, 11), bloom(1, 186, 210, 23), bloom(2, 134, 240, 17), bloom(3, 84, 278, 29), bloom(4, 66, 295, 13),
         bloom(5, 104, 293, 31), bloom(6, 375, 252, 19), bloom(7, 348, 280, 37), bloom(8, 395, 275, 15),
         spark(310, 159, 3), spark(23, 294, 4), spark(311, 247, 4), spark(462, 277, 4),
-        spark(31, 388), spark(88, 418), spark(200, 401), spark(260, 415), spark(395, 399), spark(464, 406), spark(564, 421), spark(619, 391) } },
+        spark(31, 388), spark(88, 418), spark(200, 401), spark(260, 415), spark(395, 399), spark(464, 406), spark(564, 421), spark(619, 391) } } end,
     -- the snowy taiga: the plains redrawn for winter (the same sky, layout and panning)
-    snow = { sky = true, seen = { 0.31, 0.85 }, sink = 8, layers = { { 'snow_mountain', -58, 250, -40, 36 }, { 'snow_tree', -51, 185, -22, 120 },
-      { 'snow_ground', -220, 374, 0, 220 } } },
+    snow = function() return { sky = true, seen = { 0.31, 0.85 }, sink = 8, layers = { { 'snow_mountain', -58, 250, -40, 36 }, { 'snow_tree', -51, 185, -22, 120 },
+      { 'snow_ground', -220, 374, 0, 220 } } } end,
     -- the jungle: the far jungle with the temple (taller than the plains' mountain), the big tree with
     -- its plants, the ground with vines and ferns, all a bit lower than the reference (more sky);
     -- two vines sway under the crown, at night fireflies wander and the temple's doorway lamps flicker
-    jungle = { sky = true, seen = { 0.44, 0.81 }, sink = 0, layers = { { 'jungle_far', -92, 180, -40, 36 }, { 'jungle_tree', -91, 160, -22, 120 },
+    jungle = function() return { sky = true, seen = { 0.44, 0.81 }, sink = 0, layers = { { 'jungle_far', -92, 180, -40, 36 }, { 'jungle_tree', -91, 160, -22, 120 },
       { 'jungle_ground', -220, 327, 0, 220 } },
       anims = { { 'temple_lamp', 4, 267, 97, layer = 1, night = true, seq = LAMP, opa = EMBER },
         { 'temple_lamp', 4, 214, 130, layer = 1, night = true, seq = LAMP, opa = EMBER },
@@ -157,14 +157,14 @@ return {
         { 'firefly', 4, 60, 320, layer = 0, night = true, seq = PULSE, fly = 16 },
         { 'firefly', 4, 140, 405, layer = 0, night = true, seq = PULSE, fly = 16 },
         { 'firefly', 4, 520, 330, layer = 0, night = true, seq = PULSE, fly = 16 },
-        { 'firefly', 4, 600, 415, layer = 0, night = true, seq = PULSE, fly = 16 } } },
+        { 'firefly', 4, 600, 415, layer = 0, night = true, seq = PULSE, fly = 16 } } } end,
     -- the desert: the sand behind (dune and terraces), the cacti growing from behind a row of sandstone
     -- blocks, the ground; the dry bush by the boy stands behind him (on the ground), the one by the dog
     -- just in front of it (the wind over them) (wide flat sand, dry bushes,
     -- sandstone bricks); its night is a
     -- navy veil over the day pictures (veil: a layer's night is a veil in its shape, not its own picture); now and then a gust drags sand along the sand in front of
     -- the figures' feet and whirls it up beside them (where nothing hides it)
-    desert = { sky = true, seen = { 0.27, 0.69 }, sink = 6, layers = { { 'desert_far', -92, 180, -40, 36, veil = true },
+    desert = function() return { sky = true, seen = { 0.27, 0.69 }, sink = 6, layers = { { 'desert_far', -92, 180, -40, 36, veil = true },
       { 'desert_mid', -156, 195, -22, 85, veil = true },
       { 'desert_ground', -220, 298, 0, 220, veil = true } },
       anims = { { 'bush', 2, 232, 28, layer = 3, seq = { 0 } }, { 'bush', 2, 384, 342, layer = 0, seq = { 1 } },
@@ -173,13 +173,13 @@ return {
         { 'tongue', 4, 330, 370, layer = 0, seq = TONGUE, xs = TONGUE_X, at = 16 },
         { 'gust', 4, 536, 328, layer = 0, seq = WHIRL, at = 16 },
         { 'tongue', 4, 20, 370, layer = 0, seq = TONGUE, xs = TONGUE_X, at = 32 },
-        { 'gust', 4, 226, 328, layer = 0, seq = WHIRL, at = 32 } } },
+        { 'gust', 4, 226, 328, layer = 0, seq = WHIRL, at = 32 } } } end,
     -- the ocean (the horizon below the sun; the clouds keep above it): the island far out, the open sea (the island's base in it), the front: the
     -- beach (the figures' floor), the surf rocking with the waves (the open sea's crests flash
     -- in the light here and there: glint; the sky mirrored in it: mirror), the sea below where the seaweed
     -- sways, fish swim by behind it (from the right edge to the left one, run: px, then again) and
     -- bubbles rise; the island mirrored in the sea (reflect) over the sky's reflection
-    ocean = { sky = true, seen = { 0.27, 0.73 }, horizon = 218, sink = 6, layers = { { 'ocean_island', 160, 184, -40, 20, veil = true, reflect = 'ocean_island_r' },
+    ocean = function() return { sky = true, seen = { 0.27, 0.73 }, horizon = 218, sink = 6, layers = { { 'ocean_island', 160, 184, -40, 20, veil = true, reflect = 'ocean_island_r' },
       { 'ocean_water', -126, 218, -40, 60, veil = true, mirror = true }, { 'ocean_front', -222, 184, 0, 222, veil = true } },
       anims = { { 'surf', 1, -4, 138, layer = 3, xs = SURF_X },
         { 'fish', 4, 656, 181, layer = 3, seq = FISH, run = 690, at = 0 },
@@ -211,7 +211,7 @@ return {
         { 'glint', 6, 347, 55, layer = 2, seq = GLINT, xs = GLINT_X, at = 22 },
         { 'glint', 6, 266, 23, layer = 2, seq = GLINT, xs = GLINT_X, at = 5 },
         { 'glint', 6, 344, 44, layer = 2, seq = GLINT, xs = GLINT_X, at = 12 },
-        { 'glint', 6, 368, 31, layer = 2, seq = GLINT, xs = GLINT_X, at = 19 } } },
+        { 'glint', 6, 368, 31, layer = 2, seq = GLINT, xs = GLINT_X, at = 19 } } } end,
     -- the cave (Stone Caverns): its rocks (holes where the far cave shows) pan like the plains'
     -- ground, the far cave less; in the rocks: the torch flame (on its holder) in its flickering
     -- glow and the glints (on the crystal and the ores); the rocks' floor is the ledge's lit edge,
@@ -220,7 +220,7 @@ return {
     -- the front (grass, ferns, mushrooms, stump); under the crowns the sun's (moon's) light shaft, turned to where
     -- it shines from (beam: its 13 frames -42..42 degrees); three clouds sway slowly: one above the steps (in the screen's
     -- rounded top), one left and one right of the date (never over it)
-    forest = { sky = true, seen = { 0.38, 0.69 }, sink = 8, arc = { 106, 92, 300, 156 }, clouds = { { 'cloud3', 6, { 64, 104 } }, { 'cloud3', 112, -1 }, { 'cloud2', 114, 1 } },
+    forest = function() return { sky = true, seen = { 0.38, 0.69 }, sink = 8, arc = { 106, 92, 300, 156 }, clouds = { { 'cloud3', 6, { 64, 104 } }, { 'cloud3', 112, -1 }, { 'cloud2', 114, 1 } },
       layers = { { 'forest_far', -222, 232, -40, 100 }, { 'forest_mid', -222, 158, -30, 160 }, { 'forest_front', -222, 318, 0, 222 } },
       anims = { { 'forest_beam', 13, 228, 44, layer = 1, beam = true, opa = LEAFLIGHT, every = 3 },
         -- wildflowers at the bottom of the window between the trees, a square wild hive under the right crown, bees about them (by day)
@@ -234,11 +234,11 @@ return {
         { 'firefly', 4, 410, 280, layer = 0, night = true, seq = PULSE, fly = 16 },
         { 'firefly', 4, 372, 330, layer = 0, night = true, seq = PULSE, fly = 16 },
         { 'firefly', 4, 130, 300, layer = 0, night = true, seq = PULSE, fly = 16 },
-        { 'firefly', 4, 540, 290, layer = 0, night = true, seq = PULSE, fly = 16 } } },
+        { 'firefly', 4, 540, 290, layer = 0, night = true, seq = PULSE, fly = 16 } } } end,
     -- the lush cave (art/reference/lush-preview.png): the far cave with the daylight opening, the middle (the pool
     -- with the waterfall, the mossy ledges), the front (the ceiling with its vines, the side walls, the ground);
     -- the waterfall flows, the pool's surface glints, a few vines sway, fireflies at night
-    lush = { sink = 8, layers = { { 'lush_far', -222, 0, -40, 100 }, { 'lush_mid', -222, 140, -30, 160 },
+    lush = function() return { sink = 8, layers = { { 'lush_far', -222, 0, -40, 100 }, { 'lush_mid', -222, 140, -30, 160 },
       { 'lush_front', -222, 0, 0, 222 } },
       anims = { { 'lush_fall', 4, 364, 58, layer = 2, seq = { 0, 1, 2, 3 } },
         { 'lush_drops', 4, 340, 106, layer = 2, seq = { 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3 } },
@@ -264,12 +264,12 @@ return {
         { 'firefly', 4, 380, 300, layer = 0, night = true, seq = PULSE, fly = 16 },
         { 'firefly', 4, 130, 280, layer = 0, night = true, seq = PULSE, fly = 16 },
         { 'firefly', 4, 540, 260, layer = 0, night = true, seq = PULSE, fly = 16 },
-        { 'firefly', 4, 600, 320, layer = 0, night = true, seq = PULSE, fly = 16 } } },
-    mine = { sink = 28, layers = { { 'cave_far', -222, 0, -40, 120 }, { 'cave', -222, 0, 0, 222 } },
+        { 'firefly', 4, 600, 320, layer = 0, night = true, seq = PULSE, fly = 16 } } } end,
+    mine = function() return { sink = 28, layers = { { 'cave_far', -222, 0, -40, 120 }, { 'cave', -222, 0, 0, 222 } },
       anims = { { 'torch_glow', 1, 223, 152, opa = FLICKER, every = 2 }, { 'torch', 4, 254, 175, seq = { 0, 1, 2, 3 } },
         { 'sparkle', 6, 392, 246, seq = SPARK }, { 'sparkle', 6, 402, 266, seq = SPARK },
         { 'sparkle', 6, 243, 423, seq = SPARK }, { 'sparkle', 6, 383, 451, seq = SPARK },
-        { 'sparkle', 6, 47, 439, seq = SPARK }, { 'sparkle', 6, 571, 471, seq = SPARK } } },
+        { 'sparkle', 6, 47, 439, seq = SPARK }, { 'sparkle', 6, 571, 471, seq = SPARK } } } end,
   },
   -- each world's night camp: { image ('pet': the pet's sleeping picture), frames, left, its bottom this far
   -- below the feet line (the figures' place: panning with the front picture, on its floor), seq, opa,

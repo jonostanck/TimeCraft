@@ -380,6 +380,10 @@ lvgl.tick(3000)
 check(#A.P.errors == 0, 'platform errors: ' .. table.concat(A.P.errors, '\n'))
 -- wrist tilt: leaning right moves the tree and the mountain left (the mountain most), the ground
 -- stays; only sideways; a still wrist drifts back to the centre
+ScreenStateChangedCB(nil, 'OFF') ScreenStateChangedCB(nil, 'ON')
+check(face.tilt == nil, 'the tilt sensor waits after waking')
+lvgl.tick(46)
+check(face.tilt ~= nil, 'the tilt sensor opens 3 s after waking')
 local sl = face.scenes[face.world].layers -- the start world's: far, middle, front
 local mtn, fr, mea = sl[1], sl[2], sl[#sl]
 tiltX, tiltY = -6, 6

@@ -19,7 +19,7 @@ def alpha(name):
 
 
 dump = lua("""local L=require('app.content.layout_classic') local A=require('assets')
-for w,sc in pairs(L.scenes) do if sc.sky then local a=sc.arc or L.sky_arc io.write(w,' ',table.concat(a,' '))
+for w,f in pairs(L.scenes) do local sc=f() if sc.sky then local a=sc.arc or L.sky_arc io.write(w,' ',table.concat(a,' '))
 for _,l in ipairs(sc.layers) do io.write(' ',l[1],':',l[2]+((A[l[1]] or {})[3] or 0),':',l[3]) end io.write('\\n') end end""")
 for line in sorted(dump.splitlines()):
     p = line.split()

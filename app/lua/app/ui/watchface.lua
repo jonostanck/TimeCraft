@@ -23,6 +23,16 @@ function M.new(P, L, assets, text, loc, opts)
   opts = opts or {}
   local W, H = P.W, P.H
   local dateFont, stepsFont = opts.date or text, opts.steps or text
+  if not getmetatable(L.scenes) then -- a world's scene is made when it is shown; only the shown one is kept
+    local build = L.scenes -- (owner 2026-12-18: memory; the cherry grove's petal paths alone are 171 KB)
+    L.scenes = setmetatable({}, { __index = function(t, k)
+      if not build[k] then return nil end
+      for j in pairs(t) do t[j] = nil end
+      local sc = build[k]()
+      rawset(t, k, sc)
+      return sc
+    end })
+  end
   local self = { tick = 0, night = -1, asleep = 0, data = {}, look = appearance.merge(opts.look) }
   local function size(n) local a = assets[n] return a[1], a[2] end
   local function capY(cy, t) local c = t.cap or { 0, t:height() } return cy - c[1] - c[2] // 2 end
@@ -280,8 +290,10 @@ function M.new(P, L, assets, text, loc, opts)
   end
   function self:set_rest(on) self.resting = on and true or false end
 
-  function self:tilt_on() if not self.tilt or self.tilt.dead then self.tilt = P.tilt_open() end end
-  function self:tilt_off() P.tilt_close(self.tilt) self.tilt = nil end
+  -- the wrist-tilt sensor opens 3 s after the screen wakes, not while the band redraws the whole screen
+  -- (owner 2026-12-18: the band restarted on waking after a night; sensors can restart it, platform notes)
+  function self:tilt_on() self.tiltAt = self.tick + 45 end
+  function self:tilt_off() self.tiltAt = nil P.tilt_close(self.tilt) self.tilt = nil end
   self:tilt_on()
 
   --- asleep: the camp in place of the figures, at once. In the parent's hours while quiet hours are
@@ -392,6 +404,10 @@ function M.new(P, L, assets, text, loc, opts)
   function self:step()
     self.tick = self.tick + 1
     local k = self.tick
+    if self.tiltAt and k >= self.tiltAt then
+      self.tiltAt = nil
+      if not self.tilt or self.tilt.dead then self.tilt = P.tilt_open() end
+    end
     local cur = self.cur
     if cur.reveal then -- a new world: its next layer (the near box last), the loader over them
       local ly = cur.layers[cur.reveal]
