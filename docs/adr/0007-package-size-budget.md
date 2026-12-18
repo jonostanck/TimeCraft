@@ -82,3 +82,6 @@ Status: accepted (owner, 2026-12-12)
 - v0.6.11 (2026-12-12): ADR 0008 (every asset at its smallest unnoticeable form): layer widths cut
   to what tilt can show, stripped code, unused images out. All ten worlds fit: 2.86 MB.
   Allowances: code 150 KB, backgrounds 1.9 MB.
+- 2026-12-18 (owner): code allowance 150 KB -> 300 KB. The code was already lean (no clones, no dead code;
+  renaming locals would win ~8 KB), the face is 1.79 MB of the 3.0 MB ceiling, and the 12 sections still to
+  build need room.

@@ -8,7 +8,7 @@ LIMIT = 3_500_000        # practical band limit (empirical, community)
 CEILING = 3_000_000      # hard build failure: keeps 0.5 MB reserve for unknowns
 # group allowances (bytes), the plan for the full game (ADR 0007 table)
 GROUPS = [
-    ('code', 150_000,  # stripped bundle (ADR 0008) without its data modules
+    ('code', 300_000,  # stripped bundle (ADR 0008) without its data modules; 150 KB until 2026-12-18 (owner: room for the 18 sections)
      lambda n: n.endswith('.lua')),
     # data modules inside the bundle (owner 2026-12-17: the Academy's banks get their own allowance,
     # ~140 KB; the world's capitals for the city picker are data too)
