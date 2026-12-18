@@ -1,8 +1,7 @@
 # TimeCraft — podglądy gier edukacyjnych i zręcznościowych (polecenie dla GPT)
 
-Wklej całość do GPT razem z załącznikami: menu v7 (`art/source/menu/menu_pl_1.png`), pakiet sekcji v3
-(`art/source/sections/boards/worlds_pl_1.png`, `parent_pl_panel.png`, `break_pl.png`) i referencjami
-wybranymi przez właściciela (plansza AKADEMIA — MINIGRY EDUKACYJNE, LICZENIE / ZEGAR / RÓWNOWAGA w drewnie,
+Wklej całość do GPT razem z plikami z folderu `tmp/gpt_gry` (01 menu v7, 02–04 ŚWIATY, PANEL RODZICA,
+PRZERWA z pakietu v3, 05–14 referencje wybrane przez właściciela (plansza AKADEMIA — MINIGRY EDUKACYJNE, LICZENIE / ZEGAR / RÓWNOWAGA w drewnie,
 ACADEMY: MATH i ACADEMY: PATTERNS z nauczycielem, UI KIT, MINECART RUN).
 
 ---
@@ -92,7 +91,7 @@ Bez limitu czasu i bez przegrywania na stałe.
 2. **WAGONIK — koniec przejazdu:** zebrane szmaragdy, +5 XP, ZAGRAJ JESZCZE / WRÓĆ.
 3. **RÓWNOWAGA** — kryształ na desce nad trawą (jak na referencji), przechyl nadgarstek, żeby utrzymać go na
    jednym z trzech szerokich pól; strzałki ◀ ▶ jako zapas.
-4. **ŁOWISKO** — staw z pomostem, spławik z bąbelkiem, przyciski ZARZUĆ / WYCIĄGNIJ (bez refleksu).
+4. **RÓWNOWAGA — udało się:** kryształ stoi na środku pola, iskry, +5 XP, ZAGRAJ JESZCZE / WRÓĆ.
 5. **KOMPAS** — kompas na środku, strzałka do wskazanej strony świata, „OBRÓĆ SIĘ NA PÓŁNOC”.
 
 ## Czego oczekuję
