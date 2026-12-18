@@ -307,6 +307,9 @@ banks ride inside the bundle as lazily-called modules (the simulator has no `io`
 - **SŁÓWKA = learning English, Polish version only.** The English version has no foreign-language game for now
   (maybe paid language packs later). The game ships in PL and EN first,
   more languages later, probably one package per language (each language's banks ~140 KB).
+- **TREŚCI → AKADEMIA: WYBÓR GIER:** the parent switches single Academy games off (16 games, a list of switches).
+- Previews v3 accepted (art/reference/boards/academy, GPT 2026-12-18); the production package is ordered with
+  art/prompts/gpt_games_package.md.
 - Skill games: WAGONIK with generated tracks (random segments, harder the further you ride; mobs of the worlds
   already unlocked stand on the rails: jump them or hit them with the sword), RÓWNOWAGA,
   KOMPAS (needs the band's magnetometer: unverified); one shared end screen. ŁOWISKO stays a menu section
