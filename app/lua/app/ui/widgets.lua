@@ -84,6 +84,7 @@ function M.new(P, assets, text, big)
       P.image(b, x0, 14, 'g_left')
       local l = K.label(b, x0 + 32 + tw // 2, 24, str, 'center', spaced)
       P.on(b, 'clicked', fn)
+      K.press(b, img, 'f_btn_back_120') -- green while pressed (owner 2026-12-18)
       return b, img, l
     end
     local gw, gh = K.size('g_play')

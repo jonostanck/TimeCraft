@@ -98,7 +98,11 @@ function M.new(P, assets, text, big, loc, opts)
   self.hubPager = K.pager(hub, 384, function(p) self.hubPage = p self:show_hub() end)
 
   -- ---- mine: header, mine level + depth bar, 4x5 grid, tool bar ---------------------------
-  local mine = K.screen()
+  -- (the mine and the backpack are built when opened and deleted back in the menu: drop_sections)
+  local mine, bag
+  local X0, Y0 = (W - (Mine.COLS * STEP - 2)) // 2, 94 + 126 + 4 -- (the grid under the digging scene: SY + SH + 4)
+  local function build_mine()
+  mine = K.screen()
   K.header(mine, 'm_mine', loc.mine)
   -- the digging scene (owner v0.6.17, the reference MINE board): the cave wall behind the whole
   -- screen below the header, a lantern on it, the depth over the scene, the hero on the rock
@@ -144,7 +148,6 @@ function M.new(P, assets, text, big, loc, opts)
     P.visible(o, false)
     self.chips[n] = { o = o }
   end
-  local X0, Y0 = (W - (Mine.COLS * STEP - 2)) // 2, SY + SH + 4
   self.cells = {}
   for i = 1, Mine.CELLS do
     local col, row = (i - 1) % Mine.COLS, (i - 1) // Mine.COLS
@@ -168,9 +171,11 @@ function M.new(P, assets, text, big, loc, opts)
   self.plus = label(mine, 0, 0, '+1')
   P.visible(self.plus.holder, false)
   plaque(mine, 420, loc.back, function() self:show_hub() end)
+  end
 
   -- ---- backpack: materials, 16 per page ---------------------------------------------------
-  local bag = K.screen()
+  local function build_bag()
+  bag = K.screen()
   K.header(bag, 'm_backpack', loc.bag)
   self.bagEmpty = label(bag, W // 2, 224, loc.empty)
   self.bagIds = {}
@@ -186,14 +191,28 @@ function M.new(P, assets, text, big, loc, opts)
     local n = label(bag, x + CELL - 2, y + CELL - 8, '', 'right')
     self.bagSlots[j] = { clip = clip, img = img, n = n }
   end
-  self.bagPage = 1
+  self.bagPage = self.bagPage or 1
   self.bagPager = K.pager(bag, 328, function(p) self.bagPage = p self:show_bag() end)
   plaque(bag, 420, loc.back, function() self:show_hub() end)
+  end
 
   -- ---- workshop and hero ------------------------------------------------------------------
-  self.workshop = WorkshopUI.new(ctx)
-  self.hero = HeroUI.new(ctx)
-  self.worlds = WorldsUI.new(ctx)
+  -- built when first opened and deleted back in the menu (owner 2026-12-18: the band ran out of memory in the
+  -- Academy with every section's screen kept from the start; the black box: 733 KB free)
+  local LAZY = { workshop = WorkshopUI, hero = HeroUI, worlds = WorldsUI }
+  setmetatable(self, { __index = function(t, k)
+    local m = LAZY[k]
+    if m then local v = m.new(ctx) rawset(t, k, v) return v end
+  end })
+  local function drop_sections()
+    for k in pairs(LAZY) do
+      local v = rawget(self, k)
+      if v then self:drop(v.screen) self[k] = nil end
+    end
+    if mine then self:drop(mine) mine, self.plusAnim, self.mineMsgUntil = nil, nil, nil end
+    if bag then self:drop(bag) bag = nil end
+  end
+  self.drop_sections = drop_sections
   self.academy = AcademyUI.new(ctx)
   -- the parent panel: only its shown screen exists (app.ui.parent); exit: where its BACK goes
   self.parent = ParentUI.new(ctx)
@@ -335,6 +354,7 @@ function M.new(P, assets, text, big, loc, opts)
 
   function self:show_hub()
     P.note('menu')
+    self.drop_sections()
     local lv, page = Game.level(state.xp), self.hubPage
     P.visible(self.locked.box, false)
     self.hubPager.set(page, (#Rules.menu + 5) // 6)
@@ -487,6 +507,7 @@ function M.new(P, assets, text, big, loc, opts)
   end
 
   function self:show_mine()
+    if not mine then build_mine() end
     for i = 1, Mine.CELLS do paint_cell(i) end
     paint_tools()
     if not self:select(state.tool) then self:select('hand') end
@@ -540,6 +561,7 @@ function M.new(P, assets, text, big, loc, opts)
 
   -- ---- backpack behaviour -------------------------------------------------------------------
   function self:show_bag()
+    if not bag then build_bag() end
     local have = {}
     for _, id in ipairs(self.bagIds) do if (state.bag[id] or 0) > 0 then have[#have + 1] = id end end
     local pages = Widgets.pages(#have, BAG_PER)
@@ -664,15 +686,20 @@ function M.new(P, assets, text, big, loc, opts)
         P.guard(function() self.plus.holder:set({ x = self.plusAnim.x - w // 2, y = self.plusAnim.y - a * 2 - text.cap[1] }) end)
       end
     end
-    if self.mineMsgUntil and k >= self.mineMsgUntil then mine_row() end
-    if self.current == mine then self:dig_step(k) end
-    self.workshop:tick(k)
+    if mine and self.mineMsgUntil and k >= self.mineMsgUntil then mine_row() end
+    if mine and self.current == mine then self:dig_step(k) end
+    local ws = rawget(self, 'workshop')
+    if ws then ws:tick(k) end
     if self.summaryUntil and k >= self.summaryUntil then self:hide() end
   end)
   P.pause(self.fx)
 
-  self.ui = { hub = hub, mine = mine, bag = bag, rest = rest, sum = sum,
-    workshop = self.workshop.screen, hero = self.hero.screen, worlds = self.worlds.screen }
+  -- (tests: the screens by name; the sections' only while built)
+  self.ui = setmetatable({ hub = hub, rest = rest, sum = sum }, { __index = function(_, k)
+    if k == 'mine' then return mine elseif k == 'bag' then return bag end
+    local v = rawget(self, k)
+    return v and v.screen
+  end })
   self:refresh_face()
   return self
 end

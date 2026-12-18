@@ -36,6 +36,7 @@ green() { magick "$O/$1.png" -fill '#407C1E' -opaque '#443B55' -fill '#B1DF78' -
   -opaque '#51445E' -fill '#68A632' -opaque '#847490' PNG32:"$O/$1_on.png"; }
 green f_pg
 frame 18 440 176 46 12 12 "$O/f_btn_back_120.png" 120 # narrower than the board: clear of the rounded bottom
+green f_btn_back_120 # (pressed: green, as the pager; owner 2026-12-18)
 # the glyphs: what differs from the button's fill
 glyph() { # x y w h fill out
   magick "$B" -crop "$3x$4+$1+$2" +repage -fuzz 2% -transparent "$5" -trim +repage PNG32:"$6"

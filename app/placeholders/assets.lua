@@ -229,6 +229,7 @@ return {
   dg_tool_rest = { 360, 31 },
   dg_tool_up = { 396, 37 },
   f_btn_back_120 = { 120, 46 },
+  f_btn_back_120_on = { 120, 46 },
   f_btn_main_150 = { 150, 40 },
   f_btn_main_188 = { 188, 40 },
   f_pg = { 30, 30 },

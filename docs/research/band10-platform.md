@@ -101,6 +101,11 @@ See [LINKS.md](../LINKS.md) for sources.
   (`tools/lua540.sh`, `luac -s`; **verified on the band 2026-12-18, owner, fw 3.2.8**: the face loads it, "works
   much better", no restart so far); the build
   fails on the crashing luavgl calls; pictures in small strips.
+- **Black box after a restart (2026-12-18, owner, bytecode build):** `WORDS 1 W732 N367 L1919 C6 M190`, so it
+  was memory, not the CPU: 0.7 MB free (largest block 0.37 MB), the Lua heap 1.9 MB. The code alone is ~0.84 MB
+  of Lua heap (all of it loaded at the start). Every section's screen was built at the start and kept (2046
+  objects in the Academy's WORDS). The mine, the backpack, the workshop, the hero and the worlds are now built when
+  opened and deleted back in the menu: 1242 objects there (desktop count).
 - Unverified: whether the `os.time()` wall clock stays correct after a reboot before the phone syncs. GameGate never shortens a break when the clock goes backwards.
 
 
