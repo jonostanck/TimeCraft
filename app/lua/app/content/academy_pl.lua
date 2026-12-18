@@ -137,7 +137,6 @@ return {
     danger = 'CZY TEGO NIE DOTYKAMY?',
     shell = 'CZY TO MA SKORUPĘ?',
     stripes = 'CZY TO MA PASKI?' },
-  lv_locked = { 'POZIOM %d', 'ZALICZ POZIOM %d:', 'UDANE RUNDY %d Z %d' }, -- a locked level's window
   who_is = 'KTO TO?', n_clues = '3 WSKAZÓWKI', who = 'ZGADNIJ!', drink = { '%s JEST DO PICIA.', '%s SĄ DO PICIA.' },
   -- riddles: the lexicon word, then clue lines (two for level 2, three for 3-4, four for 5-6)
   riddles = {
@@ -173,6 +172,25 @@ return {
     { 'strażak', 'GASZĘ POŻARY.', 'JEŻDŻĘ CZERWONYM WOZEM.', 'MAM HEŁM.', 'POMAGAM LUDZIOM.' },
   },
   feels = 'JAK SIĘ CZUJE?', feel_when = 'JAK SIĘ CZUJESZ?', who_feels = 'KTO CZUJE: %s?', opposite = 'ODWROTNIE NIŻ: %s?',
+  -- (owner 2026-12-18: the plan's missing tasks)
+  afford = 'MASZ %d. STAĆ CIĘ?', change = 'PŁACISZ %d. ILE RESZTY?',
+  days_to = { 'ILE DNI DO SOBOTY?', 'ILE DNI DO NIEDZIELI?' }, month_days = 'ILE DNI MA TEN MIESIĄC?',
+  to_december = 'ILE MIESIĘCY DO GRUDNIA?', square = 'CZEGO BRAKUJE?',
+  order_q = { 'CO BYŁO PIERWSZE?', 'CO BYŁO DRUGIE?', 'CO BYŁO TRZECIE?', 'CO BYŁO CZWARTE?' },
+  goes_with = 'CO PASUJE DO NICH?', analogy = 'CO PASUJE TAK SAMO?', two_words = 'CO WIDZISZ?', and_ = ' I ',
+  fits = 'CO PASUJE?', what_this = 'CO TO?', when_face = 'KIEDY TAK SIĘ CZUJESZ?', skip = 'POMIŃ',
+  cloze = {
+    { 'KOT PIJE ___.', 'MLEKO', 'BUTY', 'KREDĘ' }, { 'PTAK MA ___.', 'SKRZYDŁA', 'KOŁA', 'KIESZENIE' },
+    { 'ZIMĄ PADA ___.', 'ŚNIEG', 'CUKIER', 'PIASEK' }, { 'RYBA PŁYWA W ___.', 'WODZIE', 'SZAFIE', 'BUCIE' },
+    { 'ZĘBY MYJEMY ___.', 'SZCZOTECZKĄ', 'ŁYŻKĄ', 'KREDKĄ' }, { 'NA NIEBIE ŚWIECI ___.', 'SŁOŃCE', 'ZUPA', 'KRZESŁO' },
+    { 'KROWA DAJE ___.', 'MLEKO', 'JAJKA', 'MIÓD' }, { 'PSZCZOŁA ROBI ___.', 'MIÓD', 'SER', 'CHLEB' },
+    { 'ŚPIMY W ___.', 'ŁÓŻKU', 'WANNIE', 'LODÓWCE' }, { 'ZUPĘ JEMY ___.', 'ŁYŻKĄ', 'GRZEBIENIEM', 'PĘDZLEM' },
+    { 'RANO SŁOŃCE ___.', 'WSCHODZI', 'ZACHODZI', 'PŁYWA' }, { 'ŻABA ___ WYSOKO.', 'SKACZE', 'CZYTA', 'GOTUJE' },
+    { 'NA DESZCZ BIERZEMY ___.', 'PARASOL', 'SANKI', 'ŁYŻWY' }, { 'PIES ___.', 'SZCZEKA', 'MIAUCZY', 'KWACZE' },
+    { 'LATEM JEST ___.', 'GORĄCO', 'MROŹNO', 'ŚNIEŻNIE' }, { 'LISTY NOSI ___.', 'LISTONOSZ', 'PIEKARZ', 'KUCHARZ' },
+    { 'POŻAR GASI ___.', 'STRAŻAK', 'FRYZJER', 'MALARZ' }, { 'TRAWA JEST ___.', 'ZIELONA', 'NIEBIESKA', 'CZARNA' },
+    { 'TYDZIEŃ MA ___ DNI.', 'SIEDEM', 'TRZY', 'DWANAŚCIE' }, { 'PIEKARZ PIECZE ___.', 'CHLEB', 'BUTY', 'KAMIENIE' },
+  },
   -- feelings told in words (owner 2026-12-18: subtler feelings and what to do, as in kindergarten and school)
   emotion2 = { 'DUMA', 'WSTYD', 'ZAZDROŚĆ', 'TĘSKNOTA', 'NUDA', 'ROZCZAROWANIE', 'WDZIĘCZNOŚĆ', 'ULGA', 'SAMOTNOŚĆ', 'CIEKAWOŚĆ' },
   feel_tell = 'CO CZUJESZ?',
@@ -236,7 +254,7 @@ return {
   arcade = { jump = 'SKOK', duck = 'SCHYL', sword = 'MIECZ', metres = '%d M', secs = '%d S', stage = 'POZIOM %d', hold = 'UTRZYMAJ KRYSZTAŁ',
     turn = 'OBRÓĆ SIĘ', to = { [0] = 'NA PÓŁNOC', [4] = 'NA WSCHÓD', [8] = 'NA POŁUDNIE', [12] = 'NA ZACHÓD' },
     rose = { 'PN', 'WSCH', 'PD', 'ZACH' }, -- (Polish marks, not N E S W: owner 2026-12-18)
-    heading = { 'PÓŁNOC', 'PÓŁNOCNY WSCHÓD', 'WSCHÓD', 'POŁUDNIOWY WSCHÓD', 'POŁUDNIE', 'POŁUDNIOWY ZACHÓD', 'ZACHÓD', 'PÓŁNOCNY ZACHÓD' },
+    heading = { 'PÓŁNOC', 'PÓŁNOCNY-WSCHÓD', 'WSCHÓD', 'POŁUDNIOWY-WSCHÓD', 'POŁUDNIE', 'POŁUDNIOWY-ZACHÓD', 'ZACHÓD', 'PÓŁNOCNY-ZACHÓD' },
     over = 'KONIEC GRY', well = 'DOBRA ROBOTA!', emeralds = 'SZMARAGDY', score = 'WYNIK', best = 'REKORD',
     again = 'ZAGRAJ JESZCZE', coins = '%d/10' },
 }

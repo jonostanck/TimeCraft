@@ -109,6 +109,7 @@ elseif hub and hub ~= '-' then
     if hub == 'picker' then g.hero:pick('helmet') end
   elseif hub:match('^ac_') then -- AKADEMIA: ac_list, ac_levels, ac_wrong, ac_right, ac_<game>_<level>[_<task>] (a task), ac_done
     local ac = g.academy
+    g.state.academy.seed = 1 -- (the same rounds as tmp find.lua: a task kind picked by its number)
     ac:open()
     local what, lv, n = hub:match('^ac_(%a+)_?(%d*)_?(%d*)$')
     if what == 'levels' then ac:levels_of('count')

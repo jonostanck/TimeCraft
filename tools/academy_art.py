@@ -47,7 +47,7 @@ TIME = ['daypart_morning', 'daypart_noon', 'daypart_evening', 'daypart_night',
         'season_spring', 'season_summer', 'season_autumn', 'season_winter']
 strip('a_time', [src / 'time' / f'{t}.png' for t in TIME])
 index['time'] = TIME
-CLUES = ['sound', 'tail', 'paw', 'wing', 'fin', 'drop', 'size']
+CLUES = ['sound', 'tail', 'paw', 'drop'] # (wing, fin, size: unreadable, owner 2026-12-18)
 strip('a_clue', [src / 'clues' / f'{c}.png' for c in CLUES])
 index['clue'] = CLUES
 TILES = ['grass', 'stone', 'path', 'water', 'hero_up', 'hero_right', 'hero_down', 'hero_left']
@@ -118,7 +118,7 @@ strip('a_needle', cells)
 for p in cells: p.unlink()
 # 9-slice frames (insets 4 art px) at the sizes the screens use, in art pixels
 FRAMES = {'tile': 'ui/tile', 'green': 'ui/green', 'red': 'ui/red', 'gold': 'ui/gold', 'locked': 'ui/locked'}
-SIZES = [(24, 22), (76, 20), (32, 24), (76, 26), (24, 30), (30, 26), (46, 22), (78, 24), (37, 25), (28, 24), (23, 20), (92, 17), (94, 30), (94, 34), (19, 22)] # (78x24 the list rows, 37x25 the levels)
+SIZES = [(24, 22), (76, 20), (32, 24), (76, 26), (24, 30), (30, 26), (46, 22), (78, 24), (37, 25), (28, 24), (23, 20), (92, 17), (94, 30), (94, 34), (19, 22), (38, 37)] # (78x24 the list rows, 37x25 the levels)
 for k, f in FRAMES.items():
     for w, h in SIZES:
         p = src / (f + '.png')
@@ -133,7 +133,7 @@ for k, f in FRAMES.items():
             parts += ['(', *row, '+append', ')']
         m(*parts, '-append', '+repage', 'PNG32:' + str(out / f'a_{k}_{w}x{h}.png'))
 # the classroom board (green or purple), 106 x 114 art px: corners fixed, edges and fill stretched
-for kind, H in (('green', 114), ('purple', 114), ('purple', 133), ('purple', 131), ('purple', 144)): # (133: the list, 131: the levels, 144: word answers)
+for kind, H in (('green', 114), ('purple', 114), ('purple', 133), ('purple', 144)): # (133: the list and the levels, 144: word answers)
     W = 106
     s = src / 'scene'
     # (the frame's inner rim is green; on the purple board it takes the purple fill's hue: reference_v3)

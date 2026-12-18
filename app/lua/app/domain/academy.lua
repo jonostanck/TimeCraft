@@ -16,7 +16,7 @@ M.GAMES = { 'count', 'math', 'coins', 'clock', 'calendar', 'patterns', 'shapes',
 M.ARCADE = { 'cart', 'balance', 'compass' }
 M.LEVELS, M.TASKS = 6, 5
 M.AGES = { '4-5', '6', '7-8', '9-10' }
-M.AGE_TOP = { 2, 3, 5, 6 } -- the highest level open from the start in each age band (owner 2026-12-18)
+M.AGE_TOP = { 2, 3, 5, 6 } -- each age band's levels (owner 2026-12-18): a guide, never a lock
 M.PER_LEVEL = 3 -- good rounds (4 of 5 right) that finish a level and open the next
 
 -- ---- state ------------------------------------------------------------------------------------------
@@ -25,6 +25,8 @@ function M.check(a)
     return { seed = math.random(1, 1000000), n = {}, best = {}, good = {} } -- (each child its own rounds)
   end
   if math.type(a.seed) ~= 'integer' or a.seed < 1 then a.seed = 1 end
+  if type(a.done) ~= 'table' then a.done = {} end -- levels finished (their +20 paid once)
+  if type(a.seen) ~= 'table' then a.seen = {} end -- the tasks lately seen, a bit set a game and level
   return a
 end
 
@@ -32,24 +34,31 @@ end
 function M.games(p, lang)
   local list = {}
   for _, g in ipairs(M.GAMES) do
-    if not (p.aoff and p.aoff[g]) and (g ~= 'words' or lang == 'pl') then list[#list + 1] = g end
+    local reads = g == 'reading' or g == 'words' -- (age 4-5 reads nothing: those two hidden)
+    if not (p.aoff and p.aoff[g]) and (g ~= 'words' or lang == 'pl') and not (reads and p.age == 1) then list[#list + 1] = g end
   end
   for _, g in ipairs(M.ARCADE) do if not (p.aoff and p.aoff[g]) then list[#list + 1] = g end end -- (the skill games last)
   return list
 end
 
---- the highest level open in a game: the age band's start or one past the best finished
-function M.top(a, p, g)
-  return math.min(M.LEVELS, math.max(M.AGE_TOP[p.age or 2] or 3, (a.best[g] or 0) + 1))
+--- every level is open (owner 2026-12-18: the age band never locks); the one to play next: one past the
+--- best finished; the age band's top (a level above it shows paler)
+-- the level to play next: the first not passed (the gold frame); all passed: the top one
+function M.next(a, g)
+  for i = 1, M.LEVELS do if not (a.done or {})[g .. i] then return i end end
+  return M.LEVELS
 end
+function M.band_top(p) return M.AGE_TOP[p.age or 2] or 3 end
 
 --- a finished round: XP (rules: round, first finish of a level), the level's good rounds; returns xp, done
 function M.finish(a, g, lv, right)
   local key, xp, done = g .. lv, R.academy.round_xp, false
+  a.done = a.done or {}
   if right >= M.TASKS - 1 then
     a.good[key] = (a.good[key] or 0) + 1
-    if a.good[key] >= M.PER_LEVEL and (a.best[g] or 0) < lv then
-      a.best[g], xp, done = lv, xp + R.academy.level_xp, true
+    if a.good[key] >= M.PER_LEVEL and not a.done[key] then -- (each level's first finish pays, in any order)
+      a.done[key], xp, done = true, xp + R.academy.level_xp, true
+      a.best[g] = math.max(a.best[g] or 0, lv)
     end
   end
   return xp, done
@@ -122,7 +131,7 @@ local function ambig(w) return AMBIG[w.pl] or AMBIG[w.pl:match('^%S+')] end
 local MANY = {}
 for w in ('wiśnia fasola makaron ryż popcorn puzzle gra lornetka płatki kulki klocki kręgle karty bańki'):gmatch('%S+') do MANY[w] = true end
 function M.lexicon(words, index)
-  local list, cat, k = {}, 1, 0
+  local list, cat, k, n, at = {}, 1, 0, 0, {}
   for line in words:gmatch('[^\n]+') do
     local pl, en = line:match('^(.-)|(.*)$')
     if pl then
@@ -130,13 +139,16 @@ function M.lexicon(words, index)
       while k > (index.lex[cat] or 0) do k, cat = k - (index.lex[cat] or 0), cat + 1 end
       en = en:gsub('%s*%(.-%)', '')
       local first = pl:match('^%S+')
-      list[#list + 1] = { pl = pl:lower(), en = en:lower(), cat = cat, i = #list + 1, plural = PLURAL[pl] or PLURAL[first],
+      n = n + 1
+      local w = { pl = pl:lower(), en = en:lower(), cat = cat, i = n, plural = PLURAL[pl] or PLURAL[first],
         plural_en = en_plural(en:lower()), many = PLURAL[pl] or PLURAL[first] or MANY[pl] or MANY[first] or pl == 'winogrono' or pl == 'groszek' }
+      at[n] = w
+      list[#list + 1] = w
     end
   end
   local by = {}
-  for _, w in ipairs(list) do by[w.pl] = w end
-  list.by = by
+  for _, w in ipairs(at) do by[w.pl] = w end
+  list.by, list.at = by, at
   return list
 end
 
@@ -294,6 +306,17 @@ function G.coins(r, lv, X)
   end, key)
   local ans = {}
   for i, s in ipairs(a) do ans[i] = { coins = s } end
+  local kind = r.int(1, lv >= 3 and 3 or lv == 2 and 2 or 1) -- (owner 2026-12-18: can I buy it? the change)
+  if kind == 2 then -- can I buy it with what I have?
+    local have = math.max(1, price + r.pick({ -3, -2, -1, 0, 1, 2, 3 }))
+    return { q = L.afford:format(have), scene = 'market', show = { kind = 'price', pic = thing, price = price },
+      ans = { { t = L.yes }, { t = L.no } }, right = have >= price and 1 or 2 }
+  elseif kind == 3 then -- the change from a banknote
+    local note = price < 10 and 10 or price < 20 and 20 or price < 50 and 50 or 100
+    local ch = note - price
+    a, k = three(r, ch, near(r, ch, 0, 99, 3))
+    return { q = L.change:format(note), scene = 'market', show = { kind = 'price', pic = thing, price = price }, ans = texts(a), right = k }
+  end
   return { q = L.which_coins, scene = 'market', show = { kind = 'price', pic = thing, price = price }, ans = ans, right = k }
 end
 
@@ -331,42 +354,64 @@ function G.clock(r, lv, X)
   return { q = L.what_time, board = 'purple', show = { kind = 'clock', h = h, m = m }, ans = texts(a), right = k }
 end
 
+-- the calendar (owner 2026-12-18): 1 parts of the day, 2 seasons (pictures: no reading), 3 days of the
+-- week and the days off, 4 two days on or back and days to the weekend, 5 months, their seasons and days,
+-- 6 all of it further
+local MONTH_DAYS = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
+local MONTH_SEASON = { 4, 4, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4 }
 function G.calendar(r, lv, X)
   local L = X.L
+  local function pics4(q, base)
+    local a, k = three(r, q, function() local v = r.int(1, 4) if base == 0 or v + q ~= 3 then return v end end) -- (spring and summer look alike)
+    local ans = {}
+    for i, v in ipairs(a) do ans[i] = { p = { 'time', base + v } } end
+    return ans, k
+  end
   if lv == 1 then -- the parts of the day: pictures
     local q = r.int(1, 4)
-    local a, k = three(r, q, function() return r.int(1, 4) end)
-    local ans = {}
-    for i, v in ipairs(a) do ans[i] = { p = { 'time', v } } end
+    local ans, k = pics4(q, 0)
     return { q = r.pick(L.daypart[q]), board = 'purple', show = { kind = 'none' }, ans = ans, right = k }
   end
-  if lv == 3 and r.int(1, 2) == 1 then -- the seasons
+  if lv == 2 then -- the seasons: pictures
     local q = r.int(1, 4)
-    local a, k = three(r, q, function() local v = r.int(1, 4) if v + q ~= 3 then return v end end) -- (spring and summer look alike)
-    local ans = {}
-    for i, v in ipairs(a) do ans[i] = { p = { 'time', 4 + v } } end
+    local ans, k = pics4(q, 4)
     return { q = r.pick(L.season[q]), board = 'purple', show = { kind = 'none' }, ans = ans, right = k }
   end
-  if lv >= 4 and r.int(1, 3) == 1 then -- a month's season (owner 2026-12-18: more kinds of questions)
-    local m = r.int(1, 12)
-    local q = ({ 4, 4, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4 })[m]
-    local a, k = three(r, q, function() local v = r.int(1, 4) if v + q ~= 3 then return v end end)
-    local ans = {}
-    for i, v in ipairs(a) do ans[i] = { p = { 'time', 4 + v } } end
-    return { q = L.which_season, board = 'purple', show = { kind = 'week', i = m, t = L.months[m], months = true }, ans = ans, right = k }
-  end
-  if lv == 2 and r.int(1, 3) == 1 then -- a day off: Saturday or Sunday among working days
+  local kind = r.int(1, 4)
+  if lv == 3 and kind == 1 then -- a day off: Saturday or Sunday among working days
     local off = r.int(6, 7)
     local a, k = three(r, off, function() return r.int(1, 5) end)
     local t = {}
     for i, v in ipairs(a) do t[i] = L.days[v] end
     return { q = L.weekend, board = 'purple', show = { kind = 'none' }, ans = texts(t), right = k, words = true }
   end
-  local list = (lv == 3 or lv == 5) and X.L.months or X.L.days
+  if lv == 4 and kind == 1 then -- days from the marked one to Saturday or Sunday
+    local to = r.int(1, 2)
+    local i = r.int(1, 4 + to)
+    local n = 5 + to - i
+    local a, k = three(r, n, near(r, n, 1, 7, 2))
+    return { q = L.days_to[to], board = 'purple', show = { kind = 'week', i = i, t = L.days[i] }, ans = texts(a), right = k }
+  end
+  if lv >= 5 and kind == 1 then -- a month's season
+    local m = r.int(1, 12)
+    local ans, k = pics4(MONTH_SEASON[m], 4)
+    return { q = L.which_season, board = 'purple', show = { kind = 'week', i = m, t = L.months[m], months = true }, ans = ans, right = k }
+  end
+  if lv >= 5 and kind == 2 then -- days in a month
+    local m = r.int(1, 12)
+    local a, k = three(r, MONTH_DAYS[m], function() return r.pick({ 28, 30, 31 }) end)
+    return { q = L.month_days, board = 'purple', show = { kind = 'week', i = m, t = L.months[m], months = true }, ans = texts(a), right = k }
+  end
+  if lv == 6 and kind == 3 then -- months to December
+    local m = r.int(1, 11)
+    local a, k = three(r, 12 - m, near(r, 12 - m, 1, 11, 2))
+    return { q = L.to_december, board = 'purple', show = { kind = 'week', i = m, t = L.months[m], months = true }, ans = texts(a), right = k }
+  end
+  local list = (lv == 5 or lv == 6 and kind == 4) and X.L.months or X.L.days
   local n = #list
   local i = r.int(1, n)
-  local d = lv <= 3 and 1 or lv == 4 and r.pick({ 1, 2 }) or lv == 5 and r.pick({ 1, 2, 3 }) or r.pick({ 2, 3, 7 })
-  local back = lv >= 2 and r.int(1, 3) == 1
+  local d = lv == 3 and 1 or lv == 4 and r.pick({ 1, 2 }) or lv == 5 and r.pick({ 1, 2, 3 }) or r.pick({ 2, 3, 7 })
+  local back = r.int(1, 3) == 1
   local j = (i - 1 + (back and -d or d)) % n + 1
   local a, k = three(r, list[j], function() return list[(j - 1 + r.pick({ -1, 1, 2 })) % n + 1] end)
   local mo = list == X.L.months and 2 or 1
@@ -385,6 +430,25 @@ end
 
 function G.patterns(r, lv, X)
   local L = X.L
+  if lv == 5 and r.int(1, 2) == 1 or lv == 6 and r.int(1, 3) > 1 then -- (owner plan: the 3 x 3 magic square)
+    local toks = {}
+    while #toks < 3 do
+      local t = { 'shape', r.int(1, 6), r.int(1, 7) }
+      local dup = false
+      for _, o in ipairs(toks) do if o[2] == t[2] or o[3] == t[3] then dup = true end end
+      if not dup then toks[#toks + 1] = t end
+    end
+    local rows, cols = r.shuffle({ 0, 1, 2 }), r.shuffle({ 0, 1, 2 })
+    local grid = {}
+    for y = 1, 3 do for x = 1, 3 do grid[(y - 1) * 3 + x] = toks[(rows[y] + cols[x]) % 3 + 1] end end
+    local hole = r.int(1, 9)
+    local k = r.int(1, 3)
+    local ans = {}
+    local others = {}
+    for _, t in ipairs(toks) do if t ~= grid[hole] then others[#others + 1] = t end end
+    for i = 1, 3 do ans[i] = i == k and grid[hole] or table.remove(others) end
+    return { q = L.square, board = 'purple', show = { kind = 'square', grid = grid, hole = hole }, ans = pics(ans), right = k }
+  end
   local rules = ({ { 'AB' }, { 'AB', 'AAB', 'ABB' }, { 'AAB', 'ABB', 'ABC' }, { 'ABC', 'AABB' }, { 'ABC', 'AABB', 'ABCC' }, { 'ABCD', 'AABB', 'ABAC' } })[lv]
   local rule = r.pick(rules)
   local toks = {}
@@ -524,7 +588,32 @@ function G.reading(r, lv, X)
   for _, w in ipairs(X.lex) do if #letters(w[lang]) <= (lv <= 2 and 7 or 12) and not wide(X, w) then pool[#pool + 1] = w end end
   local w = r.pick(pool)
   local idk = function(o) return o.i end
-  if lv == 1 or lv == 3 then -- picture -> word
+  if lv == 3 then -- two words: two pictures, "A I B" (owner plan)
+    local short = {}
+    for _, o in ipairs(pool) do if #letters(o[lang]) <= 5 and not o[lang]:find(' ') and not ambig(o) then short[#short + 1] = o end end
+    local w1, w2
+    repeat w1, w2 = r.pick(short), r.pick(short) until w1 ~= w2 and not alike(w1, w2, lang)
+    local function two(a_, b_) return { t = X.up(a_[lang]) .. L.and_ .. X.up(b_[lang]) } end
+    local o1, o2
+    repeat o1 = r.pick(short) until o1 ~= w1 and o1 ~= w2 and not alike(o1, w2, lang) and not alike(o1, w1, lang)
+    repeat o2 = r.pick(short) until o2 ~= w1 and o2 ~= w2 and not alike(o2, w1, lang) and not alike(o2, w2, lang)
+    local ans = { two(w1, w2), two(w1, o1), two(o2, w2) }
+    local k = r.int(1, 3)
+    ans[1], ans[k] = ans[k], ans[1]
+    return { q = L.two_words, board = 'purple', show = { kind = 'row', list = { lexpic(w1), lexpic(w2) } }, ans = ans, right = k, words = true }
+  end
+  if lv == 5 and r.int(1, 2) == 1 then -- a sentence with a gap: which word fits (authored, the locale)
+    local c = r.pick(L.cloze) -- { sentence with ___, right, wrong, wrong }
+    local a = { c[2], c[3], c[4] }
+    local k = r.int(1, 3)
+    a[1], a[k] = a[k], a[1]
+    local words_ = {}
+    for wd in c[1]:gmatch('%S+') do words_[#words_ + 1] = wd end
+    local half = #words_ // 2
+    local l1, l2 = table.concat(words_, ' ', 1, half), table.concat(words_, ' ', half + 1)
+    return { q = L.fits, board = 'purple', show = { kind = 'lines', list = { l1, l2 }, y = 206 }, ans = texts(a), right = k, words = true }
+  end
+  if lv == 1 then -- picture -> word
     local a, k = three(r, w, function() return r.pick(pool) end, function(o) return o[lang] end)
     local ans = {}
     for i, o in ipairs(a) do ans[i] = { t = X.up(o[lang]) } end
@@ -611,20 +700,35 @@ end
 
 function G.memory(r, lv, X)
   local L = X.L
-  if lv == 4 or lv == 5 then -- what is missing: four pictures, then three of them
+  if lv == 4 then -- what is missing: four pictures, then three of them
     local cat = r.pick({ FOOD, ANIMALS, 3, 4 })
     local list = {}
     local seen = {}
     local src = of_cat(X, cat)
     while #list < 4 do local w = r.pick(src) if not seen[w.i] then seen[w.i] = true list[#list + 1] = lexpic(w) end end
-    local gone = r.int(1, 4)
+    local gone = r.int(1, 4) -- (levels 4: what is missing)
     local others = {}
     for i, p in ipairs(list) do if i ~= gone then others[#others + 1] = p end end
     local a, k = three(r, list[gone], function() return lexpic(r.pick(src)) end, function(p) return p[2] end)
     return { q = L.remember, q_after = L.missing_pic, board = 'purple', mode = 'missing',
-      show = { kind = 'row', list = list, after = others, wait = lv == 4 and 45 or 30 }, ans = pics(a), right = k }
+      show = { kind = 'row', list = list, after = others, wait = 45 }, ans = pics(a), right = k }
   end
-  local pairs_ = ({ 2, 3, 3, 0, 0, 4 })[lv]
+  if lv == 5 or lv == 6 and r.int(1, 2) == 1 then -- remember the order (owner plan): then which was first, second...
+    local n = lv == 5 and 3 or 4
+    local src = of_cat(X, r.pick({ FOOD, ANIMALS, 3, 4 }))
+    local list, seen = {}, {}
+    while #list < n do local w = r.pick(src) if not seen[w.i] then seen[w.i] = true list[#list + 1] = lexpic(w) end end
+    local at = r.int(1, n)
+    local k = r.int(1, 3)
+    local others = {}
+    for i, p in ipairs(list) do if i ~= at then others[#others + 1] = p end end
+    r.shuffle(others)
+    local ans = {}
+    for i = 1, 3 do ans[i] = i == k and list[at] or table.remove(others) end
+    return { q = L.remember, q_after = L.order_q[at], board = 'purple', mode = 'missing',
+      show = { kind = 'row', list = list, after = {}, wait = 45 }, ans = pics(ans), right = k }
+  end
+  local pairs_ = ({ 2, 3, 6, 0, 0, 6 })[lv]
   local cat = r.pick({ FOOD, ANIMALS, 3, 4, 11 })
   local src = of_cat(X, cat)
   local cards, seen = {}, {}
@@ -637,8 +741,36 @@ function G.memory(r, lv, X)
 end
 
 -- the path to the flag on a 4 x 4 meadow: arrows move the hero; stones and water stop him
+-- a worker and the thing of the work (lexicon words): the analogies of logic level 6 (owner plan)
+local WORK = { { 'strażak', 'wóz strażacki' }, { 'kucharz', 'patelnia' }, { 'malarz', 'pędzel' }, { 'rolnik', 'traktor' },
+  { 'listonosz', 'koperta' }, { 'marynarz', 'statek' }, { 'muzyk', 'gitara' }, { 'fryzjer', 'grzebień' },
+  { 'dentysta', 'szczoteczka' }, { 'astronauta', 'rakieta' }, { 'piekarz', 'bułka' }, { 'ogrodnik', 'konewka' },
+  { 'policjant', 'radiowóz' }, { 'budowlaniec', 'kielnia' }, { 'naukowiec', 'mikroskop' }, { 'nauczycielka', 'tablica' },
+  { 'mechanik', 'klucz płaski' }, { 'lekarz', 'termometr' }, { 'kierowca', 'autobus' } }
 function G.logic(r, lv, X)
   local L = X.L
+  if lv == 2 and r.int(1, 2) == 1 or lv == 5 and r.int(1, 2) == 1 then -- what goes with them: three of a kind shown
+    local c1 = r.pick({ FOOD, ANIMALS, 3, 4, 11, 2 })
+    local same = of_cat(X, c1, function(o) return not ambig(o) end)
+    local list, seen = {}, {}
+    while #list < 4 do local w = r.pick(same) if not seen[w.i] then seen[w.i] = true list[#list + 1] = w end end
+    local function other() local o = r.pick(X.lex) if o.cat ~= c1 and not ambig(o) then return o end end
+    local a, k = three(r, list[4], other, function(o) return o.i end)
+    local shown, p = {}, {}
+    for i = 1, 3 do shown[i] = lexpic(list[i]) end
+    for i, o in ipairs(a) do p[i] = lexpic(o) end
+    return { q = L.goes_with, scene = 'meadow', show = { kind = 'row', list = shown }, ans = pics(p), right = k }
+  end
+  if lv == 6 and r.int(1, 2) == 1 then -- an analogy: the first worker and his thing; the second worker's?
+    local w1, w2
+    repeat w1, w2 = r.pick(WORK), r.pick(WORK) until w1 ~= w2
+    local by = X.lex.by
+    local a, k = three(r, w2, function() return r.pick(WORK) end, function(o) return o[2] end)
+    local p = {}
+    for i, o in ipairs(a) do p[i] = lexpic(by[o[2]]) end
+    return { q = L.analogy, scene = 'meadow', show = { kind = 'analogy', list = { lexpic(by[w1[1]]), lexpic(by[w1[2]]), lexpic(by[w2[1]]) } },
+      ans = pics(p), right = k }
+  end
   if lv == 4 or lv == 5 then -- odd one out by kind
     local c1 = r.pick({ FOOD, ANIMALS, 3, 4, 11, 2 })
     local c2
@@ -655,16 +787,24 @@ function G.logic(r, lv, X)
   local blocks = ({ 0, 2, 4, 0, 0, 5 })[lv]
   -- a start and a flag far enough apart, and a free way between them (checked by search)
   local start, goal
+  local way -- a shortest way as arrows (1 left, 2 up, 3 down, 4 right): the hint after a miss
   local function free_way()
-    local seen, q = { [start] = 0 }, { start }
+    local seen, q, from = { [start] = 0 }, { start }, {}
     while #q > 0 do
       local c = table.remove(q, 1)
-      if c == goal then return seen[c] end
+      if c == goal then
+        way = {}
+        while c ~= start do table.insert(way, 1, from[c][2]) c = from[c][1] end
+        return seen[goal]
+      end
       local x, y = (c - 1) % 4, (c - 1) // 4
-      for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+      for _, d in ipairs({ { 1, 0, 4 }, { -1, 0, 1 }, { 0, 1, 3 }, { 0, -1, 2 } }) do
         local nx, ny = x + d[1], y + d[2]
         local n = ny * 4 + nx + 1
-        if nx >= 0 and nx < 4 and ny >= 0 and ny < 4 and not seen[n] and grid[n] == 'grass' then seen[n] = seen[c] + 1 q[#q + 1] = n end
+        if nx >= 0 and nx < 4 and ny >= 0 and ny < 4 and not seen[n] and grid[n] == 'grass' then
+          seen[n], from[n] = seen[c] + 1, { c, d[3] }
+          q[#q + 1] = n
+        end
       end
     end
   end
@@ -680,7 +820,7 @@ function G.logic(r, lv, X)
     best = free_way()
   until best
   -- (owner 2026-12-18) the whole way is laid out first, then played: only the shortest one wins
-  return { q = L.to_flag, scene = 'meadow', mode = 'path', show = { kind = 'grid', grid = grid, start = start, goal = goal, best = best } }
+  return { q = L.to_flag, scene = 'meadow', mode = 'path', show = { kind = 'grid', grid = grid, start = start, goal = goal, best = best, way = way } }
 end
 
 -- relations over the lexicon (Polish keys, comma-separated; owner 2026-12-18: hundreds of questions)
@@ -787,18 +927,30 @@ local LOOKALIKE = { gitara = 'ukulele skrzypce wiolonczela harfa', lekarz = 'pie
 -- picture riddles for children who do not read yet (levels 1-2; board pl:riddles: "KTO TO?", three clue
 -- pictures, "3 WSKAZÓWKI", three animals): the animal (a lexicon word) and its clues, each a clue picture
 -- (sound tail paw wing fin drop size) or a lexicon word
-local CLUE = { sound = 1, tail = 2, paw = 3, wing = 4, fin = 5, drop = 6, size = 7 }
-local PIC_RIDDLES = {
-  { 'wieloryb', 'fin', 'morze', 'size' }, { 'pingwin', 'wing', 'płatek śniegu', 'sopel' },
-  { 'sowa', 'wing', 'księżyc', 'gwiazda' }, { 'małpa', 'tail', 'banan', 'drzewo' },
-  { 'kangur', 'paw', 'torebka', 'skakanka' }, { 'żyrafa', 'size', 'drzewo', 'szyja' },
-  { 'słoń', 'size', 'sound', 'ucho' }, { 'lew', 'paw', 'sound', 'włosy' },
+local CLUE = { sound = 1, tail = 2, paw = 3, drop = 4 }
+local PIC_RIDDLES = { -- (owner 2026-12-18) every clue a thing at a glance: no wing, fin, size marks, no body parts
+  { 'wieloryb', 'morze', 'fala', 'statek' }, { 'pingwin', 'płatek śniegu', 'sopel', 'igloo' },
+  { 'sowa', 'księżyc', 'gwiazda', 'gałąź' }, { 'małpa', 'tail', 'banan', 'drzewo' },
+  { 'kangur', 'paw', 'torebka', 'skakanka' }, { 'żyrafa', 'zoo', 'drzewo', 'gałąź' },
+  { 'słoń', 'zoo', 'cyrk', 'sound' }, { 'lew', 'paw', 'sound', 'cyrk' },
   { 'krab', 'plaża', 'nożyczki', 'drop' }, { 'wiewiórka', 'tail', 'żołądź', 'drzewo' },
-  { 'kaczka', 'wing', 'jezioro', 'sound' }, { 'ślimak', 'deszcz', 'kałuża', 'dom' },
-  { 'motyl', 'wing', 'łąka', 'słońce' }, { 'rekin', 'fin', 'morze', 'ząb' },
-  { 'mysz', 'tail', 'ser', 'ucho' }, { 'bocian', 'wing', 'gniazdo', 'łąka' },
-  { 'krokodyl', 'rzeka', 'ząb', 'tail' }, { 'foka', 'fin', 'płatek śniegu', 'piłka' },
-  { 'niedźwiedź', 'paw', 'jaskinia', 'size' }, { 'orzeł', 'wing', 'góra', 'oko' },
+  { 'kaczka', 'jezioro', 'sound', 'bułka' }, { 'ślimak', 'deszcz', 'kałuża', 'dom' },
+  { 'motyl', 'łąka', 'słońce', 'krzak' }, { 'rekin', 'morze', 'ząb', 'fala' },
+  { 'mysz', 'tail', 'ser', 'dom' }, { 'bocian', 'gniazdo', 'łąka', 'stodoła' },
+  { 'krokodyl', 'rzeka', 'ząb', 'tail' }, { 'foka', 'płatek śniegu', 'piłka', 'morze' },
+  { 'niedźwiedź', 'paw', 'jaskinia', 'miś' }, { 'orzeł', 'góra', 'gniazdo', 'chmura' },
+  { 'biedronka', 'krzak', 'gałąź', 'lupa' }, { 'mrówka', 'mrowisko', 'pień', 'lupa' }, { 'flaming', 'jezioro', 'zoo', 'słońce' },
+  -- (owner 2026-12-18: more of them) people and things: CO TO? for a thing
+  { 'strażak', 'wóz strażacki', 'drop', 'remiza' }, { 'lekarz', 'szpital', 'termometr', 'karetka' },
+  { 'kucharz', 'patelnia', 'chochla', 'kuchenka' }, { 'piekarz', 'bułka', 'rogalik', 'piekarnia' },
+  { 'rolnik', 'traktor', 'stodoła', 'kukurydza' }, { 'listonosz', 'koperta', 'znaczek', 'poczta' },
+  { 'marynarz', 'statek', 'port', 'morze' }, { 'astronauta', 'rakieta', 'gwiazda', 'księżyc' },
+  { 'malarz', 'pędzel', 'farby', 'sztaluga' }, { 'muzyk', 'gitara', 'nuta', 'mikrofon' },
+  { 'fryzjer', 'grzebień', 'nożyczki', 'szczotka do włosów' }, { 'dentysta', 'ząb', 'szczoteczka', 'pasta do zębów' },
+  { 'ogrodnik', 'konewka', 'grabie', 'krzak' }, { 'policjant', 'radiowóz', 'gwizdek', 'sygnalizacja świetlna' },
+  { 'naukowiec', 'mikroskop', 'lupa', 'teleskop' },
+  { 'bałwan', 'śnieg', 'płatek śniegu', 'czapka', thing = true }, { 'parasol', 'deszcz', 'chmura', 'kałuża', thing = true },
+  { 'latarnia morska', 'morze', 'statek', 'żarówka', thing = true }, { 'lokomotywa', 'dworzec', 'most', 'chmura', thing = true },
 }
 M.PIC_RIDDLES = PIC_RIDDLES
 local function clue_pic(X, c) return CLUE[c] and { 'clue', CLUE[c] } or lexpic(X.lex.by[c]) end
@@ -818,7 +970,8 @@ local function pic_riddle(r, X)
   for i, o in ipairs(a) do p[i] = lexpic(o) end
   local clues = {}
   for i = 2, 4 do clues[i - 1] = clue_pic(X, rd[i]) end
-  return { q = X.L.who_is, scene = 'meadow', show = { kind = 'row', list = clues, y = 229, t = X.L.n_clues }, ans = pics(p), right = k }
+  return { q = rd.thing and X.L.what_this or X.L.who_is, scene = 'meadow', show = { kind = 'row', list = clues, y = 229, t = X.L.n_clues },
+    ans = pics(p), right = k }
 end
 
 function G.riddles(r, lv, X)
@@ -841,6 +994,8 @@ end
 -- feelings: the hero's eight faces (disgust instead of pride, owner 2026-12-18) and eight situations
 local SIT_EMO = { 1, 2, 3, 4, 1, 6, 1, 3 } -- present joy, lost toy sad, fallen tower anger, dark room fear, new friend joy, sleep tired, win joy, argument anger
 -- feelings that would also fit a situation: never offered as a wrong answer for it
+-- (owner 2026-12-18) the pictures read at a glance; the dark room and the fallen tower did not: words only
+local SIT_CLEAR = { 1, 2, 5, 6, 7, 8 }
 local SIT_ALSO = { { 5 }, { 3, 4 }, { 2 }, { 5 }, { 5 }, { 7 }, { 5 }, { 2 } }
 -- opposites (feeling -> its opposite) and the wrong answers that cannot be argued for: the same side
 local OPP = { [1] = { 2, 1, 5 }, [2] = { 1, 2, 6 }, [3] = { 7, 3, 8 }, [4] = { 7, 4, 2 } }
@@ -872,17 +1027,21 @@ function G.feelings(r, lv, X)
     local a, k = three(r, 3, function() return r.int(4, 5) end)
     return { q = d[1], q3 = d[2], board = 'purple', show = { kind = 'none' }, ans = texts({ d[a[1]], d[a[2]], d[a[3]] }), right = k, words = true }
   end
-  if lv == 1 then
-    local a, k = three(r, e, other)
-    return { q = L.feels, board = 'purple', show = { kind = 'pics', pic = { 'emo', e }, n = 1, big = true }, ans = names(a), right = k, words = true }
-  elseif lv == 2 or lv == 5 then
-    local s = r.int(1, 8)
+  -- levels 1-2 read nothing (owner 2026-12-18, age 4-5): a scene -> its face; a face -> its scene
+  if lv == 1 or lv == 2 or lv == 5 then
+    local s = r.pick(SIT_CLEAR)
     e = SIT_EMO[s]
     local bad = {}
     for _, v in ipairs(SIT_ALSO[s]) do bad[v] = true end
+    if lv == 2 then
+      local a, k = three(r, s, function() local v = r.pick(SIT_CLEAR) if not bad[SIT_EMO[v]] and SIT_EMO[v] ~= e then return v end end)
+      local p = {}
+      for i, v in ipairs(a) do p[i] = { 'sit', v } end
+      return { q = L.when_face, board = 'purple', show = { kind = 'pics', pic = { 'emo', e }, n = 1, big = true }, ans = pics(p), right = k }
+    end
     local a, k = three(r, e, function() local v = r.int(1, 8) if not bad[v] then return v end end)
     return { q = L.feel_when, board = 'purple', show = { kind = 'pics', pic = { 'sit', s }, n = 1, big = true },
-      ans = lv == 2 and faces(a) or names(a), right = k, words = lv ~= 2 }
+      ans = lv == 1 and faces(a) or names(a), right = k, words = lv ~= 1 }
   elseif lv == 3 then
     local a, k = three(r, e, other)
     return { q = L.who_feels:format(L.emotion[e]), board = 'purple', show = { kind = 'none' }, ans = faces(a), right = k }
@@ -935,18 +1094,40 @@ function M.round(a, g, lv, X)
   for i, id in ipairs(M.GAMES) do if id == g then gi = i end end
   local r = rng(a.seed * 7919 % 1000003 + gi * 104729 % 1000003 + lv * 1299709 % 1000003 + n * 7907)
   for _ = 1, 3 + n % 7 do r.next() end
-  -- never the same task twice in a round (owner 2026-12-18: the same questions again): a few redraws
+  -- never the same task twice in a round, nor one seen in the last few hundred of this game and level
+  -- (owner 2026-12-18: the same questions again): a bit set of 528 bits (22 x 24) kept in the save; full
+  -- past 60 %, it starts again
   local seen = {}
+  a.seen = a.seen or {}
+  local bits = a.seen[key]
+  if type(bits) ~= 'table' or #bits ~= 22 then bits = {} for i = 1, 22 do bits[i] = 0 end a.seen[key] = bits end
+  local function slot(k)
+    local h = 5381
+    for i = 1, #k do h = (h * 33 + k:byte(i)) % 1000003 end
+    h = h % 528
+    return h // 24 + 1, 1 << (h % 24)
+  end
+  local count = 0
+  for i = 1, 22 do local v = bits[i] while v > 0 do count = count + (v & 1) v = v >> 1 end end
+  if count > 316 then for i = 1, 22 do bits[i] = 0 end end
   local function key(v) if type(v) ~= 'table' then return tostring(v) end local t = {} for k, x in pairs(v) do t[#t + 1] = tostring(k) .. '=' .. key(x) end table.sort(t) return '{' .. table.concat(t, ',') .. '}' end
   for t = 1, M.TASKS do
-    local ok, task, k
+    local ok, task, k, fresh
     for _ = 1, 12 do
       ok, task = pcall(G[g], r, lv, X)
       if not ok then task = G.count(r, 1, X) end -- (a generator fault: the tests catch it, the band never stops)
-      k = tostring(task.q) .. key(task.show) .. key(task.board or task.scene)
-      if not seen[k] then break end
+      local an = {}
+      for i, x in ipairs(task.ans or {}) do an[i] = key(x) end
+      table.sort(an) -- (the answers' order is not another task)
+      k = tostring(task.q) .. key(task.show) .. table.concat(an, ';')
+      local w, b = slot(k)
+      fresh = not seen[k] and bits[w] & b == 0
+      if fresh then break end
     end
+    if not fresh then for i = 1, 22 do bits[i] = 0 end end -- (all of a small level seen: it starts again)
     seen[k] = true
+    local w, b = slot(k)
+    bits[w] = bits[w] | b
     tasks[t] = task
   end
   return tasks

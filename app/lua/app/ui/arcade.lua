@@ -72,7 +72,16 @@ function M.new(ctx, back)
       o.mobs[i] = m
       o.shots[i] = zimg(scr, 0, 0, 'a_arrow_shot')
     end
-    o.cart_clip, o.cart = cut(scr, 17, 236, 'a_cart_actions', 44, 32, 0)
+    -- a mob cut: four pieces fly apart and fall, a spark at the cut (owner 2026-12-18)
+    o.bits = {}
+    for q = 0, 3 do
+      local b = P.box(scr, 0, 0, 22, 26)
+      o.bits[q + 1] = { box = b, img = zimg(b, -(q % 2) * 22, -(q // 2) * 26, 'a_mob_zombie'), q = q }
+      P.visible(b, false)
+    end
+    o.spark_clip, o.spark = cut(scr, 0, 0, 'a_spark', 11, 11, 0, 3)
+    P.visible(o.spark_clip, false)
+    o.cart_clip, o.cart = cut(scr, 17, 212, 'a_cart_actions', 48, 44, 0)
     button(14, 372, true, 'a_arrow', 0, L.jump, function() s.inp = 'jump' end)
     button(78, 372, true, 'a_arrow', 2, L.duck, function() s.inp = 'duck' end)
     button(142, 372, true, 'a_sword_action', nil, L.sword, function() s.inp = 'sword' end)
@@ -121,18 +130,37 @@ function M.new(ctx, back)
         P.move(m.img, -((sx // 24) % 3) * 44, 0)
       end
     end
+    local br = s.broke
+    for _, b in ipairs(o.bits) do
+      P.visible(b.box, br ~= nil)
+      if br then
+        local t, dx = br.t, b.q % 2 == 0 and -1 or 1
+        if t == 0 then P.src(b.img, 'a_mob_' .. (o.look[br.ob] or 'zombie')) end
+        local up_ = b.q < 2 and 6 or 3
+        P.guard(function() b.box:set({ x = math.floor(br.x) - sx + (b.q % 2) * 22 + dx * t * 3,
+          y = RAIL_Y - 52 - br.g + (b.q // 2) * 26 - up_ * t + t * t // 2 }) end)
+        P.opa(b.img, math.max(0, 255 - t * 16))
+      end
+    end
+    P.visible(o.spark_clip, br ~= nil and br.t < 8)
+    if br and br.t < 8 then
+      P.move(o.spark, -(br.t // 2) * 33, 0)
+      P.guard(function() o.spark_clip:set({ x = math.floor(br.x) - sx + 6, y = RAIL_Y - 44 - br.g }) end)
+    end
     for i, img in ipairs(o.shots) do
       local a = s.shots[i]
       P.visible(img, a ~= nil and a.x - sx < W)
       if a then P.move(img, math.floor(a.x) - sx, RAIL_Y - math.floor(a.z) - 5) end
     end
-    -- the frames: ride 0-1, duck 2-3 (down, under, up), the sword 4-6 (raised, swung, the cut)
+    -- the frames (48 x 44): ride 0-1, duck 2-3 (down, under, up), the sword 4-6 (raised, swung, the cut),
+    -- leaning up 7, down 8
     local t = s.act_t
-    local f = s.act == 'duck' and (t > 9 and 2 or t > 3 and 3 or 2) or s.act == 'sword' and (t > 4 and 4 or t > 2 and 5 or 6)
-      or s.y > 0 and 1 or (sx // 32) % 2
-    P.move(o.cart, -f * 88, 0)
-    P.guard(function() o.cart_clip:set({ y = 236 - math.floor(s.z) }) end)
-    P.opa(o.cart, s.hurt % 4 < 2 and 255 or 90) -- (hit: it flickers)
+    local f = s.act == 'duck' and (t > 17 and 2 or t > 3 and 3 or 2) or s.act == 'sword' and (t > 4 and 4 or t > 2 and 5 or 6)
+      or s.y > 0 and 1 or s.tilt == 1 and 7 or s.tilt == -1 and 8 or (sx // 32) % 2
+    P.move(o.cart, -f * 96, 0)
+    P.guard(function() o.cart_clip:set({ y = 212 - math.floor(s.z) }) end)
+    -- (hit: it flickers; falling into a gap: it sinks and fades)
+    P.opa(o.cart, s.fall and math.max(0, 255 - s.fall * 11) or s.hurt % 4 < 2 and 255 or 90)
   end
 
   -- ---- RÓWNOWAGA (board pl:balance) -------------------------------------------------------------------
@@ -164,7 +192,13 @@ function M.new(ctx, back)
     o.goal = K.label(scr, W // 2, 152, '', 'center', F27G)
     zimg(scr, 40, 178, 'a_compass_face')
     o.rose = {}
-    for i, n in ipairs(L.rose) do o.rose[i] = K.label(scr, 0, 0, n, 'center', F18G) end
+    -- each mark on a dark plate: on the rim alone it was lost (owner 2026-12-18)
+    for i, n in ipairs(L.rose) do
+      local w = F18G:width(n) + 8
+      local b = P.box(scr, 0, 0, w, 20, 0x32283D, 255, 4)
+      o.rose[i] = { box = b, w = w }
+      K.label(b, w // 2, 10, n, 'center', F18G)
+    end
     cut(scr, 40, 178, 'a_needle', 66, 66, 0)
     zimg(scr, 101, 239, 'a_pivot')
     o.facing = K.label(scr, W // 2, 330, '', 'center', F22)
@@ -179,9 +213,7 @@ function M.new(ctx, back)
     -- the rose turns against the heading: the letter at the top is the way the child faces
     for i, l in ipairs(o.rose) do
       local a = math.rad(((i - 1) * 4 - s.h) * 22.5)
-      l.x, l.str = math.floor(106 + 49 * math.sin(a) + 0.5), nil
-      P.guard(function() l.holder:set({ y = math.floor(244 - 49 * math.cos(a) + 0.5) - F18G.cap[1] - F18G.cap[2] // 2 }) end)
-      l:set(L.rose[i])
+      P.guard(function() l.box:set({ x = math.floor(106 + 52 * math.sin(a) + 0.5) - l.w // 2, y = math.floor(244 - 52 * math.cos(a) + 0.5) - 10 }) end)
     end
     o.facing:set(L.heading[(Arcade.heading(s.h) + 1) // 2 % 8 + 1])
   end
@@ -189,7 +221,7 @@ function M.new(ctx, back)
   -- ---- the end (board pl:game_end) --------------------------------------------------------------------
   local function build_end()
     local e = { box = P.box(scr, 0, 92, W, 340), rows = {} }
-    if self.g == 'cart' then cut(e.box, 70, 34, 'a_cart_actions', 44, 32, 0)
+    if self.g == 'cart' then cut(e.box, 70, 10, 'a_cart_actions', 48, 44, 0)
     else cut(e.box, 70, 36, 'a_icon', 24, 22, Index.game[self.g] or 0, 3) end
     K.label(e.box, W // 2, 140, L.well, 'center', F27G)
     for i, pic in ipairs({ { 'a_emerald', 6, 4, 2 }, { 'a_flag', 6, 6, 1 }, { 'mini_trophies', 5, 3, 1 } }) do
@@ -272,7 +304,7 @@ function M.new(ctx, back)
       local l = s.frame % 2 == 0 and lean() or self.lean
       if not first then Arcade.compass_step(s, l) end
       paint_compass()
-      if s.over then self:finish(s.t // Arcade.SECOND, L.secs) end
+      if s.over then self:finish(s.found, '%d/' .. Arcade.GOALS) end
     end
   end
 

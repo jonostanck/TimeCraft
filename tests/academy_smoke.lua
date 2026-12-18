@@ -37,8 +37,8 @@ for _, id in ipairs(Academy.GAMES) do
           else seen[k] = i end
         end
       elseif t.mode == 'clock' then
-        ac:answer(3) -- (12:00 first: wrong unless asked for)
-        for _ = 1, t.goal.h % 12 do ac:answer(1) end -- the hour hand
+        ac:answer(3) -- (12:00 first: wrong unless asked for; then the hint sets the hour hand)
+        if not ac.wait then assert(ac.hand // 60 == t.goal.h % 12, id .. lv .. ' the clock hint') end
         for _ = 1, t.goal.m // t.show.step do ac:answer(2) end -- the minute hand
         if not ac.wait then ac:answer(3) end
       elseif t.mode == 'path' then -- walk the shortest way (search)
@@ -56,8 +56,9 @@ for _, id in ipairs(Academy.GAMES) do
         local way, c = {}, goal
         while c ~= t.show.start do table.insert(way, 1, prev[c][2]) c = prev[c][1] end
         ac:answer(way[1] % 4 + 1) ac:answer(5) lvgl.tick(40) -- (a wrong way first: played, missed, cleared)
-        assert(#ac.way == 0 and not ac.wait, id .. lv .. ' a wrong way should clear')
-        for _, i in ipairs(way) do ac:answer(i) end
+        assert(#ac.way == math.min(1, #way - 1) and not ac.wait, id .. lv .. ' a wrong way: cleared but the hint')
+        assert(#t.show.way == #way, id .. lv .. ' the hint way is a shortest one')
+        for j = #ac.way + 1, #way do ac:answer(t.show.way[j]) end
         ac:answer(5)
         lvgl.tick(3 * #way + 3) -- (the way walked)
       else
@@ -79,7 +80,7 @@ local X = { L = require('app.content.academy_pl'), lang = 'pl', index = require(
 for k = 1, 400 do
   for _, lv in ipairs({ 1, 2, 3 }) do
     local t = Academy.G.count(Academy.rng(k), lv, X)
-    local w = X.lex[t.show.pic[2]]
+    local w = X.lex.at[t.show.pic[2]]
     assert(not w.many, 'counting a picture of many: ' .. w.pl)
   end
 end
@@ -188,7 +189,7 @@ do
     for _ = 1, 3000 do
       local act
       local mid, right = s.x + Arcade.CART_X + Arcade.CART_W // 2, s.x + Arcade.CART_X + Arcade.CART_W
-      for k in pairs(s.gaps) do local d = k * Arcade.CELL - mid if d > 0 and d <= s.v * 3 then act = 'jump' end end
+      for k in pairs(s.gaps) do local d = k * Arcade.CELL - mid if d > -12 and d <= s.v * 3 then act = 'jump' end end
       for _, o in ipairs(s.obs) do
         if o.kind == 'beam' and o.x - mid > 0 and o.x - mid <= s.v * 4 then act = 'duck' end
         if (o.kind == 'mob' or o.kind == 'shooter') and o.x - right > 0 and o.x - right < 24 then act = 'sword' end
@@ -203,14 +204,14 @@ do
     for _ = 1, 5000 do Arcade.cart_step(t) end
     assert(t.hearts == 0, 'an idle cart keeps its hearts')
   end
-  local b = Arcade.balance(3)
-  for _ = 1, 3000 do Arcade.balance_step(b, nil) end
-  assert(b.over, 'the crystal never falls')
+  local b = Arcade.balance(3) -- (one minute; nothing falls: idle, it lies at an end and scores little)
+  for _ = 1, Arcade.BALANCE_T do Arcade.balance_step(b, nil) end
+  assert(b.over and math.abs(b.p) <= 1 and Arcade.seconds(b) < 30, 'the idle balance should end low, never fall')
   b = Arcade.balance(3)
-  for _ = 1, 1500 do Arcade.balance_step(b, math.max(-1, math.min(1, -(b.wind + b.p * 2 + b.v * 30)))) end
-  assert(not b.over, 'a steady hand loses the crystal')
+  for _ = 1, Arcade.BALANCE_T do Arcade.balance_step(b, math.max(-1, math.min(1, -(b.wind + b.p * 2 + b.v * 30)))) end
+  assert(b.over and Arcade.seconds(b) >= 50, 'a steady hand keeps the crystal in the middle')
   local c = Arcade.compass(4)
-  for _ = 1, Arcade.ROUND do
+  for _ = 1, 120 * Arcade.SECOND do
     if c.over then break end
     local d = (c.goal - Arcade.heading(c.h)) % Arcade.DIRS
     Arcade.compass_step(c, d == 0 and 0 or d <= 8 and 1 or -1)
@@ -221,7 +222,7 @@ do
   assert(xp == 5 and em == 2 and a.coins == 3 and a.best.cart == 148, 'cart end')
   xp, em = Arcade.finish(a, 'cart', 100, 7)
   assert(em == 1 and a.coins == 0 and a.best.cart == 148, 'cart coins carried')
-  Arcade.finish(a, 'compass', 40) Arcade.finish(a, 'compass', 55)
-  assert(a.best.compass == 40, 'the compass: the fewest seconds')
+  Arcade.finish(a, 'compass', 4) Arcade.finish(a, 'compass', 5)
+  assert(a.best.compass == 5, 'the compass: the most directions')
 end
 print('arcade OK')

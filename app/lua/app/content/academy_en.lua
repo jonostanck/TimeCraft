@@ -134,7 +134,6 @@ return {
     danger = 'MUST WE NOT TOUCH IT?',
     shell = 'DOES IT HAVE A SHELL?',
     stripes = 'DOES IT HAVE STRIPES?' },
-  lv_locked = { 'LEVEL %d', 'PASS LEVEL %d:', 'GOOD ROUNDS %d OF %d' }, -- a locked level's window
   who_is = 'WHO IS IT?', n_clues = '3 CLUES', who = 'GUESS!', drink = { 'THE %s IS GOOD TO DRINK.', 'THE %s ARE GOOD TO DRINK.' },
   riddles = {
     { 'słoń', 'I HAVE A LONG TRUNK.', 'I HAVE HUGE EARS.', 'I AM VERY BIG.', 'I EAT GRASS AND LEAVES.' },
@@ -169,6 +168,25 @@ return {
     { 'strażak', 'I PUT OUT FIRES.', 'I DRIVE A RED ENGINE.', 'I WEAR A HELMET.', 'I HELP PEOPLE.' },
   },
   feels = 'HOW DOES HE FEEL?', feel_when = 'HOW DO YOU FEEL?', who_feels = 'WHO FEELS %s?', opposite = 'THE OPPOSITE OF %s?',
+  -- (owner 2026-12-18: the plan's missing tasks)
+  afford = 'YOU HAVE %d. CAN YOU BUY IT?', change = 'YOU PAY %d. HOW MUCH CHANGE?',
+  days_to = { 'HOW MANY DAYS TO SATURDAY?', 'HOW MANY DAYS TO SUNDAY?' }, month_days = 'HOW MANY DAYS IN THIS MONTH?',
+  to_december = 'HOW MANY MONTHS TO DECEMBER?', square = 'WHAT IS MISSING?',
+  order_q = { 'WHAT WAS FIRST?', 'WHAT WAS SECOND?', 'WHAT WAS THIRD?', 'WHAT WAS FOURTH?' },
+  goes_with = 'WHAT GOES WITH THEM?', analogy = 'WHAT MATCHES THE SAME WAY?', two_words = 'WHAT DO YOU SEE?', and_ = ' AND ',
+  fits = 'WHAT FITS?', what_this = 'WHAT IS IT?', when_face = 'WHEN DO YOU FEEL LIKE THIS?', skip = 'SKIP',
+  cloze = {
+    { 'A CAT DRINKS ___.', 'MILK', 'SHOES', 'CHALK' }, { 'A BIRD HAS ___.', 'WINGS', 'WHEELS', 'POCKETS' },
+    { 'IN WINTER WE SEE ___.', 'SNOW', 'SUGAR', 'SAND' }, { 'A FISH SWIMS IN ___.', 'WATER', 'A BOX', 'A SHOE' },
+    { 'WE BRUSH TEETH WITH A ___.', 'TOOTHBRUSH', 'SPOON', 'CRAYON' }, { 'THE ___ SHINES IN THE SKY.', 'SUN', 'SOUP', 'CHAIR' },
+    { 'A COW GIVES US ___.', 'MILK', 'EGGS', 'HONEY' }, { 'A BEE MAKES ___.', 'HONEY', 'CHEESE', 'BREAD' },
+    { 'WE SLEEP IN A ___.', 'BED', 'BATH', 'FRIDGE' }, { 'WE EAT SOUP WITH A ___.', 'SPOON', 'COMB', 'BRUSH' },
+    { 'IN THE MORNING THE SUN ___.', 'RISES', 'SETS', 'SWIMS' }, { 'A FROG ___ HIGH.', 'JUMPS', 'READS', 'COOKS' },
+    { 'IN THE RAIN WE TAKE ___.', 'AN UMBRELLA', 'A SLEDGE', 'SKATES' }, { 'A DOG ___.', 'BARKS', 'MEOWS', 'QUACKS' },
+    { 'IN SUMMER IT IS ___.', 'HOT', 'FREEZING', 'SNOWY' }, { 'LETTERS COME WITH THE ___.', 'POSTMAN', 'BAKER', 'COOK' },
+    { 'A FIRE IS PUT OUT BY A ___.', 'FIREFIGHTER', 'BARBER', 'PAINTER' }, { 'GRASS IS ___.', 'GREEN', 'BLUE', 'BLACK' },
+    { 'A WEEK HAS ___ DAYS.', 'SEVEN', 'THREE', 'TWELVE' }, { 'A BAKER BAKES ___.', 'BREAD', 'SHOES', 'STONES' },
+  },
   -- feelings told in words (owner 2026-12-18: subtler feelings and what to do, as in kindergarten and school)
   emotion2 = { 'PRIDE', 'SHAME', 'JEALOUSY', 'LONGING', 'BOREDOM', 'LETDOWN', 'GRATITUDE', 'RELIEF', 'LONELINESS', 'CURIOSITY' },
   feel_tell = 'HOW DO YOU FEEL?',

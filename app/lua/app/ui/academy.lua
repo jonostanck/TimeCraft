@@ -60,9 +60,10 @@ function M.new(ctx)
     s.img = P.image(s.clip, 0, 0, 'a_lex01', z)
     P.visible(s.clip, false)
     s.cur = z
-    function s.put(p, cx, cy)
+    function s.put(p, cx, cy, zb)
+      zb = zb or z
       local name, fw, i = frame(p)
-      local zz = fw > 24 and math.max(1, z - 1) or z -- (the faces, 34 px: x2 big, x1 in a tile, whole, owner 2026-12-18)
+      local zz = fw > 24 and math.max(1, zb - 1) or zb -- (the faces, 34 px: x2 big, x1 in a tile, whole, owner 2026-12-18)
       if zz ~= s.cur then s.cur = zz P.guard(function() s.img:set({ zoom = 256 * zz }) end) end
       local w = fw * zz
       P.guard(function() s.clip:set({ x = cx - w // 2, y = cy - w // 2, w = w, h = w }) end)
@@ -150,9 +151,7 @@ function M.new(ctx)
       local t = { box = P.box(o.levels, x, y, 74, 50) }
       t.frame = tile(t.box, 0, 0, 'a_tile_37x25')
       t.n = K.label(t.box, 37, 17, tostring(i), 'center', F27)
-      t.star = zimg(t.box, 30, 30, 'a_star_7_full')
-      t.lock = zimg(t.box, 31, 30, 'a_padlock')
-      t.go = K.label(t.box, 37, 37, L.go_on, 'center', F16G)
+      t.star = zimg(t.box, 50, 26, 'a_check') -- (passed: a green tick; owner 2026-12-18, not a star)
       P.on(t.box, 'clicked', function() self:start(i) end)
       o.lv[i] = t
     end
@@ -222,9 +221,17 @@ function M.new(ctx)
       local c = P.box(o.show, 0, 392, 16, 16)
       o.steps[j] = { clip = c, img = P.image(c, 0, 0, 'a_arrow', 1) }
     end
+    -- the analogy's arrows (logic)
+    o.an = { (cut(o.show, 90, 190, 'a_arrow', 16, 16, 1)), (cut(o.show, 90, 246, 'a_arrow', 16, 16, 1)) }
+    -- POMIŃ: after two misses the task may be left (owner plan: no task is a wall)
+    o.skip = P.box(o.task, W // 2 - 46, 390, 92, 44)
+    tile(o.skip, 0, 0, 'a_tile_46x22')
+    K.label(o.skip, 46, 22, L.skip, 'center', F19)
+    P.on(o.skip, 'clicked', function() self:skip() end)
+    P.visible(o.skip, false)
     -- memory cards
     o.cards = {}
-    for i = 1, 8 do
+    for i = 1, 12 do -- (six pairs at level 3, owner plan)
       local c = { box = P.box(o.show, 10 + ((i - 1) % 4) * 48, 168 + ((i - 1) // 4) * 64, 48, 60) }
       c.back = zimg(c.box, 0, 0, 'a_card_back')
       K.label(c.back, 24, 30, '?', 'center', F27) -- (board pl:memory: a '?' on the back, a gold frame face up)
@@ -366,31 +373,25 @@ function M.new(ctx)
   function self:levels_of(g)
     self.game, self.mode = g, 'levels'
     P.pause(parts.timer)
-    local a, top = state.academy, Academy.top(state.academy, state.parent, g)
-    for i, t in ipairs(parts.lv) do -- (done: a star; the next to do: gold, DALEJ; locked: grey, a padlock)
-      local done = i <= (a.best[g] or 0)
-      fset(t.frame, i > top and 'a_locked_37x25' or i == top and not done and 'a_gold_37x25' or 'a_tile_37x25')
+    -- every level open (owner 2026-12-18: the age band never locks, a passed one is played again);
+    -- passed: a green tick; the one to play next: a gold frame; above the age band: paler
+    local a = state.academy
+    local nxt, top = Academy.next(a, g), Academy.band_top(state.parent)
+    for i, t in ipairs(parts.lv) do
+      local done = (a.done or {})[g .. i]
+      fset(t.frame, i == nxt and not done and 'a_gold_37x25' or 'a_tile_37x25')
       P.visible(t.star, done)
-      P.visible(t.lock, i > top)
-      P.visible(t.go.holder, i == top and not done)
       t.n:opa(i > top and 150 or 255)
     end
     head(g, L.game[g])
-    backdrop('purple_131')
-    lib(394, 18)
+    backdrop('purple_133') -- (the list's board and library: nothing jumps between them, owner 2026-12-18)
+    lib(398, 19)
     only('levels')
   end
 
   -- ---- a round --------------------------------------------------------------------------------------
   function self:start(lv)
     if game:debounced() then return end
-    if lv > Academy.top(state.academy, state.parent, self.game) then -- a padlock always says why
-      local need = Academy.top(state.academy, state.parent, self.game)
-      local good = state.academy.good[self.game .. need] or 0
-      parts.window.note('a_cap48', string.format(L.lv_locked[1], lv), string.format(L.lv_locked[2], need),
-        string.format(L.lv_locked[3], good, Academy.PER_LEVEL))
-      return
-    end
     self.level, self.mode = lv, 'task'
     self.tasks = Academy.round(state.academy, self.game, lv, X)
     self.n, self.right = 0, 0
@@ -409,6 +410,7 @@ function M.new(ctx)
     for _, l in ipairs(o.tags) do l:set('') end
     o.used = {}
     P.visible(o.path.holder, false) P.visible(o.play.box, false)
+    for _, a in ipairs(o.an) do P.visible(a, false) end
     for _, st in ipairs(o.steps) do P.visible(st.clip, false) end
     for _, k in ipairs({ 'clock', 'card', 'pizza', 'plate', 'wbox', 'scale', 'gap', 'mark', 'grid', 'split', 'price' }) do P.visible(o[k], false) end
     o.price_n:set('')
@@ -531,11 +533,12 @@ function M.new(ctx)
       tag(96, 212, '+', K.big) tag(172, 212, '=?', K.big)
     elseif k == 'cards' then
       -- (board pl:memory: 48 x 60 cards 54 apart in rows 68 apart, three a row at most; 4 cards: two a row)
-      local cols = #s.list == 4 and 2 or 3
+      local cols = #s.list == 4 and 2 or #s.list > 8 and 4 or 3
+      local step = cols == 4 and 52 or 54 -- (four a row: 204 of the 212)
       for i, p in ipairs(s.list) do
         local c = o.cards[i]
         local inrow = math.min(cols, #s.list - ((i - 1) // cols) * cols)
-        P.guard(function() c.box:set({ x = W // 2 - (inrow * 54 - 6) // 2 + ((i - 1) % cols) * 54, y = 184 + ((i - 1) // cols) * 64 }) end)
+        P.guard(function() c.box:set({ x = W // 2 - (inrow * step - step + 48) // 2 + ((i - 1) % cols) * step, y = 184 + ((i - 1) // cols) * 64 }) end)
         P.visible(c.box, true) P.visible(c.back, true) P.visible(c.face, false)
         c.pic.put(p, 24, 30) c.pic.hide()
       end
@@ -544,7 +547,16 @@ function M.new(ctx)
       for i, c in ipairs(s.grid) do P.move(o.cells[i], -(c == 'grass' and 0 or c == 'stone' and 1 or 3) * 40, 0) end
       local g = s.goal
       P.move(o.flag, ((g - 1) % 4) * 42 + (40 - 44) // 2, ((g - 1) // 4) * 42 - 4)
-    elseif k == 'lines' then lines(s.list, 194)
+    elseif k == 'lines' then lines(s.list, s.y or 194)
+    elseif k == 'square' then -- (patterns: the 3 x 3 square, each shape once a row and a column; '?' the hole)
+      for i, p in ipairs(s.grid) do
+        local x, y = W // 2 - 28 + ((i - 1) % 3) * 28, 200 + ((i - 1) // 3) * 28
+        if i == s.hole then tag(x, y, '?', K.big) else o.small[i].put(p, x, y) end
+      end
+    elseif k == 'analogy' then -- (logic: A -> B, C -> ?)
+      o.mid[1].put(s.list[1], 56, 206) o.mid[2].put(s.list[2], 156, 206)
+      o.mid[3].put(s.list[3], 56, 262) tag(156, 262, '?', K.big)
+      for _, a in ipairs(o.an) do P.visible(a, true) end
     end
   end
 
@@ -555,7 +567,7 @@ function M.new(ctx)
   local function fr(t, i)
     local o = parts
     if t.words then return o.wrows[i].frame, '_76x20' elseif t.scene == 'market' then return o.ctiles[i].frame, '_28x24' end
-    return o.tiles[i].frame, '_24x22'
+    return o.tiles[i].frame, self.big and '_38x37' or '_24x22'
   end
   local function look(t, i, frame)
     local f, sz = fr(t, i)
@@ -566,7 +578,8 @@ function M.new(ctx)
     local o = parts
     self.n = self.n + 1
     local t = self.tasks[self.n]
-    self.task, self.tries, self.wait = t, 0, nil
+    self.task, self.tries, self.wait, self.peek = t, 0, nil, nil
+    P.visible(o.skip, false)
     P.src(o.prof, 'a_teacher_point')
     for i, d in ipairs(o.dots) do P.src(d, i <= self.n and 'a_dot_on' or 'a_dot_off') end
     local id = t.icon or self.game -- (boards pl:fractions, weight: a math task under its own title and icon)
@@ -594,7 +607,7 @@ function M.new(ctx)
       end
       if t.scene then ay = 312 elseif mirror then ay = 318 end -- (boards pl:nature, pl:riddles; the mirror)
     end
-    for i = 1, 3 do P.guard(function() o.tiles[i].box:set({ x = TILE_X[i], y = ay, w = 48 }) end) end
+    for i = 1, 3 do P.guard(function() o.tiles[i].box:set({ x = TILE_X[i], y = ay, w = 48, h = 44 }) end) end
     self.ay = ay
     o.hint:set('')
     draw(t)
@@ -650,6 +663,8 @@ function M.new(ctx)
       self:paint_way()
       return
     end
+    self.big = not t.words and not t.scene and t.mode == nil and t.show and t.show.kind == 'none' and #(t.ans or {}) == 3
+    for _, a in ipairs(t.ans or {}) do if not a.p then self.big = false end end
     for i, a in ipairs(t.ans or {}) do
       if t.scene == 'market' then -- (board pl:coins: coins two a row, their values on them)
         local c = o.ctiles[i]
@@ -674,6 +689,12 @@ function M.new(ctx)
           local v = a.coins and a.coins[c]
           P.visible(coin.img, v ~= nil) coin.n:set(v and tostring(v) or '')
         end
+      elseif self.big then -- (owner 2026-12-18) a short question, nothing to show: three big pictures, a pyramid
+        local b = o.tiles[i]
+        P.visible(b.box, true) fset(b.frame, 'a_tile_38x37') P.opa(b.frame, 255)
+        P.visible(b.ar_clip, false) P.visible(b.check, false) b.label:set('') b.small:set('')
+        P.guard(function() b.box:set({ x = i == 1 and 68 or i == 2 and 28 or 108, y = i == 1 and 200 or 278, w = 76, h = 74 }) end)
+        b.pic.put(a.p, 38, 37, 3)
       else
         local b = o.tiles[i]
         P.visible(b.box, true) fset(b.frame, 'a_tile_24x22') P.opa(b.frame, 255)
@@ -735,7 +756,11 @@ function M.new(ctx)
       if i == 3 then
         if (h == 0 and 12 or h) == t.goal.h and m == t.goal.m then correct(self)
           fset(parts.tiles[3].frame, 'a_green_24x22')
-        else self.tries = self.tries + 1 fset(parts.tiles[3].frame, 'a_red_24x22') end
+        else
+          self.tries = self.tries + 1 fset(parts.tiles[3].frame, 'a_red_24x22')
+          self.hand = (t.goal.h % 12) * 60 + m -- (the hint: the hour hand set right; the minutes are the child's)
+          set_clock(t.goal.h, m)
+        end
       end
       return
     elseif t.mode == 'path' then -- an arrow adds a step; GO walks the whole way
@@ -796,6 +821,7 @@ function M.new(ctx)
     else
       self.tries = self.tries + 1
       self.open2 = { a, i, 8 }
+      if self.tries == 4 then self.peek = 14 end -- (the hint: all of them face up a moment)
     end
   end
 
@@ -807,6 +833,8 @@ function M.new(ctx)
     w.t = 3
     if w.again then -- after a miss: back to the start, the way cleared
       self.walk, self.way, self.at = nil, {}, t.show.start
+      -- the hint: the shortest way's first steps laid out already, one more after each miss
+      for j = 1, math.min(self.tries, #t.show.way - 1) do self.way[j] = t.show.way[j] end
       hero_at(self.at) self:paint_way() o.hint:set('') P.src(o.prof, 'a_teacher_point')
       return
     end
@@ -832,6 +860,14 @@ function M.new(ctx)
     elseif w.k == #self.way then miss(L.try_again) end
   end
 
+  -- POMIŃ: the task left (not right), the next one comes
+  function self:skip()
+    if not self.task or self.wait or self.walk or game:debounced() then return end
+    P.visible(parts.skip, false)
+    self.shown = nil
+    self.wait = 1
+  end
+
   function self:tick()
     local t = self.task
     if self.gone then
@@ -841,6 +877,23 @@ function M.new(ctx)
         for _, j in ipairs({ g[1], g[2] }) do P.visible(parts.cards[j].box, false) end
         self.gone = nil
       end
+    end
+    -- POMIŃ after two misses (four in the memory game), while nothing moves
+    if t then -- (not in the path game: its hint lays the way out step by step)
+      P.visible(parts.skip, t.mode ~= 'path' and not self.wait and self.tries >= (t.mode == 'pairs' and 4 or 2))
+    end
+    if self.peek and not self.open2 then -- the memory hint: every card not yet found face up, then down
+      local o = parts
+      self.peek = self.peek - 1
+      for j, c in ipairs(o.cards) do
+        if j <= #t.show.list and not self.matched[j] then
+          local up_ = self.peek > 0
+          P.visible(c.back, not up_) P.visible(c.face, up_)
+          if up_ then c.pic.put(t.show.list[j], 24, 30) else c.pic.hide() end
+        end
+      end
+      if self.peek <= 0 then self.peek = nil end
+      return
     end
     if self.open2 then -- two different cards: shown a moment, turned back
       local f = self.open2
