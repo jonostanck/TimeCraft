@@ -12,8 +12,7 @@ Wklej w nowej rozmowie z GPT i dołącz pliki z folderu `tmp/gpt_przedmioty`:
 - `30_wzorzec_24x22/` i `31_wzorzec_powiekszony_8x.png`: **ikony menu głównego, wzorzec jakości**;
 - `32_bohater_piesek_4x.png` i `33_ekrany_gry/`: bohater, piesek i ekrany z gry, wzorzec jakości figur;
 - `34_porownanie_stare_vs_v6_8x.png`: po lewej ikona z gry (tak ma być), dalej obrazki Akademii v6 (tak nie).
-- `35_akademia_poprawiona/`: zaakceptowane, poprawione grafiki Akademii (słownik, moby, twarze).
-  Ten sam styl obowiązuje tutaj, a figury mobów są już gotowe.
+- `40_wzorzec_jakosci.png`, `41_wzorzec_w_skali_opaski.png`: **wycinki z plansz: wzorzec jakości** (najważniejsze).
 
 ---
 
@@ -23,18 +22,31 @@ natywne PNG, manifest, arkusze podglądu z podpisami, README z rozmiarami i `ver
 
 ## Jakość: najważniejsze
 
-Wzorzec to **ikony menu głównego, bohater i piesek z gry** (pliki 30–33) oraz plansze właściciela 10–17.
-Obrazki Akademii v6 (słownik, moby, twarze) są za bardzo uproszczone: **nie są wzorcem ani wymaganiem**.
-Każda rzecz z tego pakietu, położona obok ikony menu albo obok bohatera, ma wyglądać jak z tej samej gry:
+**Wzorzec jakości to plansze 10–17**, a najdokładniej wycinki w `40_wzorzec_jakosci.png` (bohater, zwierzęta,
+jedzenie, narzędzia z planszy 16). `41_wzorzec_w_skali_opaski.png` to te same wycinki w wielkości, w jakiej
+opaska pokaże Twoje ikony (×2). **Tak mają wyglądać Twoje pliki na ekranie.**
 
-- **Kontur:** ciemny, 1 px, zamknięty wokół całej sylwetki.
-- **Cieniowanie:** każdy materiał ma 3–5 tonów (cień, baza, jasny, odblask).
-  Światło z lewej góry, odblaski pojedynczymi jasnymi pikselami.
+Te obrazki to sprite'y na siatce ok. 16–20 px, czyli **mniejsze niż Twoje 22 × 22**. Rozmiar wystarcza.
+Poprzednie paczki (v6, próbka v7) wyszły źle, bo obrazki były płaskie i uproszczone, a nie dlatego, że
+było za mało pikseli. Na planszach 10–17 każda rzecz ma:
+
+- **Kontur:** ciemny, 1 px, zamknięty wokół całej sylwetki (na wycinkach: prawie czarny brąz / granat).
+- **Cieniowanie:** 3–5 tonów każdego materiału (cień, baza, jasny, odblask).
+  Światło z lewej góry. Odblask to 1–3 jasne piksele (jabłko, szmaragd, wiadro).
   Żadnych płaskich plam jednego koloru.
-- **Wypełnienie:** obiekt wypełnia pole ikony, co najmniej 20 z 22 px w szerokości albo wysokości.
-- **Paleta:** nasycona i ciepła jak w ikonach menu. W całym zestawie ten sam kontur i te same odcienie cienia.
-- **Figury zwierząt:** proporcje, kontur, cieniowanie i skala piksela jak bohater i piesek.
+- **Charakter:** typowe cechy, które dziecko rozpozna od razu: łaty krowy, pręgi kota, grzebień kury,
+  ryjek świni, pióra papugi, ziarenka truskawki, słoje drewna na trzonku narzędzia.
+- **Kolory:** nasycone i jasne, jak na wycinkach.
+  Każdy materiał ma swój stały zestaw tonów (drewno, kamień, żelazo, złoto, diament, neveryt).
+- **Wypełnienie:** obiekt wypełnia pole, co najmniej 20 z 22 px w szerokości albo wysokości.
+- **Figury zwierząt:** jak zwierzęta na wycinku „PETS & ANIMALS” i piesek z gry (pliki 20–21):
+  duża głowa, wyraźne oko, kontur, cieniowanie sierści.
 - **Bajty:** nie oszczędzaj ich kosztem wyglądu. Pakowanie robi build gry (bezstratnie).
+- **Kontrola:** obok każdej swojej ikony ×8 połóż odpowiadający wycinek z `40_wzorzec_jakosci.png`.
+  Jeśli Twoja ikona ma mniej tonów, słabszy kontur albo mniej charakteru, popraw ją przed wysłaniem.
+
+Ikony menu głównego i bohater z gry (pliki 30–33) pokazują, że w tej grze ta jakość już jest.
+Grafiki Akademii v6 i v7 **nie są wzorem**.
 
 **Najpierw próbka:**
 - 12 ikon: 3 narzędzia, 2 zbroje, 2 bloki, 2 jedzenie, 1 kwiat, 1 skarb, 1 ryba;
@@ -60,8 +72,7 @@ Cały pakiet dopiero po akceptacji próbki.
    - **jajko** odmiany (§9: jajka wykluwają się od razu, ale skrzynia pokazuje jajko): 22 × 22.
    Ryby (11) jako figury pływające zamiast śpiących.
 3. **Moby (§11):** tylko ikona 22 × 22 każdego z 11 mobów do encyklopedii.
-   Figury mobów rysuje poprawiona paczka Akademii (`35_akademia_poprawiona/`): ikony mają pokazywać te
-   same postacie, w tej samej jakości. Figur mobów nie rysuj od nowa.
+   Figur mobów w tym pakiecie nie rysuj (osobne zamówienie).
 
 ## Format
 
@@ -91,8 +102,8 @@ Cały pakiet dopiero po akceptacji próbki.
   ze zmienioną paletą, żeby były spójne i rozróżnialne po kolorze.
 - Czytelność dla dziecka 4–8 lat na małym ekranie: wyraźna sylwetka i kontur. Szczegół i cieniowanie
   zostają, jak w ikonach menu. Prostota nie znaczy płaskich plam.
-- Słownik i UI Akademii poprawiasz osobnym poleceniem (`gpt_jakosc`), nie w tym pakiecie.
-- Przed oddaniem porównaj sam każdy arkusz z `31_wzorzec_powiekszony_8x.png`.
+- Słownik Akademii to osobne zamówienie, nie ten pakiet.
+- Przed oddaniem porównaj sam każdy arkusz z `40_wzorzec_jakosci.png` i `31_wzorzec_powiekszony_8x.png`.
   Co wygląda prościej niż ikony menu, popraw.
 
 Na koniec: arkusze podglądu, ZIP z pakietem, README i wynik `verify`.

@@ -1,16 +1,20 @@
-# Akademia v7 — poprawka po próbce (właściciel 2026-12-18: jakość za słaba)
+# Akademia v7: poprawka po próbce (właściciel 2026-12-18: jakość za słaba)
 
-Próbka v7 jest nie do przyjęcia, a błąd jest w moim poprzednim zamówieniu, nie w Twoim rysunku: 24×24 powiększone ×4 daje piksel 4×4 na ekranie. To za mało pikseli na rozpoznawalny obrazek i za grubo w porównaniu z resztą Akademii, gdzie piksel ma 2×2.
+Próbka v7 jest za słaba. Problemem nie jest liczba pikseli, tylko sposób rysowania: obrazki są płaskie, bez wyraźnego konturu i cieniowania. Dodatkowo powiększenie ×4 dało za grube piksele.
 
-Wzorem jakości są złożone ekrany z zaakceptowanych plansz (`10_plansze_zaakceptowane/`), np. kot w LITERACH, szmaragdy w LICZENIU, jabłko w MONETACH i krowa, kura i świnia w PRZYRODZIE. Tak mają wyglądać na opasce: tyle samo szczegółu, cieniowania i charakteru. Potem zostało to spłaszczone do 22–24 px i dlatego wyszło źle. Nie upraszczaj.
+**Wzorzec jakości:** `40_wzorzec_jakosci.png`, czyli wycinki z plansz właściciela: bohater, zwierzęta, jedzenie i narzędzia. `41_wzorzec_w_skali_opaski.png` pokazuje te same wycinki w wielkości, w jakiej zobaczy je dziecko na opasce. Sprite'y na tych planszach mają ok. 16–20 px, a mimo to każdy jest od razu rozpoznawalny. Tak samo mają wyglądać złożone ekrany z `10_plansze_zaakceptowane/` (kot, szmaragdy, jabłko, krowa).
 
-## Nowa specyfikacja (zastępuje 24×24 ×4 / ×2)
+## Specyfikacja (zastępuje wszystkie wcześniejsze rozmiary)
 
-- **Każdy obrazek słownika i przedmiot gry: jeden plik 40×40 px natywnie.** Rysuj go na tej siatce od zera; nie skaluj obrazka z 24 px.
-  - Na tablicy wyświetlany ×2, czyli 80×80 na ekranie, piksel 2×2 jak cała Akademia.
-  - W kafelkach odpowiedzi i kartach pamięci wyświetlany ×1, czyli 40×40.
-- Obiekt wypełnia płótno: najdłuższy bok ma 34–40 px, z przezroczystym marginesem 0–3 px. Tło przezroczyste, alfa binarna.
-- Paleta nie ma twardego limitu. Liczy się cieniowanie z 3–4 tonami na barwę, jasne światło, czytelny kontur i typowe cechy rzeczy (kot: pręgi, wąsy, oczy; krowa: łaty, rogi, wymię). Bez dithera i bez szumu.
-- Twarze emocji: 40×40 w tej samej zasadzie. Moby zostają w swoich zatwierdzonych rozmiarach.
-- Kontrola przed oddaniem: plansze próbne złożone z TYCH plików. Obrazek na tablicy ×2, odpowiedzi ×1, tylko całkowity zoom. Obok każdej plansza zaakceptowana 1:1. Jeśli twój obrazek jest bardziej kanciasty albo mniej szczegółowy od tego na planszy, popraw go przed wysłaniem.
-- Najpierw ta sama próbka: 12 słów, 7 przedmiotów i 2 twarze w nowym rozmiarze, plus 4 ekrany porównawcze. Dopiero po akceptacji reszta 500.
+- **Każdy obrazek słownika i przedmiot gry: 24 × 24 px natywnie.** Bez większych płócien.
+  - Na opasce: ×3 na tablicy (72 px), ×2 w odpowiedziach i kartach (48 px), zawsze zoom całkowity.
+  - Nigdy ×4.
+- **Kontur:** ciemny, 1 px, zamknięty wokół całej sylwetki.
+- **Cieniowanie:** 3–5 tonów każdego materiału, światło z lewej góry, odblask 1–3 jasnymi pikselami. Żadnych płaskich plam.
+- **Charakter:** typowe cechy, które dziecko rozpozna od razu: łaty i rogi krowy, pręgi i wąsy kota, grzebień kury, ryjek świni, ziarenka truskawki, kapsel butelki.
+- **Wypełnienie:** obiekt wypełnia pole, co najmniej 22 z 24 px w szerokości albo wysokości.
+- Twarze emocji zostają 34 × 34 w tej samej zasadzie: kontur, cieniowanie, wyraźna mina. Moby zostają w swoich rozmiarach.
+- Tło przezroczyste, alfa binarna, bez limitu bajtów. Pakowanie robi build gry.
+- **Kontrola przed oddaniem:** każdy obrazek ×8 obok odpowiadającego wycinka z `40_wzorzec_jakosci.png`. Jeśli wygląda prościej, popraw go.
+- Plansze próbne złóż z tych plików w skali opaski (×3 / ×2) i połóż obok `10_plansze_zaakceptowane/`.
+- **Najpierw próbka:** te same 12 słów, 7 przedmiotów i 2 twarze. Dopiero po akceptacji reszta 500.
