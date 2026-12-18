@@ -160,6 +160,7 @@ function M.new(ctx)
     o.task = P.box(scr, 0, 0, W, 520)
     o.q2 = K.label(o.task, W // 2, 163, '', 'center', F22)
     o.qg = K.label(o.task, W // 2, 160, '', 'center', F18G) -- (board pl:clock: the part of the day, gold)
+    o.hint = K.label(o.task, W // 2, 263, '', 'center', F18G) -- (board pl:hint: after a wrong answer, gold, 15 above the tiles)
     o.q = K.label(o.task, W // 2, 166, '', 'center', F22)
     o.show = P.box(o.task, 0, 0, W, 520)
     o.small, o.mid = {}, {}
@@ -496,9 +497,10 @@ function M.new(ctx)
       local x0 = W // 2 - (n - 1) * step // 2
       for i, p in ipairs(s.list) do
         local x = x0 + (i - 1) * step;
-        (small and o.small[i] or o.mid[i]).put(p, x, 214)
+        (small and o.small[i] or o.mid[i]).put(p, x, s.y or 214)
         if t.mode == 'odd' then P.visible(o.taps[i], true) P.guard(function() o.taps[i]:set({ x = x - 22, y = 192 }) end) end
       end
+      if s.t then tag(W // 2, 284, s.t) end -- (board pl:riddles: "3 WSKAZÓWKI" under the clues)
     elseif k == 'plus' then
       o.mid[1].put(s.a, 60, 212) o.mid[2].put(s.b, 132, 212)
       tag(96, 212, '+', K.big) tag(172, 212, '=?', K.big)
@@ -561,6 +563,8 @@ function M.new(ctx)
       if t.scene then ay = 312 end -- (boards pl:nature, pl:riddles)
     end
     for i = 1, 3 do P.guard(function() o.tiles[i].box:set({ x = TILE_X[i], y = ay }) end) end
+    self.ay = ay
+    o.hint:set('')
     draw(t)
     if t.mode == 'missing' then -- four pictures to remember, then three of them
       self.wait = t.show.wait
@@ -601,6 +605,7 @@ function M.new(ctx)
         local b = o.tiles[i]
         P.visible(b.box, true) fset(b.frame, 'a_tile_24x22') b.label:set('') b.small:set('') b.pic.hide()
         P.visible(b.ar_clip, false) P.visible(b.check, i == 3)
+        P.guard(function() b.check:set({ x = 14, y = 12 }) end)
         b.small:set(i == 1 and L.hour_btn or i == 2 and L.min_btn or '') -- the hour hand, the minute hand
       end
       self.hand = 0
@@ -695,22 +700,24 @@ function M.new(ctx)
     end
     if i == t.right then
       if t.mode ~= 'odd' then look(t, i, 'green') end
+      local b = parts.tiles[i]
+      if b and not t.words and t.scene ~= 'market' and t.mode ~= 'odd' then -- (board pl:correct: a tick at the green tile's corner)
+        P.guard(function() b.check:set({ x = 32, y = 2 }) end)
+        P.visible(b.check, true)
+      end
       correct(self)
     elseif t.mode == 'odd' then -- a wrong picture of the row fades
       self.tries = self.tries + 1
       local slot = #t.show.list > 4 and parts.small[i] or parts.mid[i]
       P.opa(slot.img, 90)
     else
+      -- (board pl:hint) the wrong tile goes grey and a gold line asks to try again, 15 px above the tiles
       self.tries = self.tries + 1
-      look(t, i, 'red')
-      if self.tries == 1 and t.ans and #t.ans > 2 then -- a hint: another wrong one dims
-        for j = 1, #t.ans do
-          if j ~= i and j ~= t.right then
-            P.opa((fr(t, j)), 90)
-            break
-          end
-        end
-      end
+      look(t, i, 'locked')
+      local h = parts.hint
+      h.str = nil
+      P.guard(function() h.holder:set({ y = (self.ay or ANS_Y) - 15 - F18G.cap[1] - F18G.cap[2] // 2 }) end)
+      h:set(self.game == 'count' and L.again or L.try_again)
     end
   end
 

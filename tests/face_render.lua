@@ -107,12 +107,20 @@ elseif hub and hub ~= '-' then
     for _, id in ipairs(set) do G.equip(g.state, require('app.content.mine_blocks').armor[id].slot, id) end
     g.hero:open()
     if hub == 'picker' then g.hero:pick('helmet') end
-  elseif hub:match('^ac_') then -- AKADEMIA: ac_list, ac_levels, ac_<game>_<level>[_<task>] (a task), ac_done
+  elseif hub:match('^ac_') then -- AKADEMIA: ac_list, ac_levels, ac_wrong, ac_right, ac_<game>_<level>[_<task>] (a task), ac_done
     local ac = g.academy
     ac:open()
     local what, lv, n = hub:match('^ac_(%a+)_?(%d*)_?(%d*)$')
     if what == 'levels' then ac:levels_of('count')
     elseif what == 'done' then ac.game, ac.level, ac.right = 'math', 1, 5 ac:finish()
+    elseif what == 'wrong' or what == 'right' then -- a counting task answered (boards hint, correct)
+      g.state.parent.age = 4
+      ac.game = 'count'
+      ac:start(1)
+      local k = ac.task.right
+      g.lastHit = nil
+      ac:answer(what == 'right' and k or k % 3 + 1)
+      if ac.wait then ac.wait = 1e9 end -- (held on the green tile)
     elseif what ~= 'list' then
       g.state.parent.age = 4
       ac.game = what

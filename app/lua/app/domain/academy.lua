@@ -730,8 +730,46 @@ end
 local LOOKALIKE = { gitara = 'ukulele skrzypce wiolonczela harfa', lekarz = 'pielęgniarka weterynarz dentysta',
   samolot = 'helikopter sterowiec rakieta', mysz = 'chomik', parasol = 'płaszcz kalosze', rower = 'hulajnoga', kangur = 'koala',
   ['żyrafa'] = 'łabędź flaming', wieloryb = 'słoń', lew = 'zebra', latawiec = 'balon', szczoteczka = 'pasta' }
+-- picture riddles for children who do not read yet (levels 1-2; board pl:riddles: "KTO TO?", three clue
+-- pictures, "3 WSKAZÓWKI", three animals): the animal (a lexicon word) and its clues, each a clue picture
+-- (sound tail paw wing fin drop size) or a lexicon word
+local CLUE = { sound = 1, tail = 2, paw = 3, wing = 4, fin = 5, drop = 6, size = 7 }
+local PIC_RIDDLES = {
+  { 'wieloryb', 'fin', 'morze', 'size' }, { 'pingwin', 'wing', 'płatek śniegu', 'sopel' },
+  { 'sowa', 'wing', 'księżyc', 'gwiazda' }, { 'małpa', 'tail', 'banan', 'drzewo' },
+  { 'kangur', 'paw', 'torebka', 'skakanka' }, { 'żyrafa', 'size', 'drzewo', 'szyja' },
+  { 'słoń', 'size', 'sound', 'ucho' }, { 'lew', 'paw', 'sound', 'włosy' },
+  { 'krab', 'plaża', 'nożyczki', 'drop' }, { 'wiewiórka', 'tail', 'żołądź', 'drzewo' },
+  { 'kaczka', 'wing', 'jezioro', 'sound' }, { 'ślimak', 'deszcz', 'kałuża', 'dom' },
+  { 'motyl', 'wing', 'łąka', 'słońce' }, { 'rekin', 'fin', 'morze', 'ząb' },
+  { 'mysz', 'tail', 'ser', 'ucho' }, { 'bocian', 'wing', 'gniazdo', 'łąka' },
+  { 'krokodyl', 'rzeka', 'ząb', 'tail' }, { 'foka', 'fin', 'płatek śniegu', 'piłka' },
+  { 'niedźwiedź', 'paw', 'jaskinia', 'size' }, { 'orzeł', 'wing', 'góra', 'oko' },
+}
+M.PIC_RIDDLES = PIC_RIDDLES
+local function clue_pic(X, c) return CLUE[c] and { 'clue', CLUE[c] } or lexpic(X.lex.by[c]) end
+local function pic_riddle(r, X)
+  local rd = r.pick(PIC_RIDDLES)
+  local w = X.lex.by[rd[1]]
+  local mine = {}
+  for i = 2, 4 do mine[rd[i]] = true end
+  local others = {} -- animals whose clues share at most one with this one's: never also an answer
+  for _, o in ipairs(PIC_RIDDLES) do
+    local same = 0
+    for i = 2, 4 do if mine[o[i]] then same = same + 1 end end
+    if o ~= rd and same <= 1 then others[#others + 1] = X.lex.by[o[1]] end
+  end
+  local a, k = three(r, w, function() return r.pick(others) end, function(o) return o.i end)
+  local p = {}
+  for i, o in ipairs(a) do p[i] = lexpic(o) end
+  local clues = {}
+  for i = 2, 4 do clues[i - 1] = clue_pic(X, rd[i]) end
+  return { q = X.L.who_is, scene = 'meadow', show = { kind = 'row', list = clues, y = 229, t = X.L.n_clues }, ans = pics(p), right = k }
+end
+
 function G.riddles(r, lv, X)
   local L = X.L
+  if lv <= 2 then return pic_riddle(r, X) end
   local list = L.riddles -- { { lexicon word, clue lines (the first one alone names it) }, ... }
   local rd = r.pick(list)
   local w = X.lex.by[rd[1]]
@@ -740,7 +778,7 @@ function G.riddles(r, lv, X)
   local a, k = three(r, w, function() return r.pick(src) end, function(o) return o.i end)
   local p = {}
   for i, o in ipairs(a) do p[i] = lexpic(o) end
-  local n = math.min(#rd - 1, ({ 4, 4, 3, 3, 2, 1 })[lv]) -- (more clues are easier: the most at level 1)
+  local n = math.min(#rd - 1, ({ 4, 4, 4, 3, 2, 1 })[lv]) -- (more clues are easier; levels 1-2: picture riddles)
   local clues = {}
   for i = 1, n do clues[i] = rd[i + 1] end
   return { q = L.who, scene = 'meadow', show = { kind = 'lines', list = clues }, ans = pics(p), right = k }

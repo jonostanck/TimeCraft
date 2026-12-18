@@ -253,14 +253,17 @@ function M.new(ctx)
   end
   end
   function self:content() go('content') end
-  -- AKADEMIA: WYBÓR GIER: the 16 games, 6 a page, each with its switch (p.aoff)
+  -- AKADEMIA: WYBÓR GIER: the 16 games and the 3 skill games, 6 a page, each with its switch (p.aoff)
   self.apage = 1
+  local AG = {}
+  for _, g in ipairs(Academy.GAMES) do AG[#AG + 1] = g end
+  for _, g in ipairs(Academy.ARCADE) do AG[#AG + 1] = g end
   function B.agames()
   local ag = screen('p_content_h', A.parent_games, function() self:content() end)
   local rows = {}
   for j = 1, 6 do
     local r = row(ag, 102 + (j - 1) * 48, 'f_row_42', function()
-      local id = Academy.GAMES[(self.apage - 1) * 6 + j]
+      local id = AG[(self.apage - 1) * 6 + j]
       if id then p.aoff = p.aoff or {} p.aoff[id] = not p.aoff[id] or nil ctx.persist() self:agames() end
     end)
     local c = P.box(r.box, 6, 3, 36, 36)
@@ -272,7 +275,7 @@ function M.new(ctx)
   local pg = K.pager(ag, 394, function(n) self.apage = n self:agames() end)
   return ag, function()
     for j, r in ipairs(rows) do
-      local id = Academy.GAMES[(self.apage - 1) * 6 + j]
+      local id = AG[(self.apage - 1) * 6 + j]
       P.visible(r.box, id ~= nil)
       if id then
         P.move(r.icon, -(Index.game[id] or 0) * 36, 0)
@@ -280,7 +283,7 @@ function M.new(ctx)
         P.src(r.sw, p.aoff and p.aoff[id] and 'switch_off' or 'switch_on')
       end
     end
-    pg.set(self.apage, (#Academy.GAMES + 5) // 6)
+    pg.set(self.apage, (#AG + 5) // 6)
   end
   end
   function self:agames() go('agames') end

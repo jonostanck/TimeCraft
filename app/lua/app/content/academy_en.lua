@@ -57,7 +57,7 @@ return {
   rel_tf = { water = 'DOES IT LIVE IN WATER?', fly = 'CAN IT FLY?', tree = 'DOES IT GROW ON A TREE?', cold = 'IS IT COLD?',
     sky = 'IS IT IN THE SKY?', sweet = 'IS IT SWEET?', music = 'DO WE PLAY IT?', wheels = 'DOES IT HAVE WHEELS?' },
   lv_locked = { 'LEVEL %d', 'PASS LEVEL %d:', 'GOOD ROUNDS %d OF %d' }, -- a locked level's window
-  who = 'GUESS!', drink = { 'THE %s IS GOOD TO DRINK.', 'THE %s ARE GOOD TO DRINK.' },
+  who_is = 'WHO IS IT?', n_clues = '3 CLUES', who = 'GUESS!', drink = { 'THE %s IS GOOD TO DRINK.', 'THE %s ARE GOOD TO DRINK.' },
   riddles = {
     { 'słoń', 'I HAVE A LONG TRUNK.', 'I HAVE HUGE EARS.', 'I AM VERY BIG.', 'I EAT GRASS AND LEAVES.' },
     { 'żyrafa', 'I HAVE A VERY LONG NECK.', 'I EAT LEAVES FROM TREES.', 'I HAVE BROWN PATCHES.', 'I AM THE TALLEST.' },

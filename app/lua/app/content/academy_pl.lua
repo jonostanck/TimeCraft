@@ -61,7 +61,7 @@ return {
   rel_tf = { water = 'CZY TO ŻYJE W WODZIE?', fly = 'CZY TO LATA?', tree = 'CZY TO ROŚNIE NA DRZEWIE?', cold = 'CZY TO JEST ZIMNE?',
     sky = 'CZY TO JEST NA NIEBIE?', sweet = 'CZY TO JEST SŁODKIE?', music = 'CZY NA TYM GRAMY?', wheels = 'CZY TO MA KOŁA?' },
   lv_locked = { 'POZIOM %d', 'ZALICZ POZIOM %d:', 'UDANE RUNDY %d Z %d' }, -- a locked level's window
-  who = 'ZGADNIJ!', drink = { '%s JEST DO PICIA.', '%s SĄ DO PICIA.' },
+  who_is = 'KTO TO?', n_clues = '3 WSKAZÓWKI', who = 'ZGADNIJ!', drink = { '%s JEST DO PICIA.', '%s SĄ DO PICIA.' },
   -- riddles: the lexicon word, then clue lines (two for level 2, three for 3-4, four for 5-6)
   riddles = {
     { 'słoń', 'MAM DŁUGĄ TRĄBĘ.', 'MAM WIELKIE USZY.', 'JESTEM BARDZO DUŻY.', 'JEM TRAWĘ I LIŚCIE.' },
