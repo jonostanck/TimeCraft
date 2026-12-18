@@ -37,8 +37,6 @@ fi
 echo "return { image_extension = '.$ASSET_FORMAT', save_prefix = '$SAVE_PREFIX' }" > "$GEN/build_variant.lua"
 cp app/placeholders/swing.lua "$GEN/"
 python3 -I tools/placeholders.py app/placeholders/assets.lua "$PNG"
-python3 -I tools/ttf2sprites.py art/font/ttf/Jersey10-Regular.ttf 18.6667 1 font "$GEN" FFF8EC 1A1410 >/dev/null
-python3 -I tools/ttf2sprites.py art/font/ttf/Jersey20-Regular.ttf 34 1 font_big "$GEN" FFF8EC 1A1410 >/dev/null
 # date: only the characters it can show (the PL and EN short weekday and month names, digits, ", ")
 DATE_CHARS=$(lua5.4 -e "local s = {} for _, l in ipairs { 'pl', 'en' } do local t = dofile('app/lua/app/content/locale_' .. l .. '.lua')
   for _, k in ipairs { 'weekday_short', 'month_short' } do for _, w in ipairs(t[k]) do for _, c in utf8.codes(w) do s[utf8.char(c)] = true end end end end
@@ -47,9 +45,16 @@ python3 -I tools/ttf2sprites.py --aa --chars="$DATE_CHARS" art/font/ttf/Cantarel
 $T quant "$GEN/font_date.png" "$GEN/font_date.png" --quality 70-88 >/dev/null # smooth edges: lossy like the art
 # steps: Jersey 20 at 3/4 of its grid (caps 16 px, as tall as the feet icon), plain white, no shadow (owner v0.7.0)
 python3 -I tools/ttf2sprites.py --chars=0123456789 art/font/ttf/Jersey20-Regular.ttf 25.5 1 font_steps "$GEN" FFFFFF none >/dev/null
-cp "$GEN"/font{,_big,_date,_steps}.png "$PNG/"
+cp "$GEN"/font{_date,_steps}.png "$PNG/"
 ICONS=$(lua5.4 -e "package.path='app/lua/?.lua;'..package.path for _, id in ipairs(require('app.content.mine_blocks').icons) do print(id) end")
 python3 -I tools/item_names.py "$GEN" $ICONS
+# the Jersey fonts carry every capital the package's texts show (locale, cities, item names): a new language's
+# letters come in by themselves
+TEXT_CHARS=$(lua5.4 tools/text_strings.lua app/lua/app/content/locale_pl.lua app/lua/app/content/places.lua "$GEN/names_pl.lua" |
+  python3 -I tools/font_chars.py art/font/ttf/Jersey10-Regular.ttf "$GEN/upper.lua")
+python3 -I tools/ttf2sprites.py --chars="$TEXT_CHARS" art/font/ttf/Jersey10-Regular.ttf 18.6667 1 font "$GEN" FFF8EC 1A1410 >/dev/null
+python3 -I tools/ttf2sprites.py --chars="$TEXT_CHARS" art/font/ttf/Jersey20-Regular.ttf 34 1 font_big "$GEN" FFF8EC 1A1410 >/dev/null
+cp "$GEN"/font{,_big}.png "$PNG/"
 python3 -I tools/compact_placeholder_strips.py "$PNG" "$GEN/compact_strips.lua" "$GEN/compact_dimensions.txt"
 declare -A ORIGINAL_WIDTH ORIGINAL_HEIGHT
 while read -r n w h; do ORIGINAL_WIDTH[$n]=$w; ORIGINAL_HEIGHT[$n]=$h; done < "$GEN/compact_dimensions.txt"
@@ -92,7 +97,7 @@ lua5.4 tools/bundle.lua $OUT/main.lua app/lua/main.lua \
   app.platform=$M/platform.lua app.domain.clock=$M/domain/clock.lua \
   app.content.locale_pl=$M/content/locale_pl.lua app.content.asset_aliases=$GEN/asset_aliases.lua app.content.compact_strips=$GEN/compact_strips.lua app.content.build_variant=$GEN/build_variant.lua \
   app.domain.appearance=$M/domain/appearance.lua app.content.assets=$GEN/assets.lua app.content.layout=$M/content/layout_$VARIANT.lua \
-  app.content.font=$GEN/font.lua app.content.font_big=$GEN/font_big.lua app.content.hero_bands=art/sprites/hero/hero_bands.lua app.content.font_date=$GEN/font_date.lua app.content.font_steps=$GEN/font_steps.lua app.content.names_pl=$GEN/names_pl.lua app.content.rules=$M/content/rules.lua app.content.places=$M/content/places.lua app.content.wf_bands=art/sprites/hero/wf_bands.lua app.content.face_bands=art/sprites/hero/face_bands.lua app.content.swing=$GEN/swing.lua \
+  app.content.font=$GEN/font.lua app.content.font_big=$GEN/font_big.lua app.content.hero_bands=art/sprites/hero/hero_bands.lua app.content.font_date=$GEN/font_date.lua app.content.font_steps=$GEN/font_steps.lua app.content.names_pl=$GEN/names_pl.lua app.content.upper=$GEN/upper.lua app.content.rules=$M/content/rules.lua app.content.places=$M/content/places.lua app.content.wf_bands=art/sprites/hero/wf_bands.lua app.content.face_bands=art/sprites/hero/face_bands.lua app.content.swing=$GEN/swing.lua \
   app.ui.pixeltext=$M/ui/pixeltext.lua app.ui.watchface=$M/ui/watchface.lua \
   app.content.mine_blocks=$M/content/mine_blocks.lua app.domain.mine=$M/domain/mine.lua app.domain.gate=$M/domain/gate.lua \
   app.domain.save=$M/domain/save.lua app.domain.game=$M/domain/game.lua app.domain.workshop=$M/domain/workshop.lua app.ui.widgets=$M/ui/widgets.lua app.ui.workshop=$M/ui/workshop.lua \

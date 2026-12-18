@@ -9,6 +9,7 @@ local Parent = require('app.domain.parent')
 local Game = require('app.domain.game')
 local Rules = require('app.content.rules')
 local Places = require('app.content.places')
+local Upper = require('app.content.upper') -- lower to capital, the letters beyond ASCII
 local Clock = require('app.domain.clock')
 local M = {}
 
@@ -341,7 +342,6 @@ function M.new(ctx)
   function self:progress() go('progress') end
 
   -- ---- KONTO and MIASTO ------------------------------------------------------------------------------
-  local UP = { ['ó'] = 'Ó', ['ł'] = 'Ł', ['ń'] = 'Ń', ['ź'] = 'Ź', ['ż'] = 'Ż', ['ą'] = 'Ą', ['ć'] = 'Ć', ['ę'] = 'Ę', ['ś'] = 'Ś' }
   local cont, cityPage = 1, 1
   -- each continent's cities in the order of their names in this language (Warsaw stays first)
   if loc.id ~= 'en' and not Places.sorted then
@@ -361,7 +361,7 @@ function M.new(ctx)
   local function city_of(id) -- continent index and the city
     for c, ct in ipairs(Places) do for _, pl in ipairs(ct[4]) do if pl[1] == id then return c, pl end end end
   end
-  local function place_name(pl) return (pl[loc.id == 'en' and 3 or 2]:upper():gsub('[\195-\197][\128-\191]', UP)) end -- (upper() is ASCII only)
+  local function place_name(pl) return (pl[loc.id == 'en' and 3 or 2]:upper():gsub('[\194-\244][\128-\191]+', Upper)) end -- (upper() is ASCII only)
   function B.account()
   local ac = screen('p_account_h', L.account[1], to_panel)
   local function arow(i, name, fn)
