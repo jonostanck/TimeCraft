@@ -64,6 +64,12 @@ Na każdym ekranie przykładowe zadanie z podanego poziomu i trzy odpowiedzi. Na
 polsku i angielsku, później w innych językach), więc **żadnych słów w grafice**: obrazki, cyfry i symbole muszą
 być zrozumiałe w każdym języku.
 
+**Zadania będą generowane kodem**, a nie zapisane na sztywno (plik gry ma być jak najlżejszy). Dlatego rysuj
+grafikę z **małych, powtarzalnych klocków**, z których gra sama złoży dowolne zadanie: pojedyncze przedmioty
+do liczenia (szmaragd, jabłko, klocek), cyfry i znaki działań na tablicy, pojedyncze kształty i kolory,
+pojedyncze monety, ciężarki z miejscem na liczbę, karty pamięci, kratki mozaiki, buzie z osobnymi minami,
+osobne wskazówki zegara. Jeden obrazek na jedną rzecz, a nie gotowe ilustracje całych zadań.
+
 | Gra | Ekran przykładowy |
 |---|---|
 | LICZENIE | „ILE?” — 3 szmaragdy w drewnianej ramce, odpowiedzi 2 / 3 / 4 (poziom 1) |
@@ -84,7 +90,7 @@ być zrozumiałe w każdym języku.
 | PRZYRODA | „KTO DAJE MLEKO?” — krowa / kura / świnka (poziom 1) |
 | ZAGADKI | trzy obrazki-wskazówki (ogon, mleko, miauczy), „KTO TO?” — trzy zwierzęta (poziom 1) |
 | UCZUCIA | duża buzia bohatera (smutna), „JAK SIĘ CZUJE?” — trzy buzie: radość / smutek / złość (poziom 1) |
-| SŁÓWKA | nauka języka obcego: obrazek jabłka, „PO ANGIELSKU?” — trzy słowa (poziom 1) |
+| SŁÓWKA | nauka angielskiego (tylko w polskiej wersji gry; w angielskiej tej gry nie ma): obrazek jabłka, „PO ANGIELSKU?” — trzy słowa (poziom 1) |
 
 Kolejność: plansza 2 LICZENIE, RACHUNKI, RACHUNKI: WAGA, RACHUNKI: UŁAMKI, MONETY; plansza 3 ZEGAR,
 ZEGAR: USTAW, KALENDARZ, WZORY, KSZTAŁTY; plansza 4 LITERY, CZYTANIE, KOLORY, PAMIĘĆ, LOGIKA; plansza 5
@@ -96,10 +102,12 @@ Nagłówek z ikoną działu jak wszędzie; sterowanie dotykiem duże, przechylan
 Bez limitu czasu i bez przegrywania na stałe.
 
 1. **WAGONIK** — jazda w kopalni (jak MINECART RUN): bohater w wagoniku, szyny na belkach, szmaragdy do
-   zebrania, kryształy, latarnia; u góry 3 serca i licznik przejechanych metrów; na dole dwa przyciski SKOK i
-   SCHYL. Trasa jest losowana z kawałków (dziura w torach, nisko zawieszona belka, wzniesienie) i robi się
-   trudniejsza im dalej: pokaż na ekranie dziurę i belkę przed wagonikiem. Kawałki trasy rysuj jako osobne,
-   powtarzalne elementy.
+   zebrania, kryształy, latarnia; u góry 3 serca i licznik przejechanych metrów; na dole trzy przyciski SKOK,
+   SCHYL i MIECZ. Trasa jest losowana z kawałków (dziura w torach, nisko zawieszona belka, wzniesienie,
+   szmaragdy) i robi się trudniejsza im dalej. Na torach stają też **moby ze światów, które dziecko już
+   odblokowało** (np. zombie z Równin, pająk z Lasu, szkielet z Kopalni): przeskakuje je albo uderza mieczem.
+   Pokaż na ekranie dziurę w torach i moba przed wagonikiem. Kawałki trasy i moby rysuj jako osobne,
+   powtarzalne elementy (mob: 2 klatki ruchu i klatka trafienia).
 2. **RÓWNOWAGA** — kryształ na desce nad trawą (jak na referencji), przechyl nadgarstek, żeby utrzymać go na
    jednym z trzech szerokich pól; strzałki ◀ ▶ jako zapas.
 3. **KOMPAS** — kompas na środku, strzałka do wskazanej strony świata, „OBRÓĆ SIĘ NA PÓŁNOC”.

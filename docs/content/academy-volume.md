@@ -302,9 +302,13 @@ banks ride inside the bundle as lazily-called modules (the simulator has no `io`
 - **LITERY** also takes rhymes and syllables (how many syllables, which word rhymes).
 - **Age bands:** WIEK 4–5 · 6 · 7–8 · 9–10 in USTAWIENIA → TREŚCI (band D 9–10 opens level 6).
 - No separate health and safety game.
-- **SŁÓWKA = learning a foreign language** (English for the Polish version). The game ships in PL and EN first,
+- **Generated first:** every game whose tasks code can make uses generators (§8.1), not stored banks: the
+  .face must stay light. Art comes as small reusable pieces the generators compose.
+- **SŁÓWKA = learning English, Polish version only.** The English version has no foreign-language game for now
+  (maybe paid language packs later). The game ships in PL and EN first,
   more languages later, probably one package per language (each language's banks ~140 KB).
-- Skill games: WAGONIK with generated tracks (random segments, harder the further you ride), RÓWNOWAGA,
+- Skill games: WAGONIK with generated tracks (random segments, harder the further you ride; mobs of the worlds
+  already unlocked stand on the rails: jump them or hit them with the sword), RÓWNOWAGA,
   KOMPAS (needs the band's magnetometer: unverified); one shared end screen. ŁOWISKO stays a menu section
   like KOPALNIA and DRWAL, never a game.
 
