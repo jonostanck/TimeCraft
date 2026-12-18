@@ -442,6 +442,8 @@ function M.new(ctx)
         lex = Academy.lexicon(require('app.content.academy_words'), Index) }
       self.X = X -- (tests: the generators' context)
     end
+    -- the clock's times as the watch shows them: 12 or 24 hours (the parent's setting, else the city's; owner 2026-12-18)
+    X.h12 = Clock.h12(state.parent.hfmt, state.place or Clock.guess(Places, P.std_zone(), ctx.loc.place))
     build_task()
     self.level, self.mode = lv, 'task'
     self.tasks = Academy.round(state.academy, self.game, lv, X)

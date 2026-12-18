@@ -330,6 +330,16 @@ function G.coins(r, lv, X)
 end
 
 local function hhmm(h, m) return string.format('%d:%02d', h, m) end
+-- a dial says nothing of the morning or the afternoon: 5:00 is 17:00 too, so with the watch on 24 hours a time
+-- read off it is written either way, at random (on 12 hours 1-12 only; owner 2026-12-18)
+local function either(r, a, X)
+  if X.h12 then return a end
+  for i, t in ipairs(a) do
+    local h, m = t:match('^(%d+):(%d+)$')
+    if tonumber(h) < 12 and r.int(1, 2) == 2 then a[i] = hhmm(h + 12, tonumber(m)) end
+  end
+  return a
+end
 function G.clock(r, lv, X)
   local L = X.L
   local step = ({ 60, 30, 15, 5, 5, 15 })[lv]
@@ -351,22 +361,22 @@ function G.clock(r, lv, X)
       local t2 = h * 60 + m + r.pick({ 15, 30, 45, 60, 90, 120 })
       return hhmm((t2 // 60 - 1) % 12 + 1, t2 % 60)
     end)
-    return { q = L.later:format(d), board = 'purple', show = { kind = 'clock', h = h, m = m }, ans = texts(a), right = k }
+    return { q = L.later:format(d), board = 'purple', show = { kind = 'clock', h = h, m = m }, ans = texts(either(r, a, X)), right = k }
   end
   if lv <= 3 and r.int(1, 3) == 1 then -- an hour later or an hour ago (owner 2026-12-18: many questions)
     local d = r.pick({ 1, -1 })
     local h2 = (h - 1 + d) % 12 + 1
     local a, k = three(r, hhmm(h2, m), function() return hhmm(r.pick({ h, (h - 1 - d) % 12 + 1, (h + 1) % 12 + 1, h2 }), r.pick({ m, (m + 30) % 60 })) end)
-    return { q = d > 0 and L.hour_later or L.hour_ago, board = 'purple', show = { kind = 'clock', h = h, m = m }, ans = texts(a), right = k }
+    return { q = d > 0 and L.hour_later or L.hour_ago, board = 'purple', show = { kind = 'clock', h = h, m = m }, ans = texts(either(r, a, X)), right = k }
   end
   if lv >= 2 and r.int(1, 3) == 1 then -- set the hands
-    return { q = L.set:format(hhmm(h, m)), board = 'purple', mode = 'clock', show = { kind = 'clock', h = 12, m = 0, step = step },
+    return { q = L.set:format(either(r, { hhmm(h, m) }, X)[1]), board = 'purple', mode = 'clock', show = { kind = 'clock', h = 12, m = 0, step = step },
       goal = { h = h, m = m } }
   end
   local a, k = three(r, hhmm(h, m), function()
     return hhmm(r.pick({ h, h % 12 + 1, (h + 10) % 12 + 1, m // 5 == 0 and 12 or m // 5 }), r.pick({ m, (m + step) % 60, 0, 30 }))
   end)
-  return { q = L.what_time, board = 'purple', show = { kind = 'clock', h = h, m = m }, ans = texts(a), right = k }
+  return { q = L.what_time, board = 'purple', show = { kind = 'clock', h = h, m = m }, ans = texts(either(r, a, X)), right = k }
 end
 
 -- the calendar (owner 2026-12-18): 1 parts of the day, 2 seasons (pictures: no reading), 3 days of the

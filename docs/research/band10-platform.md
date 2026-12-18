@@ -81,6 +81,12 @@ See [LINKS.md](../LINKS.md) for sources.
   never 4.2 / 6.8 → 3.7 / 5.8 and endless 4.9 / 9.0 → 2.7 / 4.6 after `tools/trim_layers.py` (scene layers cut to
   their ink, never_front in two pieces), against ~6.1 MB free. Suspected, **unverified**: memory, maybe
   fragmentation after long uptime. Lush and mine need lighter art (fewer or smaller full-screen layers) if it recurs.
+- **Band restarts in the Academy (2026-12-18, owner, v0.7.0: WAGONIK, RACHUNKI, entering MONETY after the parent's
+  quiet-hours screen).** Lua errors are caught (`P.errors`), so a reset is the system's. A desktop run of the same
+  path shows no object or Lua-memory growth. Suspected, **unverified**: decoded-picture memory. Changes: the
+  Academy's pictures in small strips (lexicon ten a strip, the clock hands an hour a strip: no strip over ~100 KB
+  decoded), the Academy built lazily, and the world's scene deleted while the game's screens cover the face
+  (`face:unload`, rebuilt by `set_look` on the way back).
 - Unverified: whether the `os.time()` wall clock stays correct after a reboot before the phone syncs. GameGate never shortens a break when the clock goes backwards.
 
 

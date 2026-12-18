@@ -32,6 +32,7 @@ local game
 game = GameUI.new(P, assets, text, big, loc, {
   face = face,
   on_open = function() P.pause(anim) end,
+  on_covered = function() face:unload() end,
   on_close = function() apply_look(game) P.resume(anim) end,
 })
 apply_look(game)

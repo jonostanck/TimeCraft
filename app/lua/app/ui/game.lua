@@ -313,10 +313,11 @@ function M.new(P, assets, text, big, loc, opts)
     if opts.on_open then opts.on_open() end
     local st, until_ = Gate.status(state.time, P.now())
     local why = Parent.blocked(state.parent, P.now())
-    if why then show_rest(parent_until(why), why) K.slide() return end
-    if st == 'cooldown' then show_rest(until_) K.slide() return end
+    -- (slid in, the face wholly covered: its world out of memory, opts.on_covered)
+    if why then show_rest(parent_until(why), why) K.slide(false, opts.on_covered) return end
+    if st == 'cooldown' then show_rest(until_) K.slide(false, opts.on_covered) return end
     self:start()
-    K.slide()
+    K.slide(false, opts.on_covered)
   end
 
   --- play begins: the menu

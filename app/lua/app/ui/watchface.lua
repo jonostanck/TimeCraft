@@ -307,6 +307,7 @@ function M.new(P, L, assets, text, loc, opts)
   --- switched on (look.sleep, owner 2026-12-17), else from the dusk's middle. The light stays the sun's: asleep by day
   --- the camp is in its day colours
   function self:set_asleep()
+    if not self.cur then return end
     local s = self.sleepNow
     if s == nil then s = self.night >= 0.5 end
     s = s and 1 or 0
@@ -318,7 +319,7 @@ function M.new(P, L, assets, text, loc, opts)
 
   function self:set_night(nl)
     nl = math.floor(nl * 32 + 0.5) / 32 -- quantized: no restyling for tiny changes
-    if nl == self.night then return end
+    if nl == self.night or not self.cur then return end
     self.night = nl
     self.phase = nl >= 0.5 and 'night' or 'day'
     P.visible(self.nightSky, nl > 0) -- the cave scene's night is its night pictures
@@ -342,6 +343,7 @@ function M.new(P, L, assets, text, loc, opts)
 
   function self:update(d)
     for k, v in pairs(d) do self.data[k] = v end
+    if not self.cur then return end -- (the world put away under the game: set_look brings it back)
     local t = self.data
     if t.hour and t.min then
       local pid = self.look.place or clock.guess(Places.list, P.std_zone(), loc.place)
@@ -410,6 +412,7 @@ function M.new(P, L, assets, text, loc, opts)
   end
 
   function self:step()
+    if not self.cur then return end
     self.tick = self.tick + 1
     local k = self.tick
     if self.tiltAt and k >= self.tiltAt then
@@ -561,6 +564,16 @@ function M.new(P, L, assets, text, loc, opts)
     end
     P.move(self.cur.near, layers[#layers].x0 + shift)
     P.move(self.front.g, shift - self.E) -- the figures with the front picture
+  end
+
+  --- the world's scene out of memory while the game covers the face (owner 2026-12-18: the band reset in the
+  --- Academy: its big pictures stayed decoded under the game's screens); set_look builds it again
+  function self:unload()
+    local old = self.cur
+    if not old then return end
+    for _, o in ipairs({ old.g, old.near, old.camp.g }) do P.visible(o, false) P.delete(o) end
+    self.cur, self.world, self.scenes = nil, nil, {}
+    pcall(collectgarbage)
   end
 
   -- the chosen world's scene (a world without its own scene shows the plains)
