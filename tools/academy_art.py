@@ -66,7 +66,7 @@ index['lex'] = cats
 
 # single pictures, named a_<file>
 for d, names in {
-    'scene': ['wall_tile', 'library_left', 'library_window', 'library_right', 'meadow', 'market', 'cave', 'balance'],
+    'scene': ['wall_tile', 'library_left', 'library_window', 'library_right', 'meadow', 'market', 'cave', 'balance', 'teacher_point'],
     'ui': ['check', 'cross', 'dot_on', 'dot_off', 'star_5_full', 'star_5_empty', 'star_7_full', 'star_7_empty',
            'xp_bar', 'xp_fill_column', 'padlock', 'sword_action', 'bubble_tail', 'f_key', 'f_key_on', 'heart'],
     'time': ['clock_face', 'compass_face', 'pivot', 'calendar_card'],
@@ -78,7 +78,6 @@ for d, names in {
     'arcade': ['beam', 'cave_ceiling', 'cave_depth_tile', 'cave_floor', 'crystal', 'fulcrum', 'gap_marker',
                'plank', 'rail', 'ramp', 'support'],
     'animation': ['card_flip', 'cart_actions', 'lantern', 'spark', 'walk_down', 'walk_left', 'walk_right', 'walk_up'],
-    'teacher': ['poses'],
 }.items():
     for n in names:
         f = src / d / f'{n}.png'
@@ -118,7 +117,7 @@ for p in cells: p.unlink()
 # pizza and empty sectors come whole (a plate of n parts); the code shows k of them by turning? no: by n
 # 9-slice frames (insets 4 art px) at the sizes the screens use, in art pixels
 FRAMES = {'tile': 'ui/tile', 'green': 'ui/green', 'red': 'ui/red', 'gold': 'ui/gold', 'locked': 'ui/locked'}
-SIZES = [(24, 22), (76, 20), (32, 24), (76, 26), (24, 30), (30, 26), (46, 22)]
+SIZES = [(24, 22), (76, 20), (32, 24), (76, 26), (24, 30), (30, 26), (46, 22), (78, 24), (37, 25)] # (78x24 the list rows, 37x25 the levels)
 for k, f in FRAMES.items():
     for w, h in SIZES:
         p = src / (f + '.png')
@@ -133,10 +132,21 @@ for k, f in FRAMES.items():
             parts += ['(', *row, '+append', ')']
         m(*parts, '-append', '+repage', 'PNG32:' + str(out / f'a_{k}_{w}x{h}.png'))
 # the classroom board (green or purple), 106 x 114 art px: corners fixed, edges and fill stretched
-for kind in ('green', 'purple'):
-    W, H = 106, 114
+for kind, H in (('green', 114), ('purple', 114), ('purple', 133), ('purple', 131), ('purple', 144)): # (133: the list, 131: the levels, 144: word answers)
+    W = 106
     s = src / 'scene'
-    def part(n, w, h): return ['(', str(s / f'{n}.png'), '-filter', 'point', '-resize', f'{w}x{h}!', ')']
+    # (the frame's inner rim is green; on the purple board it takes the purple fill's hue: reference_v3)
+    rim = []
+    if kind == 'purple':
+        for f in s.glob('board_*.png'):
+            if f.stem in ('board_green', 'board_purple'): continue
+            for line in m(str(f), '-unique-colors', 'txt:-').splitlines()[1:]:
+                r_, g_, b_ = (int(v) for v in line.split('(')[1].split(')')[0].split(',')[:3])
+                if g_ > r_ and g_ > b_:
+                    k = g_ / 59
+                    rim += ['-fill', '#%02x%02x%02x' % (min(255, round(35 * k)), min(255, round(27 * k)), min(255, round(70 * k))),
+                            '-opaque', '#%02x%02x%02x' % (r_, g_, b_)]
+    def part(n, w, h): return ['(', str(s / f'{n}.png'), *rim, '-filter', 'point', '-resize', f'{w}x{h}!', ')']
     m('-size', f'{W}x{H}', 'xc:none',
       *part('board_top_left_corner', 13, 12), '-geometry', '+0+0', '-composite',
       *part('board_top_edge', W - 26, 12), '-geometry', '+13+0', '-composite',
@@ -147,7 +157,9 @@ for kind in ('green', 'purple'):
       *part('board_bottom_left_corner', 13, 20), '-geometry', f'+0+{H - 20}', '-composite',
       *part('board_bottom_edge', W - 26, 20), '-geometry', f'+13+{H - 20}', '-composite',
       *part('board_bottom_right_corner', 13, 20), '-geometry', f'+{W - 13}+{H - 20}', '-composite',
-      'PNG32:' + str(out / f'a_board_{kind}.png'))
+      'PNG32:' + str(out / (f'a_board_{kind}.png' if H == 114 else f'a_board_{kind}_{H}.png')))
+# the Academy's cap at twice its size: the picture of a locked level's window (the band's 48 px window slot)
+m(str(src / 'icons' / 'academy.png'), '-filter', 'point', '-resize', '200%', 'PNG32:' + str(out / 'a_cap48.png'))
 
 def lua(v):
     if isinstance(v, dict): return '{ ' + ', '.join(f'{k} = {lua(x)}' for k, x in v.items()) + ' }'

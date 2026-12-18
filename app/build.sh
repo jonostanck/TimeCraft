@@ -57,6 +57,13 @@ TEXT_CHARS=$(lua5.4 tools/text_strings.lua app/lua/app/content/locale_pl.lua app
 python3 -I tools/ttf2sprites.py --chars="$TEXT_CHARS" art/font/ttf/Jersey10-Regular.ttf 18.6667 1 font "$GEN" FFF8EC 1A1410 >/dev/null
 python3 -I tools/ttf2sprites.py --chars="$TEXT_CHARS" art/font/ttf/Jersey20-Regular.ttf 34 1 font_big "$GEN" FFF8EC 1A1410 >/dev/null
 cp "$GEN"/font{,_big}.png "$PNG/"
+# AKADEMIA: Jersey 20 at the package boards' sizes (labels 19, questions and answers 22, titles and level
+# numbers 27; DALEJ and padlock numbers gold 16)
+for s in 19 22 27; do
+  python3 -I tools/ttf2sprites.py --chars="$TEXT_CHARS" art/font/ttf/Jersey20-Regular.ttf $s 1 a_font$s "$GEN" FFF8EC 1A1410 >/dev/null
+done
+python3 -I tools/ttf2sprites.py --chars="DALEJ0123456789" art/font/ttf/Jersey20-Regular.ttf 16 1 a_font16g "$GEN" F9D985 1A1410 >/dev/null
+cp "$GEN"/a_font*.png "$PNG/"
 python3 -I tools/compact_placeholder_strips.py "$PNG" "$GEN/compact_strips.lua" "$GEN/compact_dimensions.txt"
 LAYERS=$(lua5.4 -e "package.path='app/lua/?.lua;'..package.path for _, f in pairs(require('app.content.layout_$VARIANT').scenes) do
   for _, l in ipairs(f().layers) do print(l[1]) if l.reflect then print(l.reflect) end end end")
@@ -80,8 +87,8 @@ while read -r n w h; do ORIGINAL_WIDTH[$n]=$w; ORIGINAL_HEIGHT[$n]=$h; done < "$
     if [ "$ASSET_FORMAT" = png ]; then
       magick "$f" -strip -define png:compression-level=9 PNG32:"$OUT/$n.png"
     else
-      case $n in font|font_big|font_date|font_steps) $T img "$f" "$OUT/$n.bin" --i8 >/dev/null ;; *) $T img "$f" "$OUT/$n.bin" >/dev/null ;; esac
-      case $n in badge_l|badge_m|badge_r|icons|crack|font|font_big|font_date|font_steps) ;; *)
+      case $n in font|font_big|font_date|font_steps|a_font*) $T img "$f" "$OUT/$n.bin" --i8 >/dev/null ;; *) $T img "$f" "$OUT/$n.bin" >/dev/null ;; esac
+      case $n in badge_l|badge_m|badge_r|icons|crack|font|font_big|font_date|font_steps|a_font*) ;; *)
         $T img "$f" "$OUT/$n.rle" --rle >/dev/null
         if [ $(stat -c%s "$OUT/$n.rle") -lt $(stat -c%s "$OUT/$n.bin") ]; then mv "$OUT/$n.rle" "$OUT/$n.bin"; else rm "$OUT/$n.rle"; fi ;;
       esac
@@ -102,7 +109,7 @@ lua5.4 tools/bundle.lua $OUT/main.lua app/lua/main.lua \
   app.platform=$M/platform.lua app.domain.clock=$M/domain/clock.lua \
   app.content.locale_pl=$M/content/locale_pl.lua app.content.asset_aliases=$GEN/asset_aliases.lua app.content.compact_strips=$GEN/compact_strips.lua app.content.build_variant=$GEN/build_variant.lua \
   app.domain.appearance=$M/domain/appearance.lua app.content.assets=$GEN/assets.lua app.content.layout=$M/content/layout_$VARIANT.lua \
-  app.content.font=$GEN/font.lua app.content.font_big=$GEN/font_big.lua app.content.hero_bands=art/sprites/hero/hero_bands.lua app.content.font_date=$GEN/font_date.lua app.content.font_steps=$GEN/font_steps.lua app.content.names_pl=$GEN/names_pl.lua app.content.upper=$GEN/upper.lua app.content.trim=$GEN/trim.lua app.content.academy_index=$GEN/academy_index.lua app.content.academy_words=$GEN/academy_words.lua app.content.academy_pl=$M/content/academy_pl.lua app.domain.academy=$M/domain/academy.lua app.ui.academy=$M/ui/academy.lua app.content.rules=$M/content/rules.lua app.content.places=$M/content/places.lua app.content.wf_bands=art/sprites/hero/wf_bands.lua app.content.face_bands=art/sprites/hero/face_bands.lua app.content.swing=$GEN/swing.lua \
+  app.content.font=$GEN/font.lua app.content.font_big=$GEN/font_big.lua app.content.hero_bands=art/sprites/hero/hero_bands.lua app.content.font_date=$GEN/font_date.lua app.content.font_steps=$GEN/font_steps.lua app.content.names_pl=$GEN/names_pl.lua app.content.upper=$GEN/upper.lua app.content.trim=$GEN/trim.lua app.content.academy_index=$GEN/academy_index.lua app.content.academy_words=$GEN/academy_words.lua app.content.a_font19=$GEN/a_font19.lua app.content.a_font22=$GEN/a_font22.lua app.content.a_font27=$GEN/a_font27.lua app.content.a_font16g=$GEN/a_font16g.lua app.content.academy_pl=$M/content/academy_pl.lua app.domain.academy=$M/domain/academy.lua app.ui.academy=$M/ui/academy.lua app.content.rules=$M/content/rules.lua app.content.places=$M/content/places.lua app.content.wf_bands=art/sprites/hero/wf_bands.lua app.content.face_bands=art/sprites/hero/face_bands.lua app.content.swing=$GEN/swing.lua \
   app.ui.pixeltext=$M/ui/pixeltext.lua app.ui.watchface=$M/ui/watchface.lua \
   app.content.mine_blocks=$M/content/mine_blocks.lua app.domain.mine=$M/domain/mine.lua app.domain.gate=$M/domain/gate.lua \
   app.domain.save=$M/domain/save.lua app.domain.game=$M/domain/game.lua app.domain.workshop=$M/domain/workshop.lua app.ui.widgets=$M/ui/widgets.lua app.ui.workshop=$M/ui/workshop.lua \

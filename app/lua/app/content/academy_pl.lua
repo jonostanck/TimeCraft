@@ -26,8 +26,8 @@ return {
   days = { 'PONIEDZIAŁEK', 'WTOREK', 'ŚRODA', 'CZWARTEK', 'PIĄTEK', 'SOBOTA', 'NIEDZIELA' },
   months = { 'STYCZEŃ', 'LUTY', 'MARZEC', 'KWIECIEŃ', 'MAJ', 'CZERWIEC', 'LIPIEC', 'SIERPIEŃ', 'WRZESIEŃ', 'PAŹDZIERNIK',
     'LISTOPAD', 'GRUDZIEŃ' },
-  after_x = 'CO JEST PO?', before_x = 'CO JEST PRZED?', after_n = { 'JAKI DZIEŃ BĘDZIE ZA %d DNI?', 'JAKI MIESIĄC BĘDZIE ZA %d MIESIĄCE?' },
-  before_n = { 'JAKI DZIEŃ BYŁ %d DNI TEMU?', 'JAKI MIESIĄC BYŁ %d MIESIĄCE TEMU?' },
+  after_x = 'CO JEST PO?', before_x = 'CO JEST PRZED?', after_n = { 'JAKI DZIEŃ ZA %d DNI?', 'JAKI MIESIĄC ZA %d MIESIĄCE?' },
+  before_n = { 'JAKI DZIEŃ BYŁ %d DNI TEMU?', 'JAKI BYŁ %d MIESIĄCE TEMU?' },
   next = 'CO DALEJ?', where_shape = 'GDZIE JEST %s?', corners = 'ILE ROGÓW?', mirror = 'DOKOŃCZ JAK W LUSTRZE',
   shape = { 'KOŁO', 'KWADRAT', 'TRÓJKĄT', 'PROSTOKĄT', 'GWIAZDA', 'SERCE' },
   same = 'ZNAJDŹ TAKĄ SAMĄ', first = 'NA JAKĄ LITERĘ?', syllables = 'ILE SYLAB?', count_letters = 'ILE LITER?',
@@ -52,6 +52,7 @@ return {
     sky = 'CO JEST NA NIEBIE?', sweet = 'CO JEST SŁODKIE?', music = 'NA CZYM GRAMY?', wheels = 'CO MA KOŁA?' },
   rel_tf = { water = 'CZY TO ŻYJE W WODZIE?', fly = 'CZY TO LATA?', tree = 'CZY TO ROŚNIE NA DRZEWIE?', cold = 'CZY TO JEST ZIMNE?',
     sky = 'CZY TO JEST NA NIEBIE?', sweet = 'CZY TO JEST SŁODKIE?', music = 'CZY NA TYM GRAMY?', wheels = 'CZY TO MA KOŁA?' },
+  lv_locked = { 'POZIOM %d', 'ZALICZ POZIOM %d:', 'UDANE RUNDY %d Z %d' }, -- a locked level's window
   who = 'ZGADNIJ!', drink = { '%s JEST DO PICIA.', '%s SĄ DO PICIA.' },
   -- riddles: the lexicon word, then clue lines (two for level 2, three for 3-4, four for 5-6)
   riddles = {

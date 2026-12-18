@@ -85,9 +85,10 @@ print('academy counting pictures OK')
 -- generator), the answers differ as shown, every letter is in the fonts, the texts fit their places
 local Upper = require('app.content.upper')
 local small, big = require('app.content.font'), require('app.content.font_big')
+local a19, a22 = require('app.content.a_font19'), require('app.content.a_font22')
 local function up(s) return (s:upper():gsub('[\194-\244][\128-\191]+', Upper)) end
 X.up = up
-X.fits = function(s_) local w = 0 for ch in s_:gmatch('[%z\1-\127\194-\244][\128-\191]*') do w = w + (small.glyphs[ch] or { 0, 0, 0 })[3] end return w <= 148 end
+X.fits = function(s_) local w = 0 for ch in s_:gmatch('[%z\1-\127\194-\244][\128-\191]*') do w = w + (a22.glyphs[ch] or { 0, 0, 0 })[3] end return w <= 140 end
 local function width(f, s)
   local w = 0
   for ch in s:gmatch('[%z\1-\127\194-\244][\128-\191]*') do
@@ -106,10 +107,10 @@ for _, id in ipairs(Academy.GAMES) do
       n = n + 1
       local where = id .. ' ' .. lv .. ' #' .. k .. ' (' .. tostring(t.q) .. ')'
       local q = up(t.q)
-      if width(small, q) > 156 then -- two lines at the nearest space to the middle (ui/academy ask)
+      if width(a22, q) > 156 then -- two lines at the nearest space to the middle (ui/academy ask)
         local best
         for i in q:gmatch('() ') do if not best or math.abs(i - #q // 2) < math.abs(best - #q // 2) then best = i end end
-        assert(best and width(small, q:sub(1, best - 1)) <= 180 and width(small, q:sub(best + 1)) <= 180, 'question too long: ' .. where)
+        assert(best and width(a22, q:sub(1, best - 1)) <= 160 and width(a22, q:sub(best + 1)) <= 160, 'question too long: ' .. where)
       end
       if t.ans then
         assert(t.ans[t.right], 'no right answer: ' .. where)
@@ -120,9 +121,9 @@ for _, id in ipairs(Academy.GAMES) do
           seen[kk] = true
           if a.t then
             local s = up(a.t)
-            local w = t.words and width(small, s) or width(big, s)
-            assert(w <= (t.words and 148 or (width(big, s) <= 42 and 42 or 999)), 'answer too wide (' .. s .. '): ' .. where)
-            if not t.words and width(big, s) > 42 then assert(width(small, s) <= 44, 'answer too wide (' .. s .. '): ' .. where) end
+            local w = t.words and width(a22, s) or width(a22, s)
+            assert(w <= (t.words and 140 or (width(a22, s) <= 42 and 42 or 999)), 'answer too wide (' .. s .. '): ' .. where)
+            if not t.words and width(a22, s) > 42 then assert(width(a19, s) <= 44, 'answer too wide (' .. s .. '): ' .. where) end
           end
         end
       end

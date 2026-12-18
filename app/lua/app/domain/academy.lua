@@ -201,8 +201,8 @@ function G.count(r, lv, X)
     local a, k = three(r, n, near(r, n, 1, lv == 1 and 5 or 10, 2))
     return { q = L.how_many, board = 'green', show = { kind = 'pics', pic = thing, n = n }, ans = texts(a), right = k }
   elseif lv == 3 then -- more / fewer: two numbers of things, which is bigger
-    local x, y = r.int(1, 10), r.int(1, 10)
-    while y == x do y = r.int(1, 10) end
+    local x, y = r.int(1, 9), r.int(1, 9) -- (3 x 3 a group at most: room under a two-line question)
+    while y == x do y = r.int(1, 9) end
     local a, k = three(r, math.max(x, y), function() return r.int(1, 10) end)
     return { q = L.bigger, board = 'green', show = { kind = 'pairs_n', pic = thing, a = x, b = y }, ans = texts(a), right = k }
   elseif lv == 4 then
