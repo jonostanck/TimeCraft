@@ -1,7 +1,8 @@
 # TimeCraft — pakiet produkcyjny: Akademia i gry zręcznościowe (polecenie dla GPT)
 
 Wklej do tej samej rozmowy z GPT, w której powstały podglądy v3, i dołącz pliki z folderu `tmp/gpt_gry_pakiet`:
-01–06 Twoje podglądy v3, 07 Twoja lista assetów v3, 08 README pakietu sekcji v3 (wzór formatu pakietu).
+01–06 Twoje podglądy v3, 07 Twoja lista assetów v3, 08 README pakietu sekcji v3 (wzór formatu pakietu),
+09 słownik obrazkowy (500 słów PL / EN).
 
 ---
 
@@ -71,15 +72,14 @@ Rysuj tylko to, czego tam nie ma:
 1. **Ikony gier:** AKADEMIA i 16 gier (LICZENIE, RACHUNKI, MONETY, ZEGAR, KALENDARZ, WZORY, KSZTAŁTY, LITERY,
    CZYTANIE, KOLORY, PAMIĘĆ, LOGIKA, PRZYRODA, ZAGADKI, UCZUCIA, SŁÓWKA) oraz WAGONIK, RÓWNOWAGA, KOMPAS;
    każda w rozmiarze nagłówka i małym do list.
-2. **500 obrazków codziennych rzeczy** do czytania, liter, rymów, sylab i słówek (słownik obrazkowy),
-   w arkuszach po 50, każdy arkusz jedna kategoria:
-   dom i kuchnia 60, ubrania 40, zabawki 40, pojazdy 35, szkoła i biuro 30, ciało 30, jedzenie spoza gry
-   (owoce, warzywa, słodycze, potrawy) 50, przyroda i pogoda 40, miejsca i budynki 35, ludzie i zawody 30,
-   instrumenty 20, sport 25, narzędzia domowe 25, zwierzęta spoza gry (słoń, żyrafa, lew, pingwin…) 40.
-   Zasady: rzeczy konkretne i rozpoznawalne dla 4–8 lat z samego obrazka, krótkie słowa w PL i EN, nic, co
-   jest już przedmiotem, jedzeniem, zwierzęciem, kwiatem lub rybą w grze. Do każdego arkusza lista: numer,
-   nazwa PL, nazwa EN. **Rozmiar:** każdy obrazek 22 × 22 px grafiki, paleta ≤ 16 kolorów, bez cieni i
-   gradientów, przezroczyste tło; opaska powiększa je sama ×2. Cel: średnio ≤ 400 B na obrazek po kompresji.
+2. **500 obrazków codziennych rzeczy** do czytania, liter, rymów, sylab i słówek (słownik obrazkowy):
+   **dokładnie te z załączonej listy `09_slownik_obrazkowy.md`** (14 kategorii, nazwy PL i EN), bez
+   zamieniania słów. Każda kategoria to osobny arkusz w kolejności z listy, z numerem i nazwą PL / EN pod
+   każdym obrazkiem. Rysuj je dla dzieci 4–10 lat: rzecz od razu rozpoznawalna z samego obrazka, typowa,
+   przyjazna, bez napisów i marek; część ciała zaznaczona kolorem na małej postaci. **Rozmiar:** każdy
+   obrazek 22 × 22 px grafiki, paleta ≤ 16 kolorów, bez cieni i gradientów, przezroczyste tło; opaska
+   powiększa je sama ×2. Cel: średnio ≤ 400 B na obrazek po kompresji. Jeśli jakiegoś słowa nie da się
+   czytelnie narysować w 22 × 22, zaproponuj zamiennik z tej samej kategorii i opisz go w README.
 3. **Kształty:** koło, kwadrat, trójkąt, prostokąt, gwiazda, serce (6) w 8 kolorach z palety gry, oraz
    16 klocków w kolorach palety wełny (KOLORY, WZORY, KSZTAŁTY); kratka mozaiki pusta i zaznaczona.
 4. **UCZUCIA:** twarz bohatera w 8 minach (radość, smutek, złość, strach, zdziwienie, zmęczenie, spokój,
