@@ -16,7 +16,6 @@ M.GAMES = { 'count', 'math', 'coins', 'clock', 'calendar', 'patterns', 'shapes',
 M.ARCADE = { 'cart', 'balance', 'compass' }
 M.LEVELS, M.TASKS = 6, 5
 M.AGES = { '4-5', '6', '7-8', '9-10' }
-M.AGE_TOP = { 2, 3, 5, 6 } -- each age band's levels open from the start; the rest one by one (owner 2026-12-18)
 M.PER_LEVEL = 3 -- good rounds (4 of 5 right) that finish a level and open the next
 
 -- ---- state ------------------------------------------------------------------------------------------
@@ -48,9 +47,11 @@ function M.next(a, g)
   for i = 1, M.LEVELS do if not (a.done or {})[g .. i] then return i end end
   return M.LEVELS
 end
-function M.band_top(p) return M.AGE_TOP[p.age or 2] or 3 end
---- open: the age band's levels from the start; each further one once the one before is passed (owner 2026-12-18)
-function M.open(a, p, g, lv) return lv <= M.band_top(p) or (a.done or {})[g .. (lv - 1)] == true end
+--- open: the first level, then each once the one before is passed, at any age (owner 2026-12-18: a younger
+--- child may go on to harder tasks after proving the easier ones)
+function M.open(a, g, lv) return lv == 1 or (a.done or {})[g .. (lv - 1)] == true end
+-- the age each level is meant for (shown on its tile, a suggestion only): the age bands' levels
+M.LV_AGE = { 4, 4, 6, 7, 7, 9 }
 
 --- a finished round: XP (rules: round, first finish of a level), the level's good rounds; returns xp, done
 function M.finish(a, g, lv, right)

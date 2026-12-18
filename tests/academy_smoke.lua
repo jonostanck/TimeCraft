@@ -17,6 +17,13 @@ local rounds = 0
 for _, id in ipairs(Academy.GAMES) do
   for lv = 1, Academy.LEVELS do
     ac:open()
+    g.state.academy.done = g.state.academy.done or {}
+    if lv > 1 then -- (a level opens once the one before is passed: shut, its window; then passed)
+      g.state.academy.done[id .. (lv - 1)] = nil
+      ac:levels_of(id) ac:start(lv)
+      assert(ac.mode ~= 'task', id .. lv .. ' should be shut')
+      g.state.academy.done[id .. (lv - 1)] = true
+    end
     ac:levels_of(id)
     ac:start(lv)
     for n = 1, Academy.TASKS do

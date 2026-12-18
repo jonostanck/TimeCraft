@@ -65,6 +65,8 @@ for c in lex:
     files = [src / (e['asset'] + '.png') for e in c['entries']]
     n = len(cats) + 1
     strip(f'a_lex{n:02d}', files, colours=64)
+    # and at 22 x 22 for the counted groups (every second pixel: the band zooms by whole factors only)
+    m(str(out / f'a_lex{n:02d}.png'), '-sample', '50%', 'PNG32:' + str(out / f'a_ls{n:02d}.png'))
     cats.append(len(files))
     for e in c['entries']: words.append(f"{e['pl']}|{e['en']}")
 index['lex'] = cats

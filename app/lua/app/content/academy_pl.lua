@@ -19,7 +19,7 @@ return {
   -- the games' questions
   how_many = 'ILE?', bigger = 'ILE JEST W WIĘKSZEJ GRUPIE?', after = 'CO JEST PO?', before = 'CO JEST PRZED?', compare = 'WIĘCEJ CZY MNIEJ?',
   together = 'ILE RAZEM?', result = 'ILE TO?', missing = 'JAKA LICZBA?', left_over = 'ILE ZOSTAŁO?', balance = 'CO ZRÓWNOWAŻY?',
-  which_coins = 'KTÓRE MONETY?',
+  which_coins = 'KTÓRE PIENIĄDZE?', -- (coins and notes, owner 2026-12-18)
   what_time = 'KTÓRA GODZINA?', set = 'USTAW %s', later = 'KTÓRA BĘDZIE ZA %d MIN?', am = 'RANO', hour_btn = 'GODZ.', min_btn = 'MIN.', pm = 'PO POŁUDNIU', noon = 'PRZED POŁUDNIEM', eve = 'WIECZOREM',
   daypart = { -- (owner 2026-12-18: many questions for each part of the day)
     { 'KIEDY WSTAJEMY?', 'KIEDY JEMY ŚNIADANIE?', 'KIEDY IDZIEMY DO PRZEDSZKOLA?', 'KIEDY PIEJE KOGUT?', 'KIEDY WSCHODZI SŁOŃCE?' },

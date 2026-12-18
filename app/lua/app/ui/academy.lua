@@ -44,10 +44,12 @@ function M.new(ctx)
   -- p: { 'lex', i } | { 'shape', s, c } | { 'wool', i (0-15) } | { 'emo' | 'sit' | 'time' | 'clue', i }
   local lexstart = {}
   do local n = 0 for c, k in ipairs(Index.lex) do lexstart[c] = n n = n + k end end
-  local function frame(p)
+  local function frame(p, z)
     local k = p[1]
-    if k == 'lex' then
-      for c = #lexstart, 1, -1 do if p[2] > lexstart[c] then return string.format('a_lex%02d', c), 44, p[2] - lexstart[c] - 1 end end
+    if k == 'lex' then -- (44 px; the counted groups' small ones 22 px)
+      for c = #lexstart, 1, -1 do
+        if p[2] > lexstart[c] then return string.format(z == 1 and 'a_ls%02d' or 'a_lex%02d', c), z == 1 and 22 or 44, p[2] - lexstart[c] - 1 end
+      end
     elseif k == 'shape' then return 'a_shape', 22, (p[2] - 1) * 8 + p[3] - 1
     elseif k == 'wool' then return 'a_wool', 22, p[2]
     elseif k == 'emo' then return 'a_emo', 34, p[2] - 1 end
@@ -62,11 +64,12 @@ function M.new(ctx)
     s.cur = z
     function s.put(p, cx, cy, zb)
       zb = zb or z
-      local name, fw, i = frame(p)
-      -- (the faces, 34 px: x2 big, x1 in a tile, whole; the lexicon drawn at 44: half the zoom; owner 2026-12-18)
-      local zz = fw == 44 and zb / 2 or fw > 24 and math.max(1, zb - 1) or zb
-      if zz ~= s.cur then s.cur = zz P.guard(function() s.img:set({ zoom = math.floor(256 * zz) }) end) end
-      local w = math.floor(fw * zz)
+      local name, fw, i = frame(p, zb)
+      -- (the faces, 34 px: x2 big, x1 in a tile, whole; the lexicon drawn at 44: half the zoom, whole factors
+      -- only: the band zooms by whole factors, docs/research/band10-platform.md; owner 2026-12-18)
+      local zz = fw == 44 and (zb >= 4 and 2 or 1) or fw > 24 and math.max(1, zb - 1) or zb
+      if zz ~= s.cur then s.cur = zz P.guard(function() s.img:set({ zoom = 256 * zz }) end) end
+      local w = fw * zz
       P.guard(function() s.clip:set({ x = cx - w // 2, y = cy - w // 2, w = w, h = w }) end)
       P.src(s.img, name)
       P.opa(s.img, 255)
@@ -76,6 +79,7 @@ function M.new(ctx)
     function s.hide() P.visible(s.clip, false) end
     return s
   end
+  self.slot = slot -- (tests/face_render.lua lexall: every lexicon picture through it)
   local function zimg(parent, x, y, name) return P.image(parent, x, y, name, Z) end
   -- tile frames: the one shown now is kept, so a held tile turns green (every tile, owner 2026-12-18)
   local cur = {}
@@ -152,7 +156,10 @@ function M.new(ctx)
       local t = { box = P.box(o.levels, x, y, 74, 50) }
       t.frame = tile(t.box, 0, 0, 'a_tile_37x25')
       t.n = K.label(t.box, 37, 17, tostring(i), 'center', F27)
-      t.star = zimg(t.box, 50, 26, 'a_check') -- (passed: a green tick; owner 2026-12-18, not a star)
+      -- bottom left: the age it is meant for (4+ ... 9+, a suggestion); bottom right: a green tick once passed
+      -- (owner 2026-12-18)
+      t.age = K.label(t.box, 7, 40, string.format('%d+', Academy.LV_AGE[i]), 'left', F16)
+      t.star = zimg(t.box, 50, 26, 'a_check')
       t.lock = zimg(t.box, 31, 30, 'a_padlock')
       P.on(t.box, 'clicked', function() self:start(i) end)
       o.lv[i] = t
@@ -375,12 +382,12 @@ function M.new(ctx)
   function self:levels_of(g)
     self.game, self.mode = g, 'levels'
     P.pause(parts.timer)
-    -- the age band's levels open, the rest one by one (owner 2026-12-18); passed: a green tick (played again
-    -- at will); the next to play: a gold frame; shut: grey with a padlock
+    -- level 1 open, each further one after the one before is passed (owner 2026-12-18); passed: a green tick by
+    -- its age (played again at will); the next to play: a gold frame; shut: grey with a padlock
     local a = state.academy
     local nxt = Academy.next(a, g)
     for i, t in ipairs(parts.lv) do
-      local done, open = (a.done or {})[g .. i], Academy.open(a, state.parent, g, i)
+      local done, open = (a.done or {})[g .. i], Academy.open(a, g, i)
       fset(t.frame, not open and 'a_locked_37x25' or i == nxt and not done and 'a_gold_37x25' or 'a_tile_37x25')
       P.visible(t.star, done)
       P.visible(t.lock, not open)
@@ -395,7 +402,7 @@ function M.new(ctx)
   -- ---- a round --------------------------------------------------------------------------------------
   function self:start(lv)
     if game:debounced() then return end
-    if not Academy.open(state.academy, state.parent, self.game, lv) then -- a padlock always says why
+    if not Academy.open(state.academy, self.game, lv) then -- a padlock always says why
       local good = state.academy.good[self.game .. (lv - 1)] or 0
       parts.window.note('a_cap48', string.format(L.lv_locked[1], lv), string.format(L.lv_locked[2], lv - 1),
         string.format(L.lv_locked[3], good, Academy.PER_LEVEL))
@@ -444,6 +451,12 @@ function M.new(ctx)
     if n <= 4 then
       local x0 = (left or W // 2) - (n - 1) * 23
       for i = 1, n do parts.mid[i].put(p, x0 + (i - 1) * 46, cy) end
+    elseif n <= 6 and not left then -- (five or six: two rows of big ones, owner 2026-12-18)
+      for i = 1, n do
+        local r, c = (i - 1) // 3, (i - 1) % 3
+        local inrow = r == 0 and 3 or n - 3
+        parts.mid[i].put(p, W // 2 - (inrow - 1) * 23 + c * 46, cy - 12 + r * 46)
+      end
     else
       local rows = (n + 4) // 5
       for i = 1, n do
@@ -453,12 +466,21 @@ function M.new(ctx)
       end
     end
   end
-  local function lines(list, y0)
-    for i, s in ipairs(list) do
-      local l = parts.lines[i]
+  local function lines(list, y0, wrap)
+    local out = {} -- (wrap: a line wider than that in two; the board's 150 px, owner 2026-12-18)
+    for _, s in ipairs(list) do
+      s = up(s)
+      local best
+      if wrap and parts.lines[1].base:width(s) > wrap then
+        for i in s:gmatch('() ') do if not best or math.abs(i - #s // 2) < math.abs(best - #s // 2) then best = i end end
+      end
+      if best then out[#out + 1], out[#out + 2] = s:sub(1, best - 1), s:sub(best + 1) else out[#out + 1] = s end
+    end
+    for i = 1, math.min(#out, #parts.lines) do
+      local s, l = out[i], parts.lines[i]
       l.y, l.str = y0 + (i - 1) * 20 - l.base.cap[1] - l.base.cap[2] // 2, nil
       P.guard(function() l.holder:set({ y = l.y }) end)
-      l:set(up(s))
+      l:set(s)
     end
   end
   local function set_clock(h, m)
@@ -472,7 +494,7 @@ function M.new(ctx)
     hide_show()
     local k = s.kind
     if k == 'pics' then
-      if s.big and t.words then o.bigpic.put(s.pic, W // 2, 216) elseif s.big then o.bigpic.put(s.pic, W // 2, 222) else many(s.pic, s.n, 214) end
+      if s.big and t.words then o.bigpic.put(s.pic, W // 2, 216) elseif s.big then o.bigpic.put(s.pic, W // 2, 222, 4) else many(s.pic, s.n, 214) end -- (alone: 88 px)
       if s.t then tag(W // 2, 262, s.t, K.big) end
     elseif k == 'pairs_n' then
       -- two groups side by side, a line between them (one above the other looked like one heap)
@@ -518,16 +540,18 @@ function M.new(ctx)
           P.visible(o.mark, true) P.move(o.mark, x - 12, y - 11)
         elseif (i - 1) % 4 < 2 or not s.upto or i < s.hi then o.small[i].put({ 'wool', c }, x, y) end
       end
-    elseif k == 'bubble' then lines({ s.t }, 214)
+    elseif k == 'bubble' then lines({ s.t }, 214, 150)
     elseif k == 'row' then
+      -- up to three in a row; four two by two (a row of four was wider than the board); more small
       local n = #s.list
-      local small = n > 4
+      local small, sq = n > 4, n == 4
       local step = small and 28 or 48
-      local x0 = W // 2 - (n - 1) * step // 2
+      local x0 = W // 2 - ((sq and 2 or n) - 1) * step // 2
       for i, p in ipairs(s.list) do
-        local x = x0 + (i - 1) * step;
-        (small and o.small[i] or o.mid[i]).put(p, x, s.y or 214)
-        if t.mode == 'odd' then P.visible(o.taps[i], true) P.guard(function() o.taps[i]:set({ x = x - 22, y = 192 }) end) end
+        local x = x0 + (sq and (i - 1) % 2 or i - 1) * step
+        local y = sq and (s.y or 214) - 14 + (i - 1) // 2 * 48 or s.y or 214;
+        (small and o.small[i] or o.mid[i]).put(p, x, y)
+        if t.mode == 'odd' then P.visible(o.taps[i], true) P.guard(function() o.taps[i]:set({ x = x - 22, y = y - 22 }) end) end
       end
       if s.t then tag(W // 2, 284, s.t) end -- (board pl:riddles: "3 WSKAZÓWKI" under the clues)
     elseif k == 'wools' then
@@ -605,9 +629,10 @@ function M.new(ctx)
     -- the question: the board's top line; under the clock (the part of the day above it, gold); under the
     -- thing in the market (pl:coins 299); above the meadow's path (pl:logic 145)
     local ay = ANS_Y
-    if reading then ay = self:ask(up(t.q), t.q2 and up(t.q2), 278, true) and 304 or 292
-    elseif t.scene == 'market' then self:ask(up(t.q), nil, 299)
-    elseif t.mode == 'path' then self:ask(up(t.q), nil, 145)
+    -- (the answers clear of the question: lower, owner 2026-12-18)
+    if reading then ay = self:ask(up(t.q), t.q2 and up(t.q2), 278, true) and 318 or 306
+    elseif t.scene == 'market' then self:ask(up(t.q), nil, 299, nil, false, true)
+    elseif t.mode == 'path' then self:ask(up(t.q), nil, 145, nil, true)
     else
       self:ask(up(t.q), t.q2 and up(t.q2))
       if t.q3 then -- a scene told in words, then its question in gold (owner 2026-12-18)
@@ -631,26 +656,36 @@ function M.new(ctx)
   -- the question: a long one in two lines (the board's safe width 156)
   -- the question in the board's top line (y166, boards: Jersey 20 22); too long for the board's 156 px: two
   -- lines (163, 179) and what the board shows 6 px lower, clear of them (owner 2026-12-18)
-  -- y: the question's line elsewhere (its second line 16 lower); gold: above is the gold line over the clock.
+  -- y: the question's line elsewhere (its second line 16 lower); gold: above is the gold line over the clock;
+  -- wide: off the board (the screen's safe width); lift: two lines 8 higher (the market's coins fixed below).
   -- Returns true for a question in two lines.
-  function self:ask(q, above, y, gold)
+  function self:ask(q, above, y, gold, wide, lift)
     local o = parts
     o.qg:set(gold and above or '')
     P.guard(function() o.qg.holder:set({ y = 160 - F18G.cap[1] - F18G.cap[2] // 2 }) end)
     if gold then above = nil end
-    if not above and F22:width(q) > (y and t_wide or 156) then
+    if not above and F22:width(q) > (wide and t_wide or 156) then
       local best
       for i in q:gmatch('() ') do if not best or math.abs(i - #q // 2) < math.abs(best - #q // 2) then best = i end end
       if best then above, q = q:sub(1, best - 1), q:sub(best + 1) end
     end
-    local y0 = y or 163
+    local y0 = (y or 163) - (lift and above and 8 or 0)
     local c = F22.cap[1] + F22.cap[2] // 2
     o.q2:set(above or '')
     o.q:set(q)
     P.guard(function() o.q2.holder:set({ y = y0 - c }) end)
     P.guard(function() o.q.holder:set({ y = (above and y0 + 16 or y or 166) - c }) end)
     P.move(o.show, 0, not y and above and 6 or 0)
+    self.qy = above and y0 + 8 or y or 166
+    self:question(true)
     return above ~= nil
+  end
+
+  --- the question shown, or hidden under the try-again line
+  function self:question(on)
+    local o = parts
+    for _, l in ipairs({ o.q, o.q2, o.qg }) do P.visible(l.holder, on) end
+    if on then o.hint:set('') self.hold = nil end
   end
 
   function self:answers(t)
@@ -799,13 +834,16 @@ function M.new(ctx)
       local slot = #t.show.list > 4 and parts.small[i] or parts.mid[i]
       P.opa(slot.img, 90)
     else
-      -- (board pl:hint) the wrong tile goes grey and a gold line asks to try again, 15 px above the tiles
+      -- (board pl:hint) the wrong tile goes grey and a gold line asks to try again: in the question's place a
+      -- moment, then the question again (elsewhere it covered the question or the pictures, owner 2026-12-18)
       self.tries = self.tries + 1
       P.src(parts.prof, 'a_teacher_think')
       look(t, i, 'locked')
       local h = parts.hint
       h.str = nil
-      P.guard(function() h.holder:set({ y = (self.ay or ANS_Y) - 15 - F18G.cap[1] - F18G.cap[2] // 2 }) end)
+      P.guard(function() h.holder:set({ y = self.qy - F18G.cap[1] - F18G.cap[2] // 2 }) end)
+      self:question(false)
+      self.hold = 15
       h:set(self.game == 'count' and L.again or L.try_again)
     end
   end
@@ -879,6 +917,7 @@ function M.new(ctx)
 
   function self:tick()
     local t = self.task
+    if self.hold then self.hold = self.hold - 1 if self.hold <= 0 then self:question(true) end end
     if self.gone then
       local g = self.gone
       g[3] = g[3] - 1

@@ -18,7 +18,7 @@ return {
   how_many = 'HOW MANY?', more = 'WHICH IS MORE?', after = 'WHAT COMES NEXT?', before = 'WHAT COMES BEFORE?',
   compare = 'MORE OR LESS?', bigger = 'HOW MANY IN THE BIGGER GROUP?', together = 'HOW MANY IN ALL?', result = 'WHAT IS IT?', missing = 'WHICH NUMBER?',
   left_over = 'HOW MUCH IS LEFT?', balance = 'WHAT BALANCES IT?',
-  which_coins = 'WHICH COINS?',
+  which_coins = 'WHICH MONEY?',
   what_time = 'WHAT TIME IS IT?', set = 'SET %s', later = 'WHAT TIME IN %d MIN?', am = 'IN THE MORNING', hour_btn = 'HOUR', min_btn = 'MIN', pm = 'IN THE AFTERNOON', noon = 'BEFORE NOON', eve = 'IN THE EVENING',
   daypart = { -- (owner 2026-12-18: many questions for each part of the day)
     { 'WHEN DO WE GET UP?', 'WHEN DO WE HAVE BREAKFAST?', 'WHEN DO WE GO TO SCHOOL?', 'WHEN DOES THE ROOSTER CROW?', 'WHEN DOES THE SUN RISE?' },

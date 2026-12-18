@@ -19,7 +19,7 @@ GROUPS = [
                               'stars', 'cave', 'torch', 'sparkle', 'snow_', 'jungle_', 'vine', 'firefly', 'temple_', 'desert_', 'gust', 'tongue', 'bush', 'ocean_', 'surf', 'seaweed', 'fish', 'bubble', 'cherry_', 'petal', 'never_', 'endless_', 'lava_', 'lush_', 'forest_', 'sleep_', 'meteor', 'lantern'))),
     ('characters', 450_000, lambda n: n.startswith(('hero', 'wf_', 'pet_', 'dog', 'cabin', 'post', 'armor_', 'face_band', 'love_'))),
     ('fonts and digits', 200_000, lambda n: n.startswith(('font', 'dig_', 'digits', 'colon'))),
-    ('ui', 400_000, lambda n: True),
+    ('ui', 480_000, lambda n: True), # 400 KB until 2026-12-18: the owner's 500 lexicon pictures at 44 px and 22 px
 ]
 face, bundle = sys.argv[1], sys.argv[2]
 total = os.path.getsize(face)

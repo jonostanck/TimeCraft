@@ -107,16 +107,24 @@ elseif hub and hub ~= '-' then
     for _, id in ipairs(set) do G.equip(g.state, require('app.content.mine_blocks').armor[id].slot, id) end
     g.hero:open()
     if hub == 'picker' then g.hero:pick('helmet') end
+  elseif hub:match('^lexall_') then -- lexall_<zoom>: the 500 lexicon pictures through the academy's slot, in order
+    local ac, zb = g.academy, tonumber(hub:match('%d+'))
+    ac:open()
+    local scr = lvgl.Object(nil, { w = 212, h = 520 })
+    for i = 1, 500 do ac.slot(scr, zb).put({ 'lex', i }, 106, 260, zb) end
   elseif hub:match('^ac_') then -- AKADEMIA: ac_list, ac_levels, ac_wrong, ac_right, ac_<game>_<level>[_<task>] (a task), ac_done
     local ac = g.academy
     g.state.academy.seed = 1 -- (the same rounds as tmp find.lua: a task kind picked by its number)
     ac:open()
-    local what, lv, n = hub:match('^ac_(%a+)_?(%d*)_?(%d*)$')
-    if what == 'levels' then ac:levels_of('count')
+    local what, lv, n, how = hub:match('^ac_(%a+)_?(%d*)_?(%d*)_?(%a?)$') -- (how: w/r, the task answered wrong/right)
+    if what == 'levels' then -- (levels 1-2 passed: 3 open, 4-6 shut)
+      g.state.academy.done = { count1 = true, count2 = true }
+      ac:levels_of('count')
     elseif what == 'done' then ac.game, ac.level, ac.right = 'math', 1, 5 ac:finish()
     elseif what == 'way' then -- the path game with three steps laid out (owner 2026-12-18)
       g.state.parent.age = 4
       ac.game = 'logic'
+      g.state.academy.done = { logic1 = true } -- (level 2 opens after level 1)
       ac:start(2)
       for _, i in ipairs({ 2, 2, 4 }) do g.lastHit = nil ac:answer(i) end
     elseif what == 'wrong' or what == 'right' then -- a counting task answered (boards hint, correct)
@@ -130,8 +138,14 @@ elseif hub and hub ~= '-' then
     elseif what ~= 'list' then
       g.state.parent.age = 4
       ac.game = what
+      g.state.academy.done = { [what .. (tonumber(lv) - 1)] = true }
       ac:start(tonumber(lv))
       for _ = 2, tonumber(n) or 1 do ac.wait = nil ac:next_task() end
+      if how ~= '' and ac.task and ac.task.right then
+        g.lastHit = nil
+        ac:answer(how == 'r' and ac.task.right or ac.task.right % #(ac.task.ans or { 1, 2, 3 }) + 1)
+        if ac.wait then ac.wait = 1e9 end
+      end
     end
   elseif hub:match('^ar_') then -- the skill games: ar_<game>[_<frames played>], ar_<game>_end (its end)
     local what, n = hub:match('^ar_(%a+)_?(%w*)$')
