@@ -2,6 +2,7 @@
 -- plus hit testing for clicks. Shared by tests/face_render.lua and the browser simulator.
 --   rect x y w h RRGGBB opa(0-255) radius cx0 cy0 cx1 cy1
 --   img  x y src opa cx0 cy0 cx1 cy1 [recolor RRGGBB, recolor opa 0-255]
+--   zimg the same, drawn zoomed: its integer factor last
 local M = {}
 local F = math.floor
 
@@ -37,10 +38,12 @@ function M.dump(lvgl, W, H)
             F(p.bg_opa * 255 // 100), F(p.radius or 0), F(c[1]), F(c[2]), F(c[3]), F(c[4]))
         end
       else
-        local line = string.format('img %d %d %s %d %d %d %d %d', F(x), F(y), p.src, F(p.opa or 255), F(c[1]), F(c[2]), F(c[3]), F(c[4]))
+        local z = (p.zoom or 256) // 256 -- zimg: a zoomed picture, its factor last
+        local line = string.format('%s %d %d %s %d %d %d %d %d', z > 1 and 'zimg' or 'img', F(x), F(y), p.src, F(p.opa or 255), F(c[1]), F(c[2]), F(c[3]), F(c[4]))
         -- image recolor (night tint): colour and strength appended when set
         local ro = p.image_recolor_opa or p.img_recolor_opa or 0
         if ro > 0 then line = line .. string.format(' %06X %d', F(p.image_recolor or p.img_recolor or 0), F(ro)) end
+        if z > 1 then line = line .. ' ' .. z end
         lines[#lines + 1] = line
       end
     end)

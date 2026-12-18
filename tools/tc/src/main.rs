@@ -255,7 +255,9 @@ fn main() -> Result<()> {
                             }
                         }
                     }
-                    "img" => {
+                    "img" | "zimg" => {
+                        let z = if f[0] == "zimg" { f.last().context("zoom")?.parse::<i64>()? } else { 1 };
+                        let f = if z > 1 { &f[..f.len() - 1] } else { &f[..] };
                         let name = f[3].trim_end_matches(".bin").trim_end_matches(".png").rsplit('/').next().unwrap_or("").to_string();
                         if !cache.contains_key(&name) {
                             let img = read_png(&dir.join(format!("{name}.png"))).with_context(|| format!("image {name}"))?;
@@ -274,7 +276,11 @@ fn main() -> Result<()> {
                                         p[k] = ((p[k] as u32 * (255 - ro) + c[k] as u32 * ro + 127) / 255) as u8;
                                     }
                                 }
-                                blend(&mut out, x + ix as i64, y + iy as i64, p, opa, clip);
+                                for dy in 0..z {
+                                    for dx in 0..z {
+                                        blend(&mut out, x + ix as i64 * z + dx, y + iy as i64 * z + dy, p, opa, clip);
+                                    }
+                                }
                             }
                         }
                     }

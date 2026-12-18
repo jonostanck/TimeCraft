@@ -1,0 +1,738 @@
+-- AKADEMIA (docs/content/academy-volume.md, owner decisions 2026-12-18): 16 learning games of 6 levels,
+-- rounds of 5 tasks made by code (generators: no stored task lists), the age band that sets where a child
+-- starts, XP. Pure Lua, no UI: a task is data the screen draws (app.ui.academy).
+--
+-- A task: { q = prompt, q2 = small line above it, board = 'green' | 'purple', scene = nil | 'meadow' |
+--   'market', show = what the board shows (kind + fields), ans = { answer, ... }, right = index,
+--   mode = 'choose' (tap an answer; default) | 'odd' (tap the odd one of show.list) | 'clock' (set the
+--   hands) | 'pairs' (memory) | 'path' (walk to the flag) }
+-- A picture: { 'lex', i } (the 500 lexicon pictures), { 'shape', s, c }, { 'wool', i }, { 'emo', i },
+--   { 'sit', i }, { 'time', i }, { 'clue', i }. An answer: { t = text } or { p = picture }.
+local R = require('app.content.rules')
+local M = {}
+
+M.GAMES = { 'count', 'math', 'coins', 'clock', 'calendar', 'patterns', 'shapes', 'letters', 'reading', 'colors',
+  'memory', 'logic', 'nature', 'riddles', 'feelings', 'words' }
+M.ARCADE = { 'cart', 'balance', 'compass' }
+M.LEVELS, M.TASKS = 6, 5
+M.AGES = { '4-5', '6', '7-8', '9-10' }
+M.AGE_TOP = { 2, 3, 5, 6 } -- the highest level open from the start in each age band (owner 2026-12-18)
+M.PER_LEVEL = 3 -- good rounds (4 of 5 right) that finish a level and open the next
+
+-- ---- state ------------------------------------------------------------------------------------------
+function M.check(a)
+  if type(a) ~= 'table' or type(a.n) ~= 'table' or type(a.best) ~= 'table' or type(a.good) ~= 'table' then
+    return { seed = 1, n = {}, best = {}, good = {} }
+  end
+  if math.type(a.seed) ~= 'integer' or a.seed < 1 then a.seed = 1 end
+  return a
+end
+
+--- the games a child sees: the parent's switched-off ones out; WORDS (English) only in the Polish version
+function M.games(p, lang)
+  local list = {}
+  for _, g in ipairs(M.GAMES) do
+    if not (p.aoff and p.aoff[g]) and (g ~= 'words' or lang == 'pl') then list[#list + 1] = g end
+  end
+  return list
+end
+
+--- the highest level open in a game: the age band's start or one past the best finished
+function M.top(a, p, g)
+  return math.min(M.LEVELS, math.max(M.AGE_TOP[p.age or 2] or 3, (a.best[g] or 0) + 1))
+end
+
+--- a finished round: XP (rules: round, first finish of a level), the level's good rounds; returns xp, done
+function M.finish(a, g, lv, right)
+  local key, xp, done = g .. lv, R.academy.round_xp, false
+  if right >= M.TASKS - 1 then
+    a.good[key] = (a.good[key] or 0) + 1
+    if a.good[key] >= M.PER_LEVEL and (a.best[g] or 0) < lv then
+      a.best[g], xp, done = lv, xp + R.academy.level_xp, true
+    end
+  end
+  return xp, done
+end
+
+-- ---- random numbers: Park-Miller (32-bit safe: the browser simulator has 32-bit integers) -------------
+local function rng(seed)
+  local x = seed % 2147483646 + 1
+  local r = {}
+  function r.next()
+    local hi, lo = x // 127773, x % 127773
+    x = 16807 * lo - 2836 * hi
+    if x <= 0 then x = x + 2147483647 end
+    return x
+  end
+  function r.int(a, b) return a + r.next() % (b - a + 1) end
+  function r.pick(t) return t[r.int(1, #t)] end
+  function r.shuffle(t) for i = #t, 2, -1 do local j = r.int(1, i) t[i], t[j] = t[j], t[i] end return t end
+  return r
+end
+M.rng = rng
+
+-- three answers: the right one and two others drawn by `other` until distinct; returns ans, right
+local function three(r, right, other, key)
+  key = key or function(v) return v end
+  local list, seen = { right }, { [key(right)] = true }
+  for _ = 1, 40 do
+    if #list == 3 then break end
+    local v = other()
+    if v ~= nil and not seen[key(v)] then seen[key(v)] = true list[#list + 1] = v end
+  end
+  r.shuffle(list)
+  for i, v in ipairs(list) do if key(v) == key(right) then return list, i end end
+end
+local function texts(list) local t = {} for i, v in ipairs(list) do t[i] = { t = tostring(v) } end return t end
+local function pics(list) local t = {} for i, v in ipairs(list) do t[i] = { p = v } end return t end
+local function near(r, n, lo, hi, spread)
+  return function() return math.max(lo, math.min(hi, n + r.int(-spread, spread))) end
+end
+
+-- ---- the lexicon: 500 pictures, "pl|en" a line, 14 categories (index.lex: pictures a category) -------
+-- Polish words that are plural (they take plural verbs in reading sentences)
+local PLURAL = {}
+for w in ('dżinsy szorty skarpetki rajstopy rękawiczki buty kalosze sandały kapcie trampki okulary ogrodniczki '
+  .. 'klocki puzzle bańki sanki kręgle kulki karty sanie narty łyżwy płetwy szachy marakasy cymbałki skrzypce '
+  .. 'nożyczki farby rzęsy wargi usta plecy grabie kombinerki winogrono groszek płatki frytki lody'):gmatch('%S+') do
+  PLURAL[w] = true
+end
+function M.lexicon(words, index)
+  local list, cat, k = {}, 1, 0
+  for line in words:gmatch('[^\n]+') do
+    local pl, en = line:match('^(.-)|(.*)$')
+    if pl then
+      k = k + 1
+      while k > (index.lex[cat] or 0) do k, cat = k - (index.lex[cat] or 0), cat + 1 end
+      en = en:gsub('%s*%(.-%)', '')
+      list[#list + 1] = { pl = pl:lower(), en = en:lower(), cat = cat, i = #list + 1, plural = PLURAL[pl] }
+    end
+  end
+  local by = {}
+  for _, w in ipairs(list) do by[w.pl] = w end
+  list.by = by
+  return list
+end
+
+-- ---- words: letters, syllables, rhymes (UTF-8 aware: the band has no utf8 library) -------------------
+local CH = '[%z\1-\127\194-\244][\128-\191]*'
+local function letters(s) local t = {} for c in s:gmatch(CH) do t[#t + 1] = c end return t end
+M.letters = letters
+local VOWEL = { a = 1, ['ą'] = 1, e = 1, ['ę'] = 1, i = 1, o = 1, ['ó'] = 1, u = 1, y = 1 }
+--- Polish syllables: groups of vowels ("ia", "io" … one nucleus)
+function M.syllables(s)
+  local n, prev = 0, false
+  for _, c in ipairs(letters(s)) do
+    local v = VOWEL[c] ~= nil
+    if v and not prev then n = n + 1 end
+    prev = v
+  end
+  return n
+end
+local function single(w, lang) return not w[lang]:find('[ %-]') end
+local function tail(s, n) local t = letters(s) return table.concat(t, '', math.max(1, #t - n + 1)) end
+
+-- ---- the games -----------------------------------------------------------------------------------------
+-- each: function(r, lv, X) -> task; X = { L = locale strings, lang, lex, index }
+local G = {}
+local FOOD, ANIMALS = 7, 14
+
+local function lexpic(w) return { 'lex', w.i } end
+local function of_cat(X, cat, filter)
+  local t = {}
+  for _, w in ipairs(X.lex) do if w.cat == cat and (not filter or filter(w)) then t[#t + 1] = w end end
+  return t
+end
+local function word(X, w) return w[X.lang] end
+
+function G.count(r, lv, X)
+  local L = X.L
+  local thing = lexpic(r.pick(of_cat(X, r.pick({ FOOD, ANIMALS, 3 }))))
+  if lv <= 2 then
+    local n = r.int(1, lv == 1 and 5 or 10)
+    local a, k = three(r, n, near(r, n, 1, lv == 1 and 5 or 10, 2))
+    return { q = L.how_many, board = 'green', show = { kind = 'pics', pic = thing, n = n }, ans = texts(a), right = k }
+  elseif lv == 3 then -- more / fewer: two numbers of things, which is bigger
+    local x, y = r.int(1, 10), r.int(1, 10)
+    while y == x do y = r.int(1, 10) end
+    local a, k = three(r, math.max(x, y), function() return r.int(1, 10) end)
+    return { q = L.more, board = 'green', show = { kind = 'pairs_n', pic = thing, a = x, b = y }, ans = texts(a), right = k }
+  elseif lv == 4 then
+    local n = r.int(11, 20)
+    local a, k = three(r, n, near(r, n, 10, 20, 3))
+    return { q = L.how_many, board = 'green', show = { kind = 'text', t = '10 + ' .. (n - 10) }, ans = texts(a), right = k }
+  elseif lv == 5 then
+    local n, d = r.int(2, 98), r.pick({ -1, 1 })
+    local a, k = three(r, n + d, near(r, n, 1, 99, 3))
+    return { q = d > 0 and L.after or L.before, board = 'green', show = { kind = 'text', t = tostring(n) }, ans = texts(a), right = k }
+  end
+  local x, y = r.int(10, 99), r.int(10, 99)
+  if r.int(1, 4) == 1 then y = x end
+  local s = x < y and '<' or x > y and '>' or '='
+  local a = { { t = '<' }, { t = '=' }, { t = '>' } }
+  return { q = L.compare, board = 'green', show = { kind = 'text', t = x .. ' ? ' .. y }, ans = a,
+    right = s == '<' and 1 or s == '=' and 2 or 3 }
+end
+
+function G.math(r, lv, X)
+  local L = X.L
+  if lv == 6 then -- times tables, division, a piece of a pizza, the balance scale (owner 2026-12-18)
+    local kind = r.int(1, 4)
+    if kind == 1 then
+      local x, y = r.int(2, 9), r.int(2, 9)
+      local a, k = three(r, x * y, function() return x * y + r.pick({ -x, x, -y, y, 1, -1 }) end)
+      return { q = L.result, board = 'green', show = { kind = 'text', t = x .. ' × ' .. y .. ' = ?' }, ans = texts(a), right = k }
+    elseif kind == 2 then
+      local x, y = r.int(2, 9), r.int(2, 9)
+      local a, k = three(r, y, near(r, y, 1, 10, 2))
+      return { q = L.result, board = 'green', show = { kind = 'text', t = (x * y) .. ' : ' .. x .. ' = ?' }, ans = texts(a), right = k }
+    elseif kind == 3 then
+      local n = r.pick({ 2, 3, 4, 8 })
+      local all = { '1/2', '2/3', '3/4', '7/8' }
+      local right = ({ [2] = '1/2', [3] = '2/3', [4] = '3/4', [8] = '7/8' })[n]
+      local a, k = three(r, right, function() return r.pick(all) end)
+      return { q = L.left_over, board = 'green', icon = 'fractions', show = { kind = 'pizza', n = n }, ans = texts(a), right = k }
+    end
+    local x, y = r.int(1, 9), r.int(1, 9)
+    local a, k = three(r, x + y, near(r, x + y, 2, 18, 2))
+    return { q = L.balance, board = 'green', icon = 'weight', show = { kind = 'scale', a = x, b = y }, ans = texts(a), right = k }
+  end
+  local cap = ({ 5, 10, 20, 100, 100 })[lv]
+  local x, y, op = 0, 0, r.int(1, 2)
+  if lv == 4 then x, y = r.int(1, 9) * 10, r.int(1, 9) elseif lv == 5 then x, y = r.int(10, 90), r.int(1, 9) * (r.int(1, 2) == 1 and 1 or 10) end
+  if lv <= 3 then x = r.int(1, cap - 1) y = r.int(1, cap - x) end
+  if op == 2 and lv ~= 4 then x, y = x + y, y end
+  local res = op == 1 and x + y or x - y
+  if res < 0 then op, res = 1, x + y end
+  local sign = op == 1 and ' + ' or ' - '
+  if lv == 3 and r.int(1, 2) == 1 then -- the missing number
+    local a, k = three(r, y, near(r, y, 0, 20, 3))
+    return { q = L.missing, board = 'green', show = { kind = 'text', t = x .. sign .. '? = ' .. res }, ans = texts(a), right = k }
+  end
+  local a, k = three(r, res, near(r, res, 0, cap * 2, lv >= 4 and 10 or 2))
+  if lv == 1 then
+    local thing = lexpic(r.pick(of_cat(X, FOOD)))
+    return { q = L.together, board = 'green', show = { kind = 'sum', pic = thing, a = x, b = y, op = op, t = x .. sign .. y .. ' = ?' },
+      ans = texts(a), right = k }
+  end
+  return { q = L.result, board = 'green', show = { kind = 'text', t = x .. sign .. y .. ' = ?' }, ans = texts(a), right = k }
+end
+
+-- coins 1, 2, 5 (no currency, owner 2026-12-18): a picture of a thing with its price
+local function coin_sets(n)
+  local sets = {}
+  for c5 = 0, n // 5 do
+    for c2 = 0, (n - 5 * c5) // 2 do
+      local c1 = n - 5 * c5 - 2 * c2
+      if c1 + c2 + c5 <= 4 then
+        local s = {}
+        for _ = 1, c5 do s[#s + 1] = 5 end
+        for _ = 1, c2 do s[#s + 1] = 2 end
+        for _ = 1, c1 do s[#s + 1] = 1 end
+        sets[#sets + 1] = s
+      end
+    end
+  end
+  return sets
+end
+function G.coins(r, lv, X)
+  local L = X.L
+  local thing = lexpic(r.pick(of_cat(X, r.pick({ FOOD, 3 }))))
+  if lv <= 2 then -- which coins pay the price
+    local price = r.int(lv == 1 and 1 or 3, lv == 1 and 5 or 10)
+    local good = coin_sets(price)
+    local right = r.pick(good)
+    local key = function(s) return table.concat(s, ',') end
+    local a, k = three(r, right, function()
+      local bad = coin_sets(math.max(1, price + r.pick({ -2, -1, 1, 2 })))
+      return #bad > 0 and r.pick(bad) or nil
+    end, key)
+    local ans = {}
+    for i, s in ipairs(a) do ans[i] = { coins = s } end
+    return { q = L.which_coins, scene = 'market', show = { kind = 'price', pic = thing, price = price }, ans = ans, right = k }
+  end
+  local p1, p2 = r.int(1, lv <= 3 and 9 or 15), r.int(1, lv <= 3 and 9 or 15)
+  if lv == 3 or lv == 6 then
+    local p3 = lv == 6 and r.int(1, 15) or 0
+    local s = p1 + p2 + p3
+    local a, k = three(r, s, near(r, s, 2, 50, 3))
+    return { q = L.total, scene = 'market', show = { kind = 'prices', pic = thing, list = p3 > 0 and { p1, p2, p3 } or { p1, p2 } },
+      ans = texts(a), right = k }
+  end
+  local pay = lv == 4 and 10 or 20
+  local price = r.int(1, pay - 1)
+  local a, k = three(r, pay - price, near(r, pay - price, 1, pay, 3))
+  return { q = L.change:format(pay), scene = 'market', show = { kind = 'price', pic = thing, price = price }, ans = texts(a), right = k }
+end
+
+local function hhmm(h, m) return string.format('%d:%02d', h, m) end
+function G.clock(r, lv, X)
+  local L = X.L
+  local step = ({ 60, 30, 15, 5, 5, 15 })[lv]
+  local h, m = r.int(1, 12), r.int(0, 60 // step - 1) * step
+  if lv == 5 then -- the 24-hour time: the part of the day says which (owner 2026-12-18)
+    local pm = r.int(1, 2) == 2
+    local h24 = pm and h % 12 + 12 or h % 12
+    local a, k = three(r, hhmm(h24, m), function()
+      return hhmm(r.pick({ h24, (h24 + 12) % 24, (h24 + 1) % 24 }), r.pick({ m, (m + 30) % 60 }))
+    end)
+    return { q = L.what_time, q2 = pm and L.pm or L.am, board = 'purple', show = { kind = 'clock', h = h, m = m }, ans = texts(a), right = k }
+  end
+  if lv == 6 then -- how long until: a clock and a time later
+    local d = r.pick({ 15, 30, 45, 60, 90, 120 })
+    local t = h * 60 + m + d
+    local a, k = three(r, hhmm((t // 60 - 1) % 12 + 1, t % 60), function()
+      local t2 = h * 60 + m + r.pick({ 15, 30, 45, 60, 90, 120 })
+      return hhmm((t2 // 60 - 1) % 12 + 1, t2 % 60)
+    end)
+    return { q = L.later:format(d), board = 'purple', show = { kind = 'clock', h = h, m = m }, ans = texts(a), right = k }
+  end
+  if lv >= 2 and r.int(1, 3) == 1 then -- set the hands
+    return { q = L.set:format(hhmm(h, m)), board = 'purple', mode = 'clock', show = { kind = 'clock', h = 12, m = 0, step = step },
+      goal = { h = h, m = m } }
+  end
+  local a, k = three(r, hhmm(h, m), function()
+    return hhmm(r.pick({ h, h % 12 + 1, (h + 10) % 12 + 1, m // 5 == 0 and 12 or m // 5 }), r.pick({ m, (m + step) % 60, 0, 30 }))
+  end)
+  return { q = L.what_time, board = 'purple', show = { kind = 'clock', h = h, m = m }, ans = texts(a), right = k }
+end
+
+function G.calendar(r, lv, X)
+  local L = X.L
+  if lv == 1 then -- the parts of the day: pictures
+    local q = r.int(1, 4)
+    local a, k = three(r, q, function() return r.int(1, 4) end)
+    local ans = {}
+    for i, v in ipairs(a) do ans[i] = { p = { 'time', v } } end
+    return { q = L.daypart[q], board = 'purple', show = { kind = 'none' }, ans = ans, right = k }
+  end
+  if lv == 3 and r.int(1, 2) == 1 then -- the seasons
+    local q = r.int(1, 4)
+    local a, k = three(r, q, function() return r.int(1, 4) end)
+    local ans = {}
+    for i, v in ipairs(a) do ans[i] = { p = { 'time', 4 + v } } end
+    return { q = L.season[q], board = 'purple', show = { kind = 'none' }, ans = ans, right = k }
+  end
+  local list = (lv == 3 or lv == 5) and X.L.months or X.L.days
+  local n = #list
+  local i = r.int(1, n)
+  local d = lv <= 3 and 1 or lv == 4 and r.pick({ 1, 2 }) or lv == 5 and r.pick({ 1, 2, 3 }) or r.pick({ 2, 3, 7 })
+  local back = lv >= 4 and r.int(1, 3) == 1
+  local j = (i - 1 + (back and -d or d)) % n + 1
+  local a, k = three(r, list[j], function() return list[(j - 1 + r.pick({ -1, 1, 2 })) % n + 1] end)
+  local q = (back and L.before_x or L.after_x)
+  if d > 1 then q = (back and L.before_n or L.after_n):format(d) end
+  return { q = q, board = 'purple', show = { kind = 'week', t = list[i], months = list == X.L.months }, ans = texts(a), right = k, words = true }
+end
+
+function G.patterns(r, lv, X)
+  local L = X.L
+  local rules = ({ { 'AB' }, { 'AB', 'AAB', 'ABB' }, { 'AAB', 'ABB', 'ABC' }, { 'ABC', 'AABB' }, { 'ABC', 'AABB', 'ABCC' }, { 'ABCD', 'AABB', 'ABAC' } })[lv]
+  local rule = r.pick(rules)
+  local toks = {}
+  local function tok()
+    local s, c = r.int(1, 6), r.int(1, 8)
+    if lv <= 2 then c = s end -- one colour a shape at first
+    return { 'shape', s, c }
+  end
+  local key = function(p) return p[2] * 10 + p[3] end
+  for ch in rule:gmatch('.') do
+    if not toks[ch] then
+      local t
+      repeat t = tok() local dup = false for _, o in pairs(toks) do if key(o) == key(t) then dup = true end end until not dup
+      toks[ch] = t
+    end
+  end
+  local seq = {}
+  local len = lv <= 2 and 5 or 6
+  for i = 1, len do local ch = rule:sub((i - 1) % #rule + 1, (i - 1) % #rule + 1) seq[i] = toks[ch] end
+  local nxt = toks[rule:sub(len % #rule + 1, len % #rule + 1)]
+  local pool = {}
+  for _, t in pairs(toks) do pool[#pool + 1] = t end
+  local a, k = three(r, nxt, function() return #pool > 1 and r.pick(pool) or tok() end, key)
+  if #a < 3 then a, k = three(r, nxt, tok, key) end
+  return { q = L.next, board = 'purple', show = { kind = 'seq', list = seq }, ans = pics(a), right = k }
+end
+
+local CORNERS = { 0, 4, 3, 4 } -- circle, square, triangle, rectangle
+function G.shapes(r, lv, X)
+  local L = X.L
+  if lv == 1 then
+    local s = r.int(1, 6)
+    local a, k = three(r, s, function() return r.int(1, 6) end)
+    local c = r.int(1, 8)
+    local p = {}
+    for i, v in ipairs(a) do p[i] = { 'shape', v, c } end
+    return { q = L.where_shape:format(L.shape[s]), board = 'purple', show = { kind = 'none' }, ans = pics(p), right = k }
+  elseif lv == 2 then
+    local s = r.int(1, 4)
+    local a, k = three(r, CORNERS[s], function() return r.int(0, 6) end)
+    return { q = L.corners, board = 'purple', show = { kind = 'pics', pic = { 'shape', s, r.int(1, 8) }, n = 1 }, ans = texts(a), right = k }
+  end
+  -- finish the mosaic as in a mirror: the left half given, one cell of the right half to choose
+  local cols = { 14, 3, 4, 13, 10, 1 } -- red, light blue, yellow, green, purple, orange (wool)
+  local nc = lv <= 3 and 2 or lv <= 5 and 3 or 4
+  local use = {}
+  for i = 1, nc do use[i] = cols[i] end
+  r.shuffle(use)
+  local grid = {}
+  for y = 1, 4 do for x = 1, 2 do local c = r.pick(use) grid[(y - 1) * 4 + x] = c grid[(y - 1) * 4 + 5 - x] = c end end
+  local hy, hx = r.int(1, 4), r.int(3, 4)
+  local hi = (hy - 1) * 4 + hx
+  local right = grid[hi]
+  local a, k = three(r, right, function() return r.pick(cols) end)
+  local p = {}
+  for i, v in ipairs(a) do p[i] = { 'wool', v } end
+  return { q = L.mirror, board = 'purple', show = { kind = 'mosaic', grid = grid, hi = hi, upto = lv >= 5 }, ans = pics(p), right = k }
+end
+
+function G.letters(r, lv, X)
+  local L, lang = X.L, X.lang
+  local pool = {}
+  for _, w in ipairs(X.lex) do if single(w, lang) and #letters(w[lang]) <= 9 then pool[#pool + 1] = w end end
+  local w = r.pick(pool)
+  local ls = letters(w[lang])
+  local function up(s) return X.up(s) end
+  if lv == 1 then -- the same letter
+    local c = up(r.pick(ls))
+    local a, k = three(r, c, function() return up(r.pick(letters(r.pick(pool)[lang]))) end)
+    return { q = L.same, board = 'purple', show = { kind = 'text', t = c }, ans = texts(a), right = k }
+  elseif lv == 2 then -- the first letter of a picture
+    local c = up(ls[1])
+    local a, k = three(r, c, function() return up(letters(r.pick(pool)[lang])[1]) end)
+    return { q = L.first, board = 'purple', show = { kind = 'pics', pic = lexpic(w), n = 1, big = true }, ans = texts(a), right = k }
+  elseif lv == 3 then -- how many syllables (English: letters)
+    local n = lang == 'pl' and M.syllables(w.pl) or #ls
+    local a, k = three(r, n, near(r, n, 1, 9, 2))
+    return { q = lang == 'pl' and L.syllables or L.count_letters, board = 'purple', show = { kind = 'pics', pic = lexpic(w), n = 1, big = true },
+      ans = texts(a), right = k }
+  elseif lv == 4 then -- which word rhymes
+    local rh = {}
+    for _, o in ipairs(pool) do
+      if o ~= w and #letters(o[lang]) >= 3 and tail(o[lang], 3) == tail(w[lang], 3) then rh[#rh + 1] = o end
+    end
+    if #rh > 0 then
+      local right = r.pick(rh)
+      local a, k = three(r, right, function()
+        local o = r.pick(pool)
+        return tail(o[lang], 2) ~= tail(w[lang], 2) and o or nil
+      end, function(o) return o.i end)
+      local ans = {}
+      for i, o in ipairs(a) do ans[i] = { t = up(o[lang]) } end
+      return { q = L.rhyme:format(up(w[lang])), board = 'purple', show = { kind = 'none' }, ans = ans, right = k, words = true }
+    end
+  end
+  if lv <= 5 then -- the missing letter
+    local at = r.int(1, #ls)
+    local c = up(ls[at])
+    local shown = {}
+    for i, l in ipairs(ls) do shown[i] = i == at and '_' or up(l) end
+    local a, k = three(r, c, function() return up(r.pick(letters(r.pick(pool)[lang]))) end)
+    return { q = L.missing_letter, board = 'purple', show = { kind = 'pics', pic = lexpic(w), n = 1, t = table.concat(shown) },
+      ans = texts(a), right = k }
+  end
+  -- spelling: the right one of three (a letter swapped or dropped)
+  local function wrong()
+    local t = { table.unpack(ls) }
+    if #t > 3 and r.int(1, 2) == 1 then local i = r.int(1, #t - 1) t[i], t[i + 1] = t[i + 1], t[i]
+    else table.remove(t, r.int(2, #t)) end
+    return up(table.concat(t))
+  end
+  local a, k = three(r, up(w[lang]), wrong)
+  return { q = L.spelling, board = 'purple', show = { kind = 'pics', pic = lexpic(w), n = 1, big = true }, ans = texts(a), right = k, words = true }
+end
+
+function G.reading(r, lv, X)
+  local L, lang = X.L, X.lang
+  local pool = {}
+  for _, w in ipairs(X.lex) do if #letters(w[lang]) <= (lv <= 2 and 7 or 12) then pool[#pool + 1] = w end end
+  local w = r.pick(pool)
+  local idk = function(o) return o.i end
+  if lv == 1 or lv == 3 then -- picture -> word
+    local a, k = three(r, w, function() return r.pick(pool) end, idk)
+    local ans = {}
+    for i, o in ipairs(a) do ans[i] = { t = X.up(o[lang]) } end
+    return { q = L.what_is, board = 'purple', show = { kind = 'pics', pic = lexpic(w), n = 1, big = true }, ans = ans, right = k, words = true }
+  elseif lv == 2 then -- word -> picture
+    local a, k = three(r, w, function() return r.pick(pool) end, idk)
+    local p = {}
+    for i, o in ipairs(a) do p[i] = lexpic(o) end
+    return { q = L.find_it, board = 'purple', show = { kind = 'text', t = X.up(w[lang]) }, ans = pics(p), right = k }
+  elseif lv == 4 then -- a sentence -> its picture
+    local tpl = L.sentence[w.cat] or L.sentence[0]
+    local s = (w.plural and tpl[2] or tpl[1]):format(X.up(w[lang]))
+    local a, k = three(r, w, function() return r.pick(pool) end, idk)
+    local p = {}
+    for i, o in ipairs(a) do p[i] = lexpic(o) end
+    return { q = L.about, board = 'purple', show = { kind = 'bubble', t = s }, ans = pics(p), right = k }
+  elseif lv == 5 then -- is it ...? yes / no
+    local yes = r.int(1, 2) == 1
+    local o = yes and w or r.pick(pool)
+    if o == w and not yes then yes = true end
+    return { q = L.is_it:format(X.up(o[lang])), board = 'purple', show = { kind = 'pics', pic = lexpic(w), n = 1, big = true },
+      ans = { { t = L.yes }, { t = L.no } }, right = yes and 1 or 2 }
+  end
+  -- the odd word out: two of a category, one of another
+  local cat = w.cat
+  local same = of_cat(X, cat)
+  local o1, o2 = r.pick(same), r.pick(same)
+  local odd
+  repeat odd = r.pick(X.lex) until odd.cat ~= cat
+  local list = r.shuffle({ w, o1 ~= w and o1 or same[1] ~= w and same[1] or same[2], odd })
+  local ans, k = {}, 1
+  for i, o in ipairs(list) do ans[i] = { t = X.up(o[lang]) } if o == odd then k = i end end
+  return { q = L.odd_word, board = 'purple', show = { kind = 'none' }, ans = ans, right = k, words = true }
+end
+
+-- the wool colours with names (index in the wool strip; locale colour names in the same order)
+function G.colors(r, lv, X)
+  local L = X.L
+  local COL = L.colour_wool -- { {wool index, name}, ... }
+  if lv == 1 or lv == 6 then -- the odd colour out: tap it
+    local base = r.pick(COL)
+    local other
+    repeat other = r.pick(COL) until other ~= base
+    if lv == 6 then -- near hues
+      local near_ = { [14] = 6, [6] = 2, [11] = 3, [3] = 9, [13] = 5, [5] = 13, [4] = 1, [1] = 4, [15] = 7, [7] = 8 }
+      if near_[base[1]] then other = { near_[base[1]] } end
+    end
+    local list, k = {}, r.int(1, 4)
+    for i = 1, 4 do list[i] = { 'wool', i == k and other[1] or base[1] } end
+    return { q = L.odd_one, board = 'purple', mode = 'odd', show = { kind = 'row', list = list }, right = k }
+  elseif lv == 2 then -- where is <colour>
+    local c = r.pick(COL)
+    local a, k = three(r, c, function() return r.pick(COL) end, function(v) return v[1] end)
+    local p = {}
+    for i, v in ipairs(a) do p[i] = { 'wool', v[1] } end
+    return { q = L.where_colour:format(c[2]), board = 'purple', show = { kind = 'none' }, ans = pics(p), right = k }
+  elseif lv == 3 then -- what colour is it
+    local c = r.pick(COL)
+    local a, k = three(r, c, function() return r.pick(COL) end, function(v) return v[1] end)
+    local ans = {}
+    for i, v in ipairs(a) do ans[i] = { t = v[2] } end
+    return { q = L.what_colour, board = 'purple', show = { kind = 'pics', pic = { 'wool', c[1] }, n = 1, big = true }, ans = ans, right = k, words = true }
+  elseif lv == 4 then -- mixing two paints
+    local mix = r.pick(L.mixes) -- { a, b, result } wool indexes
+    local a, k = three(r, mix[3], function() return r.pick(COL)[1] end)
+    local p = {}
+    for i, v in ipairs(a) do p[i] = { 'wool', v } end
+    return { q = L.mix, board = 'purple', show = { kind = 'plus', a = { 'wool', mix[1] }, b = { 'wool', mix[2] } }, ans = pics(p), right = k }
+  end
+  -- count the blocks of one colour among six
+  local c = r.pick(COL)
+  local list, n = {}, 0
+  for i = 1, 6 do
+    local same = r.int(1, 3) == 1
+    local o = same and c or r.pick(COL)
+    if o[1] == c[1] then n = n + 1 end
+    list[i] = { 'wool', o[1] }
+  end
+  local a, k = three(r, n, near(r, n, 0, 6, 2))
+  return { q = L.how_many_colour:format(c[2]), board = 'purple', show = { kind = 'row', list = list }, ans = texts(a), right = k }
+end
+
+function G.memory(r, lv, X)
+  local L = X.L
+  if lv == 4 or lv == 5 then -- what is missing: four pictures, then three of them
+    local cat = r.pick({ FOOD, ANIMALS, 3, 4 })
+    local list = {}
+    local seen = {}
+    local src = of_cat(X, cat)
+    while #list < 4 do local w = r.pick(src) if not seen[w.i] then seen[w.i] = true list[#list + 1] = lexpic(w) end end
+    local gone = r.int(1, 4)
+    local others = {}
+    for i, p in ipairs(list) do if i ~= gone then others[#others + 1] = p end end
+    local a, k = three(r, list[gone], function() return lexpic(r.pick(src)) end, function(p) return p[2] end)
+    return { q = L.remember, q_after = L.missing_pic, board = 'purple', mode = 'missing',
+      show = { kind = 'row', list = list, after = others, wait = lv == 4 and 45 or 30 }, ans = pics(a), right = k }
+  end
+  local pairs_ = ({ 2, 3, 3, 0, 0, 4 })[lv]
+  local cat = r.pick({ FOOD, ANIMALS, 3, 4, 11 })
+  local src = of_cat(X, cat)
+  local cards, seen = {}, {}
+  while #cards < 2 * pairs_ do
+    local w = r.pick(src)
+    if not seen[w.i] then seen[w.i] = true cards[#cards + 1] = lexpic(w) cards[#cards + 1] = lexpic(w) end
+  end
+  r.shuffle(cards)
+  return { q = L.pairs, board = 'purple', mode = 'pairs', show = { kind = 'cards', list = cards } }
+end
+
+-- the path to the flag on a 4 x 4 meadow: arrows move the hero; stones and water stop him
+function G.logic(r, lv, X)
+  local L = X.L
+  if lv == 4 or lv == 5 then -- odd one out by kind
+    local c1 = r.pick({ FOOD, ANIMALS, 3, 4, 11, 2 })
+    local c2
+    repeat c2 = r.pick({ FOOD, ANIMALS, 3, 4, 11, 2 }) until c2 ~= c1
+    local same = of_cat(X, c1)
+    local list, seen = {}, {}
+    while #list < 3 do local w = r.pick(same) if not seen[w.i] then seen[w.i] = true list[#list + 1] = lexpic(w) end end
+    local k = r.int(1, 4)
+    table.insert(list, k, lexpic(r.pick(of_cat(X, c2))))
+    return { q = L.odd_out, scene = 'meadow', mode = 'odd', show = { kind = 'row', list = list }, right = k }
+  end
+  local grid = {}
+  for i = 1, 16 do grid[i] = 'grass' end
+  local blocks = ({ 0, 2, 4, 0, 0, 5 })[lv]
+  -- a start and a flag far enough apart, and a free way between them (checked by search)
+  local start, goal
+  local function free_way()
+    local seen, q = { [start] = true }, { start }
+    while #q > 0 do
+      local c = table.remove(q, 1)
+      if c == goal then return true end
+      local x, y = (c - 1) % 4, (c - 1) // 4
+      for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+        local nx, ny = x + d[1], y + d[2]
+        local n = ny * 4 + nx + 1
+        if nx >= 0 and nx < 4 and ny >= 0 and ny < 4 and not seen[n] and grid[n] == 'grass' then seen[n] = true q[#q + 1] = n end
+      end
+    end
+  end
+  repeat
+    for i = 1, 16 do grid[i] = 'grass' end
+    start, goal = r.int(13, 16), r.int(1, 4)
+    if lv == 1 then goal = start - 12 + (r.int(0, 1) == 0 and 0 or (start % 4 == 0 and -1 or 1)) end
+    for _ = 1, blocks do
+      local b = r.int(1, 16)
+      if b ~= start and b ~= goal then grid[b] = (lv == 6 and r.int(1, 2) == 1) and 'water' or 'stone' end
+    end
+  until free_way()
+  return { q = L.to_flag, scene = 'meadow', mode = 'path', show = { kind = 'grid', grid = grid, start = start, goal = goal } }
+end
+
+-- relations over the lexicon (language-free: Polish keys of the lexicon)
+local REL = {
+  water = { yes = 'wieloryb rekin ośmiornica krab meduza rozgwiazda foka', no = 'słoń żyrafa lew tygrys zebra małpa jeż wiewiórka mysz kangur' },
+  fly = { yes = 'sowa orzeł łabędź kaczka gęś bocian motyl biedronka', no = 'słoń żyrafa lew krokodyl jeż ślimak mysz chomik' },
+  tree = { yes = 'gruszka śliwka wiśnia brzoskwinia pomarańcza cytryna mandarynka żołądź kasztan szyszka', no = 'ogórek marchewka cebula czosnek ziemniak kalafior sałata kapusta rzodkiewka brokuł' },
+  cold = { yes = 'śnieg bałwan sopel płatek śniegu lody', no = 'słońce wulkan plaża' },
+  sky = { yes = 'słońce księżyc gwiazda chmura tęcza kometa błyskawica', no = 'rzeka jezioro góra wyspa łąka jaskinia' },
+  sweet = { yes = 'czekolada cukierek lizak lody babeczka pączek truskawka banan', no = 'cebula czosnek ser kiełbaska ogórek frytki' },
+  music = { yes = 'bęben gitara skrzypce pianino trąbka flet harfa saksofon', no = 'młotek piła miotła lupa' },
+  wheels = { yes = 'samochód autobus rower traktor tramwaj pociąg hulajnoga karetka', no = 'statek żaglówka kajak samolot helikopter balon na ogrzane powietrze' },
+}
+local function rel_words2(X, s) -- multi-word keys: split by the lexicon itself
+  local t = {}
+  for _, w in ipairs(X.lex) do if (' ' .. s .. ' '):find(' ' .. w.pl .. ' ', 1, true) then t[#t + 1] = w end end
+  return t
+end
+function G.nature(r, lv, X)
+  local L = X.L
+  local keys = ({ { 'water', 'fly' }, { 'tree', 'sky' }, { 'cold', 'sweet' }, { 'wheels', 'music' }, { 'water', 'fly', 'tree', 'sky', 'cold', 'sweet', 'wheels', 'music' } })[math.min(lv, 5)]
+  if lv == 3 and r.int(1, 2) == 1 or lv == 6 and r.int(1, 2) == 1 then -- seasons and weather
+    local q = r.int(1, 4)
+    local a, k = three(r, q, function() return r.int(1, 4) end)
+    local ans = {}
+    for i, v in ipairs(a) do ans[i] = { p = { 'time', 4 + v } } end
+    return { q = L.season_q[q], scene = 'meadow', show = { kind = 'none' }, ans = ans, right = k }
+  end
+  local key = r.pick(keys)
+  local yes, no = rel_words2(X, REL[key].yes), rel_words2(X, REL[key].no)
+  if lv >= 5 then -- true or false
+    local truth = r.int(1, 2) == 1
+    local w = r.pick(truth and yes or no)
+    return { q = L.rel_tf[key]:format(X.up(w[X.lang])), scene = 'meadow', show = { kind = 'pics', pic = lexpic(w), n = 1, big = true },
+      ans = { { t = L.yes }, { t = L.no } }, right = truth and 1 or 2 }
+  end
+  local w = r.pick(yes)
+  local list = { w }
+  local seen = {}
+  while #list < 3 do local o = r.pick(no) if not seen[o.i] then seen[o.i] = true list[#list + 1] = o end end
+  r.shuffle(list)
+  local p, k = {}, 1
+  for i, o in ipairs(list) do p[i] = lexpic(o) if o == w then k = i end end
+  return { q = L.rel_q[key], scene = 'meadow', show = { kind = 'none' }, ans = pics(p), right = k }
+end
+
+function G.riddles(r, lv, X)
+  local L = X.L
+  local list = L.riddles -- { { 'słoń', 'clue', ... }, ... } (lexicon key, text clues; picture clues as clue indexes)
+  local rd = r.pick(list)
+  local w = X.lex.by[rd[1]]
+  local src = of_cat(X, w.cat)
+  local a, k = three(r, w, function() return r.pick(src) end, function(o) return o.i end)
+  local p = {}
+  for i, o in ipairs(a) do p[i] = lexpic(o) end
+  local n = math.min(#rd - 1, ({ 1, 2, 3, 3, 4, 4 })[lv])
+  local clues = {}
+  for i = 1, n do clues[i] = rd[i + 1] end
+  return { q = L.who, scene = 'meadow', show = { kind = 'lines', list = clues }, ans = pics(p), right = k }
+end
+
+-- feelings: the hero's eight faces (disgust instead of pride, owner 2026-12-18) and eight situations
+local SIT_EMO = { 1, 2, 3, 4, 1, 6, 1, 3 } -- present joy, lost toy sad, fallen tower anger, dark room fear, new friend joy, sleep tired, win joy, argument anger
+local OPP = { 2, 1, 7, 7, 7, 1, 3, 1 }
+function G.feelings(r, lv, X)
+  local L = X.L
+  local e = r.int(1, 8)
+  local function faces(a) local p = {} for i, v in ipairs(a) do p[i] = { 'emo', v } end return pics(p) end
+  local function names(a) local t = {} for i, v in ipairs(a) do t[i] = { t = L.emotion[v] } end return t end
+  local other = function() return r.int(1, 8) end
+  if lv == 1 or lv == 4 then
+    local a, k = three(r, e, other)
+    return { q = L.feels, board = 'purple', show = { kind = 'pics', pic = { 'emo', e }, n = 1, big = true }, ans = names(a), right = k, words = true }
+  elseif lv == 2 or lv == 5 then
+    local s = r.int(1, 8)
+    e = SIT_EMO[s]
+    local a, k = three(r, e, other)
+    return { q = L.feel_when, board = 'purple', show = { kind = 'pics', pic = { 'sit', s }, n = 1, big = true },
+      ans = lv == 2 and faces(a) or names(a), right = k, words = lv ~= 2 }
+  elseif lv == 3 then
+    local a, k = three(r, e, other)
+    return { q = L.who_feels:format(L.emotion[e]), board = 'purple', show = { kind = 'none' }, ans = faces(a), right = k }
+  end
+  local o = OPP[e]
+  local a, k = three(r, o, other)
+  return { q = L.opposite:format(L.emotion[e]), board = 'purple', show = { kind = 'none' }, ans = faces(a), right = k }
+end
+
+-- English words in the Polish version (owner 2026-12-18)
+function G.words(r, lv, X)
+  local L = X.L
+  local pool = {}
+  for _, w in ipairs(X.lex) do if #letters(w.en) <= 10 and not w.en:find(' ') then pool[#pool + 1] = w end end
+  local w = r.pick(pool)
+  local idk = function(o) return o.i end
+  if #L.en_numbers > 0 and (lv == 5 or lv == 6 and r.int(1, 2) == 1) then -- numbers and colours
+    local list = r.int(1, 2) == 1 and L.en_numbers or L.en_colours
+    local i = r.int(1, #list)
+    local a, k = three(r, list[i][2], function() return r.pick(list)[2] end)
+    return { q = L.in_english, board = 'purple', show = { kind = 'text', t = list[i][1] }, ans = texts(a), right = k, words = true }
+  end
+  local a, k = three(r, w, function() return r.pick(pool) end, idk)
+  if lv == 1 or lv == 3 then
+    local ans = {}
+    for i, o in ipairs(a) do ans[i] = { t = o.en:upper() } end
+    return { q = L.in_english, board = 'purple', show = { kind = 'pics', pic = lexpic(w), n = 1, big = true }, ans = ans, right = k, words = true }
+  elseif lv == 2 then
+    local p = {}
+    for i, o in ipairs(a) do p[i] = lexpic(o) end
+    return { q = L.find_it, board = 'purple', show = { kind = 'text', t = w.en:upper() }, ans = pics(p), right = k }
+  end
+  local ans = {}
+  for i, o in ipairs(a) do ans[i] = { t = X.up(o.pl) } end
+  return { q = L.in_polish, board = 'purple', show = { kind = 'text', t = w.en:upper() }, ans = ans, right = k, words = true }
+end
+M.G = G
+
+--- a round: five tasks of a game's level; the counter of the game-level moves on, so the next round
+--- differs (the seed and the counter make each task: the same save gives the same tasks)
+function M.round(a, g, lv, X)
+  local key = g .. lv
+  local n = a.n[key] or 0
+  a.n[key] = n + 1
+  local tasks = {}
+  local gi = 0
+  for i, id in ipairs(M.GAMES) do if id == g then gi = i end end
+  for t = 1, M.TASKS do
+    local r = rng(a.seed * 7919 % 1000003 + gi * 104729 % 1000003 + lv * 1299709 % 1000003 + n * 31 + t)
+    r.next() r.next()
+    local ok, task = pcall(G[g], r, lv, X)
+    tasks[t] = ok and task or G.count(r, 1, X)
+  end
+  return tasks
+end
+
+return M

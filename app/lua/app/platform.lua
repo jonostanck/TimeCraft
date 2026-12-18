@@ -52,10 +52,13 @@ local compact_strips = require('app.content.compact_strips')
 local variant = require('app.content.build_variant')
 P.SAVE_PREFIX = variant.save_prefix
 local function asset_path(name) return P.A .. (aliases[name] or name) .. variant.image_extension end
-function P.image(parent, x, y, name)
+--- zoom: an integer k draws the picture k times bigger, pixels kept (art stored at its own pixel size, ADR 0008;
+--- the band's probe 0.0.1 showed zoom 768 with antialias off and the pivot top left crisp)
+function P.image(parent, x, y, name, zoom)
   local cell = compact_strips[name]
   if cell then x = x % cell end
   local img = lvgl.Image(parent, { x = x, y = y, src = asset_path(name) })
+  if zoom and zoom ~= 1 then guard(function() img:set({ pivot = { x = 0, y = 0 }, antialias = false, zoom = 256 * zoom }) end) end
   if cell then state(img).compact_cell = cell end
   guard(function() img:clear_flag(lvgl.FLAG.CLICKABLE) end)
   return img

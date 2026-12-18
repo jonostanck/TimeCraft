@@ -47,6 +47,10 @@ function M.new(ctx)
   end
   local sections = {} -- the 17 the parent can switch off (settings never)
   for _, m in ipairs(Rules.menu) do if m.id ~= 'settings' then sections[#sections + 1] = m.id end end
+  table.insert(sections, 2, 'agames') -- AKADEMIA: WYBÓR GIER (owner 2026-12-18): a row opening the games' switches
+  local A = require('app.content.academy_' .. (loc.id or 'pl'))
+  local Academy = require('app.domain.academy')
+  local Index = require('app.content.academy_index')
   local function min(n) return string.format(L.min, n) end
   -- the screens' builders: B[name]() -> screen, paint(...)
   local B, cur, scr, paint = {}, nil, nil, nil
@@ -223,11 +227,12 @@ function M.new(ctx)
   for j = 1, 6 do
     local r = row(ct, 102 + (j - 1) * 48, 'f_row_42', function()
       local id = sections[(self.cpage - 1) * 6 + j]
-      if id then p.off[id] = not p.off[id] or nil ctx.persist() self:content() end
+      if id == 'agames' then self:agames() elseif id then p.off[id] = not p.off[id] or nil ctx.persist() self:content() end
     end)
     r.icon = P.image(r.box, 8, 7, 'mini_academy')
     r.name = label(r.box, 46, 21, '', 'left')
     r.sw = P.image(r.box, 138, 10, 'switch_on')
+    r.more = P.image(r.box, 170, 14, 'g_more')
     crows[j] = r
   end
   local cpager = K.pager(ct, 394, function(pg) self.cpage = pg self:content() end)
@@ -236,8 +241,11 @@ function M.new(ctx)
       local id = sections[(self.cpage - 1) * 6 + j]
       P.visible(r.box, id ~= nil)
       if id then
-        P.src(r.icon, 'mini_' .. id)
-        r.name:set(loc.tiles[id])
+        local ag = id == 'agames'
+        P.src(r.icon, ag and 'mini_academy' or 'mini_' .. id)
+        r.name:set(ag and A.choose_games or loc.tiles[id])
+        P.visible(r.sw, not ag)
+        P.visible(r.more, ag)
         P.src(r.sw, p.off[id] and 'switch_off' or 'switch_on')
       end
     end
@@ -245,6 +253,37 @@ function M.new(ctx)
   end
   end
   function self:content() go('content') end
+  -- AKADEMIA: WYBÓR GIER: the 16 games, 6 a page, each with its switch (p.aoff)
+  self.apage = 1
+  function B.agames()
+  local ag = screen('p_content_h', A.parent_games, function() self:content() end)
+  local rows = {}
+  for j = 1, 6 do
+    local r = row(ag, 102 + (j - 1) * 48, 'f_row_42', function()
+      local id = Academy.GAMES[(self.apage - 1) * 6 + j]
+      if id then p.aoff = p.aoff or {} p.aoff[id] = not p.aoff[id] or nil ctx.persist() self:agames() end
+    end)
+    local c = P.box(r.box, 6, 3, 36, 36)
+    r.icon = P.image(c, 0, 0, 'a_mini', 2)
+    r.name = label(r.box, 46, 21, '', 'left')
+    r.sw = P.image(r.box, 138, 10, 'switch_on')
+    rows[j] = r
+  end
+  local pg = K.pager(ag, 394, function(n) self.apage = n self:agames() end)
+  return ag, function()
+    for j, r in ipairs(rows) do
+      local id = Academy.GAMES[(self.apage - 1) * 6 + j]
+      P.visible(r.box, id ~= nil)
+      if id then
+        P.move(r.icon, -(Index.game[id] or 0) * 36, 0)
+        r.name:set(A.game[id])
+        P.src(r.sw, p.aoff and p.aoff[id] and 'switch_off' or 'switch_on')
+      end
+    end
+    pg.set(self.apage, (#Academy.GAMES + 5) // 6)
+  end
+  end
+  function self:agames() go('agames') end
 
   -- ---- POSTĘPY: play time, then 6 counters a page; for a period chosen with the arrows by the period's
   -- name (owner 2026-12-17): today, the last 7 days, this month, this year, from the start
@@ -373,7 +412,13 @@ function M.new(ctx)
   end
   local acCity = arow(1, L.city, function() self:continents() end)
   arow(2, L.lock, function() ask('old') end).sub:set(L.lock_sub)
-  local reset = arow(3, L.reset, function()
+  -- WIEK DZIECKA (owner 2026-12-18): a tap moves to the next age band; it sets where the games start
+  local age = arow(3, A.age, function()
+    p.age = (p.age or 2) % #Academy.AGES + 1
+    ctx.persist()
+    self:account()
+  end)
+  local reset = arow(4, L.reset, function()
     again = again + 1
     if again < 3 then self:account() return end
     local fresh = Game.new_state(P.now())
@@ -388,6 +433,7 @@ function M.new(ctx)
     city = state.place
     local c, pl = city_of(city or Clock.guess(Places, P.std_zone(), loc.place))
     if pl then acCity.sub:set(place_name(pl)) cont = c end
+    age.sub:set(A.ages[p.age or 2])
     reset.sub:set(again > 0 and string.format(L.again, 3 - again) or '')
     again = again % 3
   end

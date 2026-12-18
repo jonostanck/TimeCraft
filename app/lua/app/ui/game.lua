@@ -13,6 +13,7 @@ local Widgets = require('app.ui.widgets')
 local WorkshopUI = require('app.ui.workshop')
 local HeroUI = require('app.ui.hero')
 local WorldsUI = require('app.ui.worlds')
+local AcademyUI = require('app.ui.academy')
 local ParentUI = require('app.ui.parent')
 local Parent = require('app.domain.parent')
 local Figure = require('app.ui.hero_figure')
@@ -193,6 +194,7 @@ function M.new(P, assets, text, big, loc, opts)
   self.workshop = WorkshopUI.new(ctx)
   self.hero = HeroUI.new(ctx)
   self.worlds = WorldsUI.new(ctx)
+  self.academy = AcademyUI.new(ctx)
   -- the parent panel: only its shown screen exists (app.ui.parent); exit: where its BACK goes
   self.parent = ParentUI.new(ctx)
   function self:open_parent(exit, pass)
@@ -215,7 +217,7 @@ function M.new(P, assets, text, big, loc, opts)
 
   -- what each tile opens (the others come with their parts of the plan, GAME_RULES 18)
   local opens = { mine = function() self:show_mine() end, workshop = function() self.workshop:open() end,
-    backpack = function() self:show_bag() end, hero = function() self.hero:open() end, worlds = function() self.worlds:open() end,
+    academy = function() self.academy:open() end, backpack = function() self:show_bag() end, hero = function() self.hero:open() end, worlds = function() self.worlds:open() end,
     settings = function() self:open_parent(function() self:show_hub() end) end }
   plaque(hub, 420, loc.back, function() self:close() end)
   -- (over everything of the hub) a locked tile's window (owner): a tap anywhere closes it

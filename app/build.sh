@@ -37,6 +37,8 @@ fi
 echo "return { image_extension = '.$ASSET_FORMAT', save_prefix = '$SAVE_PREFIX'}" > "$GEN/build_variant.lua"
 cp app/placeholders/swing.lua "$GEN/"
 python3 -I tools/placeholders.py app/placeholders/assets.lua "$PNG"
+# AKADEMIA art (GPT package v6, art/source/academy): strips, frames, the clock hands, the lexicon
+python3 -I tools/academy_art.py art/source/academy "$PNG" "$GEN/academy_index.lua" "$GEN/academy_words.lua"
 # date: only the characters it can show (the PL and EN short weekday and month names, digits, ", ")
 DATE_CHARS=$(lua5.4 -e "local s = {} for _, l in ipairs { 'pl', 'en' } do local t = dofile('app/lua/app/content/locale_' .. l .. '.lua')
   for _, k in ipairs { 'weekday_short', 'month_short' } do for _, w in ipairs(t[k]) do for _, c in utf8.codes(w) do s[utf8.char(c)] = true end end end end
@@ -50,7 +52,7 @@ ICONS=$(lua5.4 -e "package.path='app/lua/?.lua;'..package.path for _, id in ipai
 python3 -I tools/item_names.py "$GEN" $ICONS
 # the Jersey fonts carry every capital the package's texts show (locale, cities, item names): a new language's
 # letters come in by themselves
-TEXT_CHARS=$(lua5.4 tools/text_strings.lua app/lua/app/content/locale_pl.lua app/lua/app/content/places.lua "$GEN/names_pl.lua" |
+TEXT_CHARS=$(lua5.4 tools/text_strings.lua app/lua/app/content/locale_pl.lua app/lua/app/content/places.lua "$GEN/names_pl.lua" app/lua/app/content/academy_pl.lua "$GEN/academy_words.lua" |
   python3 -I tools/font_chars.py art/font/ttf/Jersey10-Regular.ttf "$GEN/upper.lua")
 python3 -I tools/ttf2sprites.py --chars="$TEXT_CHARS" art/font/ttf/Jersey10-Regular.ttf 18.6667 1 font "$GEN" FFF8EC 1A1410 >/dev/null
 python3 -I tools/ttf2sprites.py --chars="$TEXT_CHARS" art/font/ttf/Jersey20-Regular.ttf 34 1 font_big "$GEN" FFF8EC 1A1410 >/dev/null
@@ -100,7 +102,7 @@ lua5.4 tools/bundle.lua $OUT/main.lua app/lua/main.lua \
   app.platform=$M/platform.lua app.domain.clock=$M/domain/clock.lua \
   app.content.locale_pl=$M/content/locale_pl.lua app.content.asset_aliases=$GEN/asset_aliases.lua app.content.compact_strips=$GEN/compact_strips.lua app.content.build_variant=$GEN/build_variant.lua \
   app.domain.appearance=$M/domain/appearance.lua app.content.assets=$GEN/assets.lua app.content.layout=$M/content/layout_$VARIANT.lua \
-  app.content.font=$GEN/font.lua app.content.font_big=$GEN/font_big.lua app.content.hero_bands=art/sprites/hero/hero_bands.lua app.content.font_date=$GEN/font_date.lua app.content.font_steps=$GEN/font_steps.lua app.content.names_pl=$GEN/names_pl.lua app.content.upper=$GEN/upper.lua app.content.trim=$GEN/trim.lua app.content.rules=$M/content/rules.lua app.content.places=$M/content/places.lua app.content.wf_bands=art/sprites/hero/wf_bands.lua app.content.face_bands=art/sprites/hero/face_bands.lua app.content.swing=$GEN/swing.lua \
+  app.content.font=$GEN/font.lua app.content.font_big=$GEN/font_big.lua app.content.hero_bands=art/sprites/hero/hero_bands.lua app.content.font_date=$GEN/font_date.lua app.content.font_steps=$GEN/font_steps.lua app.content.names_pl=$GEN/names_pl.lua app.content.upper=$GEN/upper.lua app.content.trim=$GEN/trim.lua app.content.academy_index=$GEN/academy_index.lua app.content.academy_words=$GEN/academy_words.lua app.content.academy_pl=$M/content/academy_pl.lua app.domain.academy=$M/domain/academy.lua app.ui.academy=$M/ui/academy.lua app.content.rules=$M/content/rules.lua app.content.places=$M/content/places.lua app.content.wf_bands=art/sprites/hero/wf_bands.lua app.content.face_bands=art/sprites/hero/face_bands.lua app.content.swing=$GEN/swing.lua \
   app.ui.pixeltext=$M/ui/pixeltext.lua app.ui.watchface=$M/ui/watchface.lua \
   app.content.mine_blocks=$M/content/mine_blocks.lua app.domain.mine=$M/domain/mine.lua app.domain.gate=$M/domain/gate.lua \
   app.domain.save=$M/domain/save.lua app.domain.game=$M/domain/game.lua app.domain.workshop=$M/domain/workshop.lua app.ui.widgets=$M/ui/widgets.lua app.ui.workshop=$M/ui/workshop.lua \
@@ -114,8 +116,9 @@ lua5.4 tests/appearance_test.lua
 lua5.4 tests/game_test.lua
 lua5.4 tests/face_smoke.lua $OUT/main.lua
 lua5.4 tests/sim_smoke.lua $OUT/main.lua
+lua5.4 tests/academy_smoke.lua $OUT/main.lua
 lua5.4 tests/int32_lint.lua $OUT/main.lua
-for r in "day 12 48 320" "dusk 15 36 320" "night 21 37 320" "morning 9 10 320" "hub 12 48 10 hub" "hub2 12 48 10 hub2" "hub3 12 48 10 hub3" "hublock 12 48 10 hublock" "hublock2 12 48 10 hublock2" "mine 12 48 10 mine" "bag 12 48 10 bag" "rest 12 48 10 rest" "restpause 12 48 10 restpause" "restpause2 12 48 10 restpause2" "sum 12 48 10 sum" "workshop 12 48 10 workshop" "craft 12 48 10 craft" "repair 12 48 10 repair" "hero 12 48 10 hero" "picker 12 48 10 picker" "bag2 12 48 10 bag2" "facerest 12 48 320 facerest" "worlds 12 48 10 worlds" "worlds2 12 48 10 worlds2" "daysleep 12 48 320 daysleep" "nightawake 21 37 320 nightawake" "p_pin 12 48 10 p_pin" "p_panel 12 48 10 p_panel" "p_time 12 48 10 p_time" "p_sleep 12 48 10 p_sleep" "p_pause 12 48 10 p_pause" "p_content 12 48 10 p_content" "p_content2 12 48 10 p_content2" "p_progress 12 48 10 p_progress" "p_progress2 12 48 10 p_progress2" "p_account 12 48 10 p_account" "p_continents 12 48 10 p_continents" "p_continents2 12 48 10 p_continents2"; do
+for r in "day 12 48 320" "dusk 15 36 320" "night 21 37 320" "morning 9 10 320" "hub 12 48 10 hub" "hub2 12 48 10 hub2" "hub3 12 48 10 hub3" "hublock 12 48 10 hublock" "hublock2 12 48 10 hublock2" "mine 12 48 10 mine" "bag 12 48 10 bag" "rest 12 48 10 rest" "restpause 12 48 10 restpause" "restpause2 12 48 10 restpause2" "sum 12 48 10 sum" "workshop 12 48 10 workshop" "craft 12 48 10 craft" "repair 12 48 10 repair" "hero 12 48 10 hero" "picker 12 48 10 picker" "bag2 12 48 10 bag2" "facerest 12 48 320 facerest" "worlds 12 48 10 worlds" "worlds2 12 48 10 worlds2" "daysleep 12 48 320 daysleep" "nightawake 21 37 320 nightawake" "p_pin 12 48 10 p_pin" "p_panel 12 48 10 p_panel" "p_time 12 48 10 p_time" "p_sleep 12 48 10 p_sleep" "p_pause 12 48 10 p_pause" "p_content 12 48 10 p_content" "p_content2 12 48 10 p_content2" "p_progress 12 48 10 p_progress" "p_progress2 12 48 10 p_progress2" "p_account 12 48 10 p_account" "p_continents 12 48 10 p_continents" "p_continents2 12 48 10 p_continents2" "p_agames 12 48 10 p_agames" "ac_list 12 48 10 ac_list" "ac_levels 12 48 10 ac_levels" "ac_count 12 48 10 ac_count_1" "ac_clock 12 48 10 ac_clock_2" "ac_letters 12 48 10 ac_letters_2" "ac_feelings 12 48 10 ac_feelings_1" "ac_memory 12 48 10 ac_memory_2" "ac_logic 12 48 10 ac_logic_2" "ac_nature 12 48 10 ac_nature_1" "ac_done 12 48 10 ac_done"; do
   set -- $r
   lua5.4 tests/face_render.lua $OUT/main.lua $B/$1.txt $2 $3 $4 ${5:--} ${6:-}
   $T render $B/$1.txt $PNG $B/render_$1.png

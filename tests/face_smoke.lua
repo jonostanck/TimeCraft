@@ -241,7 +241,7 @@ do
   end
   tap(106, 174 + 32) -- TREŚCI
   check(game.current == pu:shown(), 'content')
-  tap(60, 102 + 3 * 48 + 21) -- the fishing switch
+  tap(60, 102 + 4 * 48 + 21) -- the fishing switch (AKADEMIA: WYBÓR GIER is the second row)
   check(st.parent.off.fishing, 'fishing switched off')
   tap(106, 460) tap(106, 460)
   check(game.current == game.ui.hub, 'back to the menu')

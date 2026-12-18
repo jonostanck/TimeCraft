@@ -123,11 +123,13 @@ function draw() {
       ctx.beginPath(); ctx.rect(c[0], c[1], c[2] - c[0], c[3] - c[1]); ctx.clip();
       ctx.globalAlpha = opa / 255; ctx.fillStyle = '#' + f[5];
       ctx.beginPath(); if (r > 0 && ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fill();
-    } else if (f[0] === 'img') {
+    } else if (f[0] === 'img' || f[0] === 'zimg') {
+      const z = f[0] === 'zimg' ? +f.pop() : 1;
       const name = f[3].replace(/^.*\//, '').replace(/\.(bin|png)$/, ''), im = imgs[name], c = f.slice(5, 9).map(Number);
       if (im) {
         ctx.beginPath(); ctx.rect(c[0], c[1], c[2] - c[0], c[3] - c[1]); ctx.clip();
-        ctx.globalAlpha = +f[4] / 255; ctx.drawImage(f.length > 10 ? tinted(name, im, f[9], +f[10]) : im, +f[1], +f[2]);
+        ctx.globalAlpha = +f[4] / 255; const src = f.length > 10 ? tinted(name, im, f[9], +f[10]) : im;
+        ctx.imageSmoothingEnabled = false; ctx.drawImage(src, +f[1], +f[2], src.width * z, src.height * z);
       }
     }
     ctx.restore();

@@ -107,6 +107,18 @@ elseif hub and hub ~= '-' then
     for _, id in ipairs(set) do G.equip(g.state, require('app.content.mine_blocks').armor[id].slot, id) end
     g.hero:open()
     if hub == 'picker' then g.hero:pick('helmet') end
+  elseif hub:match('^ac_') then -- AKADEMIA: ac_list, ac_levels, ac_<game>_<level>[_<task>] (a task), ac_done
+    local ac = g.academy
+    ac:open()
+    local what, lv, n = hub:match('^ac_(%a+)_?(%d*)_?(%d*)$')
+    if what == 'levels' then ac:levels_of('count')
+    elseif what == 'done' then ac.game, ac.level, ac.right = 'math', 1, 5 ac:finish()
+    elseif what ~= 'list' then
+      g.state.parent.age = 4
+      ac.game = what
+      ac:start(tonumber(lv))
+      for _ = 2, tonumber(n) or 1 do ac.wait = nil ac:next_task() end
+    end
   elseif hub:match('^worlds') then -- level 4 (the board's): the plains home, the forest open; worlds2: page 2, a locked world's window
     require('app.domain.game').ALL_WORLDS_OPEN = false
     g.state.xp, g.state.world = 250, 'plains'

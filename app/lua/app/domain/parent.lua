@@ -24,6 +24,9 @@ function M.check(p)
   for _, k in ipairs({ 'fails', 'wait', 'limit' }) do if math.type(p[k]) ~= 'integer' then p[k] = 0 end end
   if math.type(p.pause) ~= 'integer' then p.pause = nil end
   p.months, p.years = type(p.months) == 'table' and p.months or {}, type(p.years) == 'table' and p.years or {}
+  -- AKADEMIA (owner 2026-12-18): the child's age band (1-4: 4-5, 6, 7-8, 9-10 years; unset: 6) and the games off
+  if math.type(p.age) ~= 'integer' or p.age < 1 or p.age > 4 then p.age = nil end
+  if type(p.aoff) ~= 'table' then p.aoff = nil end
   if type(p.sleep) ~= 'table' or math.type(p.sleep[1]) ~= 'integer' or math.type(p.sleep[2]) ~= 'integer' then p.sleep = { 1200, 420 } end
   return p
 end

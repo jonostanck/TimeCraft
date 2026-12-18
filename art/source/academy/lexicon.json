@@ -1,0 +1,4086 @@
+[
+  {
+    "id": 1,
+    "name": "Dom i kuchnia / Home and kitchen",
+    "entries": [
+      {
+        "id": "lex_001",
+        "index": 1,
+        "category_index": 1,
+        "pl": "krzesło",
+        "en": "chair",
+        "asset": "lexicon/lex_001"
+      },
+      {
+        "id": "lex_002",
+        "index": 2,
+        "category_index": 2,
+        "pl": "kanapa",
+        "en": "sofa",
+        "asset": "lexicon/lex_002"
+      },
+      {
+        "id": "lex_003",
+        "index": 3,
+        "category_index": 3,
+        "pl": "fotel",
+        "en": "armchair",
+        "asset": "lexicon/lex_003"
+      },
+      {
+        "id": "lex_004",
+        "index": 4,
+        "category_index": 4,
+        "pl": "szafa",
+        "en": "wardrobe",
+        "asset": "lexicon/lex_004"
+      },
+      {
+        "id": "lex_005",
+        "index": 5,
+        "category_index": 5,
+        "pl": "półka",
+        "en": "shelf",
+        "asset": "lexicon/lex_005"
+      },
+      {
+        "id": "lex_006",
+        "index": 6,
+        "category_index": 6,
+        "pl": "lustro",
+        "en": "mirror",
+        "asset": "lexicon/lex_006"
+      },
+      {
+        "id": "lex_007",
+        "index": 7,
+        "category_index": 7,
+        "pl": "poduszka",
+        "en": "pillow",
+        "asset": "lexicon/lex_007"
+      },
+      {
+        "id": "lex_008",
+        "index": 8,
+        "category_index": 8,
+        "pl": "koc",
+        "en": "blanket",
+        "asset": "lexicon/lex_008"
+      },
+      {
+        "id": "lex_009",
+        "index": 9,
+        "category_index": 9,
+        "pl": "dywanik",
+        "en": "rug",
+        "asset": "lexicon/lex_009"
+      },
+      {
+        "id": "lex_010",
+        "index": 10,
+        "category_index": 10,
+        "pl": "zasłona",
+        "en": "curtain",
+        "asset": "lexicon/lex_010"
+      },
+      {
+        "id": "lex_011",
+        "index": 11,
+        "category_index": 11,
+        "pl": "kran",
+        "en": "tap (faucet)",
+        "asset": "lexicon/lex_011"
+      },
+      {
+        "id": "lex_012",
+        "index": 12,
+        "category_index": 12,
+        "pl": "wanna",
+        "en": "bath",
+        "asset": "lexicon/lex_012"
+      },
+      {
+        "id": "lex_013",
+        "index": 13,
+        "category_index": 13,
+        "pl": "prysznic",
+        "en": "shower",
+        "asset": "lexicon/lex_013"
+      },
+      {
+        "id": "lex_014",
+        "index": 14,
+        "category_index": 14,
+        "pl": "umywalka",
+        "en": "sink",
+        "asset": "lexicon/lex_014"
+      },
+      {
+        "id": "lex_015",
+        "index": 15,
+        "category_index": 15,
+        "pl": "mydło",
+        "en": "soap",
+        "asset": "lexicon/lex_015"
+      },
+      {
+        "id": "lex_016",
+        "index": 16,
+        "category_index": 16,
+        "pl": "ręcznik",
+        "en": "towel",
+        "asset": "lexicon/lex_016"
+      },
+      {
+        "id": "lex_017",
+        "index": 17,
+        "category_index": 17,
+        "pl": "szczoteczka",
+        "en": "toothbrush",
+        "asset": "lexicon/lex_017"
+      },
+      {
+        "id": "lex_018",
+        "index": 18,
+        "category_index": 18,
+        "pl": "pasta do zębów",
+        "en": "toothpaste",
+        "asset": "lexicon/lex_018"
+      },
+      {
+        "id": "lex_019",
+        "index": 19,
+        "category_index": 19,
+        "pl": "grzebień",
+        "en": "comb",
+        "asset": "lexicon/lex_019"
+      },
+      {
+        "id": "lex_020",
+        "index": 20,
+        "category_index": 20,
+        "pl": "szczotka do włosów",
+        "en": "hairbrush",
+        "asset": "lexicon/lex_020"
+      },
+      {
+        "id": "lex_021",
+        "index": 21,
+        "category_index": 21,
+        "pl": "lodówka",
+        "en": "fridge",
+        "asset": "lexicon/lex_021"
+      },
+      {
+        "id": "lex_022",
+        "index": 22,
+        "category_index": 22,
+        "pl": "kuchenka",
+        "en": "cooker (stove)",
+        "asset": "lexicon/lex_022"
+      },
+      {
+        "id": "lex_023",
+        "index": 23,
+        "category_index": 23,
+        "pl": "piekarnik",
+        "en": "oven",
+        "asset": "lexicon/lex_023"
+      },
+      {
+        "id": "lex_024",
+        "index": 24,
+        "category_index": 24,
+        "pl": "czajnik",
+        "en": "kettle",
+        "asset": "lexicon/lex_024"
+      },
+      {
+        "id": "lex_025",
+        "index": 25,
+        "category_index": 25,
+        "pl": "kubek",
+        "en": "mug",
+        "asset": "lexicon/lex_025"
+      },
+      {
+        "id": "lex_026",
+        "index": 26,
+        "category_index": 26,
+        "pl": "filiżanka",
+        "en": "cup",
+        "asset": "lexicon/lex_026"
+      },
+      {
+        "id": "lex_027",
+        "index": 27,
+        "category_index": 27,
+        "pl": "talerz",
+        "en": "plate",
+        "asset": "lexicon/lex_027"
+      },
+      {
+        "id": "lex_028",
+        "index": 28,
+        "category_index": 28,
+        "pl": "widelec",
+        "en": "fork",
+        "asset": "lexicon/lex_028"
+      },
+      {
+        "id": "lex_029",
+        "index": 29,
+        "category_index": 29,
+        "pl": "łyżka",
+        "en": "spoon",
+        "asset": "lexicon/lex_029"
+      },
+      {
+        "id": "lex_030",
+        "index": 30,
+        "category_index": 30,
+        "pl": "patelnia",
+        "en": "frying pan",
+        "asset": "lexicon/lex_030"
+      },
+      {
+        "id": "lex_031",
+        "index": 31,
+        "category_index": 31,
+        "pl": "chochla",
+        "en": "ladle",
+        "asset": "lexicon/lex_031"
+      },
+      {
+        "id": "lex_032",
+        "index": 32,
+        "category_index": 32,
+        "pl": "słoik",
+        "en": "jar",
+        "asset": "lexicon/lex_032"
+      },
+      {
+        "id": "lex_033",
+        "index": 33,
+        "category_index": 33,
+        "pl": "dzbanek",
+        "en": "jug",
+        "asset": "lexicon/lex_033"
+      },
+      {
+        "id": "lex_034",
+        "index": 34,
+        "category_index": 34,
+        "pl": "toster",
+        "en": "toaster",
+        "asset": "lexicon/lex_034"
+      },
+      {
+        "id": "lex_035",
+        "index": 35,
+        "category_index": 35,
+        "pl": "mikser",
+        "en": "mixer",
+        "asset": "lexicon/lex_035"
+      },
+      {
+        "id": "lex_036",
+        "index": 36,
+        "category_index": 36,
+        "pl": "zmywarka",
+        "en": "dishwasher",
+        "asset": "lexicon/lex_036"
+      },
+      {
+        "id": "lex_037",
+        "index": 37,
+        "category_index": 37,
+        "pl": "pralka",
+        "en": "washing machine",
+        "asset": "lexicon/lex_037"
+      },
+      {
+        "id": "lex_038",
+        "index": 38,
+        "category_index": 38,
+        "pl": "odkurzacz",
+        "en": "vacuum cleaner",
+        "asset": "lexicon/lex_038"
+      },
+      {
+        "id": "lex_039",
+        "index": 39,
+        "category_index": 39,
+        "pl": "miotła",
+        "en": "broom",
+        "asset": "lexicon/lex_039"
+      },
+      {
+        "id": "lex_040",
+        "index": 40,
+        "category_index": 40,
+        "pl": "szufelka",
+        "en": "dustpan",
+        "asset": "lexicon/lex_040"
+      },
+      {
+        "id": "lex_041",
+        "index": 41,
+        "category_index": 41,
+        "pl": "kosz na śmieci",
+        "en": "bin (trash can)",
+        "asset": "lexicon/lex_041"
+      },
+      {
+        "id": "lex_042",
+        "index": 42,
+        "category_index": 42,
+        "pl": "telewizor",
+        "en": "TV",
+        "asset": "lexicon/lex_042"
+      },
+      {
+        "id": "lex_043",
+        "index": 43,
+        "category_index": 43,
+        "pl": "pilot",
+        "en": "remote",
+        "asset": "lexicon/lex_043"
+      },
+      {
+        "id": "lex_044",
+        "index": 44,
+        "category_index": 44,
+        "pl": "radio",
+        "en": "radio",
+        "asset": "lexicon/lex_044"
+      },
+      {
+        "id": "lex_045",
+        "index": 45,
+        "category_index": 45,
+        "pl": "telefon",
+        "en": "phone",
+        "asset": "lexicon/lex_045"
+      },
+      {
+        "id": "lex_046",
+        "index": 46,
+        "category_index": 46,
+        "pl": "komputer",
+        "en": "computer",
+        "asset": "lexicon/lex_046"
+      },
+      {
+        "id": "lex_047",
+        "index": 47,
+        "category_index": 47,
+        "pl": "wentylator",
+        "en": "fan",
+        "asset": "lexicon/lex_047"
+      },
+      {
+        "id": "lex_048",
+        "index": 48,
+        "category_index": 48,
+        "pl": "kaloryfer",
+        "en": "radiator",
+        "asset": "lexicon/lex_048"
+      },
+      {
+        "id": "lex_049",
+        "index": 49,
+        "category_index": 49,
+        "pl": "gniazdko",
+        "en": "socket",
+        "asset": "lexicon/lex_049"
+      },
+      {
+        "id": "lex_050",
+        "index": 50,
+        "category_index": 50,
+        "pl": "żarówka",
+        "en": "light bulb",
+        "asset": "lexicon/lex_050"
+      },
+      {
+        "id": "lex_051",
+        "index": 51,
+        "category_index": 51,
+        "pl": "akwarium",
+        "en": "fish tank",
+        "asset": "lexicon/lex_051"
+      },
+      {
+        "id": "lex_052",
+        "index": 52,
+        "category_index": 52,
+        "pl": "serwetka",
+        "en": "napkin",
+        "asset": "lexicon/lex_052"
+      },
+      {
+        "id": "lex_053",
+        "index": 53,
+        "category_index": 53,
+        "pl": "fartuch",
+        "en": "apron",
+        "asset": "lexicon/lex_053"
+      },
+      {
+        "id": "lex_054",
+        "index": 54,
+        "category_index": 54,
+        "pl": "rękawica kuchenna",
+        "en": "oven glove",
+        "asset": "lexicon/lex_054"
+      },
+      {
+        "id": "lex_055",
+        "index": 55,
+        "category_index": 55,
+        "pl": "sól",
+        "en": "salt",
+        "asset": "lexicon/lex_055"
+      },
+      {
+        "id": "lex_056",
+        "index": 56,
+        "category_index": 56,
+        "pl": "kołyska",
+        "en": "cradle",
+        "asset": "lexicon/lex_056"
+      },
+      {
+        "id": "lex_057",
+        "index": 57,
+        "category_index": 57,
+        "pl": "wieszak",
+        "en": "hanger",
+        "asset": "lexicon/lex_057"
+      },
+      {
+        "id": "lex_058",
+        "index": 58,
+        "category_index": 58,
+        "pl": "szuflada",
+        "en": "drawer",
+        "asset": "lexicon/lex_058"
+      },
+      {
+        "id": "lex_059",
+        "index": 59,
+        "category_index": 59,
+        "pl": "tablet",
+        "en": "tablet",
+        "asset": "lexicon/lex_059"
+      },
+      {
+        "id": "lex_060",
+        "index": 60,
+        "category_index": 60,
+        "pl": "gąbka",
+        "en": "sponge",
+        "asset": "lexicon/lex_060"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Ubrania / Clothes",
+    "entries": [
+      {
+        "id": "lex_061",
+        "index": 61,
+        "category_index": 1,
+        "pl": "koszulka",
+        "en": "T-shirt",
+        "asset": "lexicon/lex_061"
+      },
+      {
+        "id": "lex_062",
+        "index": 62,
+        "category_index": 2,
+        "pl": "koszula",
+        "en": "shirt",
+        "asset": "lexicon/lex_062"
+      },
+      {
+        "id": "lex_063",
+        "index": 63,
+        "category_index": 3,
+        "pl": "sweter",
+        "en": "jumper (sweater)",
+        "asset": "lexicon/lex_063"
+      },
+      {
+        "id": "lex_064",
+        "index": 64,
+        "category_index": 4,
+        "pl": "bluza",
+        "en": "hoodie",
+        "asset": "lexicon/lex_064"
+      },
+      {
+        "id": "lex_065",
+        "index": 65,
+        "category_index": 5,
+        "pl": "kurtka",
+        "en": "jacket",
+        "asset": "lexicon/lex_065"
+      },
+      {
+        "id": "lex_066",
+        "index": 66,
+        "category_index": 6,
+        "pl": "płaszcz",
+        "en": "coat",
+        "asset": "lexicon/lex_066"
+      },
+      {
+        "id": "lex_067",
+        "index": 67,
+        "category_index": 7,
+        "pl": "sukienka",
+        "en": "dress",
+        "asset": "lexicon/lex_067"
+      },
+      {
+        "id": "lex_068",
+        "index": 68,
+        "category_index": 8,
+        "pl": "spódnica",
+        "en": "skirt",
+        "asset": "lexicon/lex_068"
+      },
+      {
+        "id": "lex_069",
+        "index": 69,
+        "category_index": 9,
+        "pl": "dżinsy",
+        "en": "jeans",
+        "asset": "lexicon/lex_069"
+      },
+      {
+        "id": "lex_070",
+        "index": 70,
+        "category_index": 10,
+        "pl": "szorty",
+        "en": "shorts",
+        "asset": "lexicon/lex_070"
+      },
+      {
+        "id": "lex_071",
+        "index": 71,
+        "category_index": 11,
+        "pl": "piżama",
+        "en": "pyjamas",
+        "asset": "lexicon/lex_071"
+      },
+      {
+        "id": "lex_072",
+        "index": 72,
+        "category_index": 12,
+        "pl": "skarpetki",
+        "en": "socks",
+        "asset": "lexicon/lex_072"
+      },
+      {
+        "id": "lex_073",
+        "index": 73,
+        "category_index": 13,
+        "pl": "rajstopy",
+        "en": "tights",
+        "asset": "lexicon/lex_073"
+      },
+      {
+        "id": "lex_074",
+        "index": 74,
+        "category_index": 14,
+        "pl": "czapka",
+        "en": "hat",
+        "asset": "lexicon/lex_074"
+      },
+      {
+        "id": "lex_075",
+        "index": 75,
+        "category_index": 15,
+        "pl": "kapelusz",
+        "en": "sun hat",
+        "asset": "lexicon/lex_075"
+      },
+      {
+        "id": "lex_076",
+        "index": 76,
+        "category_index": 16,
+        "pl": "czapka z daszkiem",
+        "en": "cap",
+        "asset": "lexicon/lex_076"
+      },
+      {
+        "id": "lex_077",
+        "index": 77,
+        "category_index": 17,
+        "pl": "szalik",
+        "en": "scarf",
+        "asset": "lexicon/lex_077"
+      },
+      {
+        "id": "lex_078",
+        "index": 78,
+        "category_index": 18,
+        "pl": "rękawiczki",
+        "en": "gloves",
+        "asset": "lexicon/lex_078"
+      },
+      {
+        "id": "lex_079",
+        "index": 79,
+        "category_index": 19,
+        "pl": "rękawiczki z jednym palcem",
+        "en": "mittens",
+        "asset": "lexicon/lex_079"
+      },
+      {
+        "id": "lex_080",
+        "index": 80,
+        "category_index": 20,
+        "pl": "buty",
+        "en": "shoes",
+        "asset": "lexicon/lex_080"
+      },
+      {
+        "id": "lex_081",
+        "index": 81,
+        "category_index": 21,
+        "pl": "kalosze",
+        "en": "wellies (rain boots)",
+        "asset": "lexicon/lex_081"
+      },
+      {
+        "id": "lex_082",
+        "index": 82,
+        "category_index": 22,
+        "pl": "sandały",
+        "en": "sandals",
+        "asset": "lexicon/lex_082"
+      },
+      {
+        "id": "lex_083",
+        "index": 83,
+        "category_index": 23,
+        "pl": "kapcie",
+        "en": "slippers",
+        "asset": "lexicon/lex_083"
+      },
+      {
+        "id": "lex_084",
+        "index": 84,
+        "category_index": 24,
+        "pl": "trampki",
+        "en": "trainers (sneakers)",
+        "asset": "lexicon/lex_084"
+      },
+      {
+        "id": "lex_085",
+        "index": 85,
+        "category_index": 25,
+        "pl": "pasek",
+        "en": "belt",
+        "asset": "lexicon/lex_085"
+      },
+      {
+        "id": "lex_086",
+        "index": 86,
+        "category_index": 26,
+        "pl": "krawat",
+        "en": "tie",
+        "asset": "lexicon/lex_086"
+      },
+      {
+        "id": "lex_087",
+        "index": 87,
+        "category_index": 27,
+        "pl": "muszka",
+        "en": "bow tie",
+        "asset": "lexicon/lex_087"
+      },
+      {
+        "id": "lex_088",
+        "index": 88,
+        "category_index": 28,
+        "pl": "okulary",
+        "en": "glasses",
+        "asset": "lexicon/lex_088"
+      },
+      {
+        "id": "lex_089",
+        "index": 89,
+        "category_index": 29,
+        "pl": "okulary przeciwsłoneczne",
+        "en": "sunglasses",
+        "asset": "lexicon/lex_089"
+      },
+      {
+        "id": "lex_090",
+        "index": 90,
+        "category_index": 30,
+        "pl": "torebka",
+        "en": "handbag",
+        "asset": "lexicon/lex_090"
+      },
+      {
+        "id": "lex_091",
+        "index": 91,
+        "category_index": 31,
+        "pl": "portfel",
+        "en": "wallet",
+        "asset": "lexicon/lex_091"
+      },
+      {
+        "id": "lex_092",
+        "index": 92,
+        "category_index": 32,
+        "pl": "parasol",
+        "en": "umbrella",
+        "asset": "lexicon/lex_092"
+      },
+      {
+        "id": "lex_093",
+        "index": 93,
+        "category_index": 33,
+        "pl": "płaszcz przeciwdeszczowy",
+        "en": "raincoat",
+        "asset": "lexicon/lex_093"
+      },
+      {
+        "id": "lex_094",
+        "index": 94,
+        "category_index": 34,
+        "pl": "kamizelka",
+        "en": "vest",
+        "asset": "lexicon/lex_094"
+      },
+      {
+        "id": "lex_095",
+        "index": 95,
+        "category_index": 35,
+        "pl": "strój kąpielowy",
+        "en": "swimsuit",
+        "asset": "lexicon/lex_095"
+      },
+      {
+        "id": "lex_096",
+        "index": 96,
+        "category_index": 36,
+        "pl": "ogrodniczki",
+        "en": "dungarees (overalls)",
+        "asset": "lexicon/lex_096"
+      },
+      {
+        "id": "lex_097",
+        "index": 97,
+        "category_index": 37,
+        "pl": "guzik",
+        "en": "button",
+        "asset": "lexicon/lex_097"
+      },
+      {
+        "id": "lex_098",
+        "index": 98,
+        "category_index": 38,
+        "pl": "zamek",
+        "en": "zip (zipper)",
+        "asset": "lexicon/lex_098"
+      },
+      {
+        "id": "lex_099",
+        "index": 99,
+        "category_index": 39,
+        "pl": "kieszeń",
+        "en": "pocket",
+        "asset": "lexicon/lex_099"
+      },
+      {
+        "id": "lex_100",
+        "index": 100,
+        "category_index": 40,
+        "pl": "spinka",
+        "en": "hair clip",
+        "asset": "lexicon/lex_100"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Zabawki / Toys",
+    "entries": [
+      {
+        "id": "lex_101",
+        "index": 101,
+        "category_index": 1,
+        "pl": "piłka",
+        "en": "ball",
+        "asset": "lexicon/lex_101"
+      },
+      {
+        "id": "lex_102",
+        "index": 102,
+        "category_index": 2,
+        "pl": "lalka",
+        "en": "doll",
+        "asset": "lexicon/lex_102"
+      },
+      {
+        "id": "lex_103",
+        "index": 103,
+        "category_index": 3,
+        "pl": "miś",
+        "en": "teddy bear",
+        "asset": "lexicon/lex_103"
+      },
+      {
+        "id": "lex_104",
+        "index": 104,
+        "category_index": 4,
+        "pl": "klocki",
+        "en": "building blocks",
+        "asset": "lexicon/lex_104"
+      },
+      {
+        "id": "lex_105",
+        "index": 105,
+        "category_index": 5,
+        "pl": "puzzle",
+        "en": "jigsaw",
+        "asset": "lexicon/lex_105"
+      },
+      {
+        "id": "lex_106",
+        "index": 106,
+        "category_index": 6,
+        "pl": "bączek",
+        "en": "spinning top",
+        "asset": "lexicon/lex_106"
+      },
+      {
+        "id": "lex_107",
+        "index": 107,
+        "category_index": 7,
+        "pl": "jojo",
+        "en": "yo-yo",
+        "asset": "lexicon/lex_107"
+      },
+      {
+        "id": "lex_108",
+        "index": 108,
+        "category_index": 8,
+        "pl": "latawiec",
+        "en": "kite",
+        "asset": "lexicon/lex_108"
+      },
+      {
+        "id": "lex_109",
+        "index": 109,
+        "category_index": 9,
+        "pl": "balon",
+        "en": "balloon",
+        "asset": "lexicon/lex_109"
+      },
+      {
+        "id": "lex_110",
+        "index": 110,
+        "category_index": 10,
+        "pl": "bańki mydlane",
+        "en": "bubbles",
+        "asset": "lexicon/lex_110"
+      },
+      {
+        "id": "lex_111",
+        "index": 111,
+        "category_index": 11,
+        "pl": "skakanka",
+        "en": "skipping rope (jump rope)",
+        "asset": "lexicon/lex_111"
+      },
+      {
+        "id": "lex_112",
+        "index": 112,
+        "category_index": 12,
+        "pl": "hulajnoga",
+        "en": "scooter",
+        "asset": "lexicon/lex_112"
+      },
+      {
+        "id": "lex_113",
+        "index": 113,
+        "category_index": 13,
+        "pl": "rolki",
+        "en": "roller skates",
+        "asset": "lexicon/lex_113"
+      },
+      {
+        "id": "lex_114",
+        "index": 114,
+        "category_index": 14,
+        "pl": "deskorolka",
+        "en": "skateboard",
+        "asset": "lexicon/lex_114"
+      },
+      {
+        "id": "lex_115",
+        "index": 115,
+        "category_index": 15,
+        "pl": "sanki",
+        "en": "sledge (sled)",
+        "asset": "lexicon/lex_115"
+      },
+      {
+        "id": "lex_116",
+        "index": 116,
+        "category_index": 16,
+        "pl": "huśtawka",
+        "en": "swing",
+        "asset": "lexicon/lex_116"
+      },
+      {
+        "id": "lex_117",
+        "index": 117,
+        "category_index": 17,
+        "pl": "zjeżdżalnia",
+        "en": "slide",
+        "asset": "lexicon/lex_117"
+      },
+      {
+        "id": "lex_118",
+        "index": 118,
+        "category_index": 18,
+        "pl": "piaskownica",
+        "en": "sandpit (sandbox)",
+        "asset": "lexicon/lex_118"
+      },
+      {
+        "id": "lex_119",
+        "index": 119,
+        "category_index": 19,
+        "pl": "samochodzik",
+        "en": "toy car",
+        "asset": "lexicon/lex_119"
+      },
+      {
+        "id": "lex_120",
+        "index": 120,
+        "category_index": 20,
+        "pl": "konik na biegunach",
+        "en": "rocking horse",
+        "asset": "lexicon/lex_120"
+      },
+      {
+        "id": "lex_121",
+        "index": 121,
+        "category_index": 21,
+        "pl": "robot",
+        "en": "robot",
+        "asset": "lexicon/lex_121"
+      },
+      {
+        "id": "lex_122",
+        "index": 122,
+        "category_index": 22,
+        "pl": "dinozaur",
+        "en": "dinosaur",
+        "asset": "lexicon/lex_122"
+      },
+      {
+        "id": "lex_123",
+        "index": 123,
+        "category_index": 23,
+        "pl": "kostka do gry",
+        "en": "dice",
+        "asset": "lexicon/lex_123"
+      },
+      {
+        "id": "lex_124",
+        "index": 124,
+        "category_index": 24,
+        "pl": "karty",
+        "en": "cards",
+        "asset": "lexicon/lex_124"
+      },
+      {
+        "id": "lex_125",
+        "index": 125,
+        "category_index": 25,
+        "pl": "gra planszowa",
+        "en": "board game",
+        "asset": "lexicon/lex_125"
+      },
+      {
+        "id": "lex_126",
+        "index": 126,
+        "category_index": 26,
+        "pl": "plastelina",
+        "en": "play dough",
+        "asset": "lexicon/lex_126"
+      },
+      {
+        "id": "lex_127",
+        "index": 127,
+        "category_index": 27,
+        "pl": "pacynka",
+        "en": "puppet",
+        "asset": "lexicon/lex_127"
+      },
+      {
+        "id": "lex_128",
+        "index": 128,
+        "category_index": 28,
+        "pl": "wózek dla lalek",
+        "en": "doll's pram",
+        "asset": "lexicon/lex_128"
+      },
+      {
+        "id": "lex_129",
+        "index": 129,
+        "category_index": 29,
+        "pl": "domek dla lalek",
+        "en": "doll's house",
+        "asset": "lexicon/lex_129"
+      },
+      {
+        "id": "lex_130",
+        "index": 130,
+        "category_index": 30,
+        "pl": "zamek z piasku",
+        "en": "sandcastle",
+        "asset": "lexicon/lex_130"
+      },
+      {
+        "id": "lex_131",
+        "index": 131,
+        "category_index": 31,
+        "pl": "piłka plażowa",
+        "en": "beach ball",
+        "asset": "lexicon/lex_131"
+      },
+      {
+        "id": "lex_132",
+        "index": 132,
+        "category_index": 32,
+        "pl": "frisbee",
+        "en": "frisbee",
+        "asset": "lexicon/lex_132"
+      },
+      {
+        "id": "lex_133",
+        "index": 133,
+        "category_index": 33,
+        "pl": "gwizdek",
+        "en": "whistle",
+        "asset": "lexicon/lex_133"
+      },
+      {
+        "id": "lex_134",
+        "index": 134,
+        "category_index": 34,
+        "pl": "kalejdoskop",
+        "en": "kaleidoscope",
+        "asset": "lexicon/lex_134"
+      },
+      {
+        "id": "lex_135",
+        "index": 135,
+        "category_index": 35,
+        "pl": "lupa",
+        "en": "magnifying glass",
+        "asset": "lexicon/lex_135"
+      },
+      {
+        "id": "lex_136",
+        "index": 136,
+        "category_index": 36,
+        "pl": "lornetka",
+        "en": "binoculars",
+        "asset": "lexicon/lex_136"
+      },
+      {
+        "id": "lex_137",
+        "index": 137,
+        "category_index": 37,
+        "pl": "namiot",
+        "en": "tent",
+        "asset": "lexicon/lex_137"
+      },
+      {
+        "id": "lex_138",
+        "index": 138,
+        "category_index": 38,
+        "pl": "kręgle",
+        "en": "skittles",
+        "asset": "lexicon/lex_138"
+      },
+      {
+        "id": "lex_139",
+        "index": 139,
+        "category_index": 39,
+        "pl": "hula-hop",
+        "en": "hula hoop",
+        "asset": "lexicon/lex_139"
+      },
+      {
+        "id": "lex_140",
+        "index": 140,
+        "category_index": 40,
+        "pl": "kulki",
+        "en": "marbles",
+        "asset": "lexicon/lex_140"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Pojazdy / Vehicles",
+    "entries": [
+      {
+        "id": "lex_141",
+        "index": 141,
+        "category_index": 1,
+        "pl": "samochód",
+        "en": "car",
+        "asset": "lexicon/lex_141"
+      },
+      {
+        "id": "lex_142",
+        "index": 142,
+        "category_index": 2,
+        "pl": "autobus",
+        "en": "bus",
+        "asset": "lexicon/lex_142"
+      },
+      {
+        "id": "lex_143",
+        "index": 143,
+        "category_index": 3,
+        "pl": "ciężarówka",
+        "en": "lorry (truck)",
+        "asset": "lexicon/lex_143"
+      },
+      {
+        "id": "lex_144",
+        "index": 144,
+        "category_index": 4,
+        "pl": "tramwaj",
+        "en": "tram",
+        "asset": "lexicon/lex_144"
+      },
+      {
+        "id": "lex_145",
+        "index": 145,
+        "category_index": 5,
+        "pl": "pociąg",
+        "en": "train",
+        "asset": "lexicon/lex_145"
+      },
+      {
+        "id": "lex_146",
+        "index": 146,
+        "category_index": 6,
+        "pl": "rower",
+        "en": "bike",
+        "asset": "lexicon/lex_146"
+      },
+      {
+        "id": "lex_147",
+        "index": 147,
+        "category_index": 7,
+        "pl": "motocykl",
+        "en": "motorbike",
+        "asset": "lexicon/lex_147"
+      },
+      {
+        "id": "lex_148",
+        "index": 148,
+        "category_index": 8,
+        "pl": "traktor",
+        "en": "tractor",
+        "asset": "lexicon/lex_148"
+      },
+      {
+        "id": "lex_149",
+        "index": 149,
+        "category_index": 9,
+        "pl": "koparka",
+        "en": "digger",
+        "asset": "lexicon/lex_149"
+      },
+      {
+        "id": "lex_150",
+        "index": 150,
+        "category_index": 10,
+        "pl": "dźwig",
+        "en": "crane",
+        "asset": "lexicon/lex_150"
+      },
+      {
+        "id": "lex_151",
+        "index": 151,
+        "category_index": 11,
+        "pl": "betoniarka",
+        "en": "cement mixer",
+        "asset": "lexicon/lex_151"
+      },
+      {
+        "id": "lex_152",
+        "index": 152,
+        "category_index": 12,
+        "pl": "wóz strażacki",
+        "en": "fire engine",
+        "asset": "lexicon/lex_152"
+      },
+      {
+        "id": "lex_153",
+        "index": 153,
+        "category_index": 13,
+        "pl": "karetka",
+        "en": "ambulance",
+        "asset": "lexicon/lex_153"
+      },
+      {
+        "id": "lex_154",
+        "index": 154,
+        "category_index": 14,
+        "pl": "radiowóz",
+        "en": "police car",
+        "asset": "lexicon/lex_154"
+      },
+      {
+        "id": "lex_155",
+        "index": 155,
+        "category_index": 15,
+        "pl": "taksówka",
+        "en": "taxi",
+        "asset": "lexicon/lex_155"
+      },
+      {
+        "id": "lex_156",
+        "index": 156,
+        "category_index": 16,
+        "pl": "śmieciarka",
+        "en": "bin lorry (garbage truck)",
+        "asset": "lexicon/lex_156"
+      },
+      {
+        "id": "lex_157",
+        "index": 157,
+        "category_index": 17,
+        "pl": "samolot",
+        "en": "plane",
+        "asset": "lexicon/lex_157"
+      },
+      {
+        "id": "lex_158",
+        "index": 158,
+        "category_index": 18,
+        "pl": "helikopter",
+        "en": "helicopter",
+        "asset": "lexicon/lex_158"
+      },
+      {
+        "id": "lex_159",
+        "index": 159,
+        "category_index": 19,
+        "pl": "rakieta",
+        "en": "rocket",
+        "asset": "lexicon/lex_159"
+      },
+      {
+        "id": "lex_160",
+        "index": 160,
+        "category_index": 20,
+        "pl": "balon na ogrzane powietrze",
+        "en": "hot-air balloon",
+        "asset": "lexicon/lex_160"
+      },
+      {
+        "id": "lex_161",
+        "index": 161,
+        "category_index": 21,
+        "pl": "statek",
+        "en": "ship",
+        "asset": "lexicon/lex_161"
+      },
+      {
+        "id": "lex_162",
+        "index": 162,
+        "category_index": 22,
+        "pl": "żaglówka",
+        "en": "sailing boat",
+        "asset": "lexicon/lex_162"
+      },
+      {
+        "id": "lex_163",
+        "index": 163,
+        "category_index": 23,
+        "pl": "kajak",
+        "en": "kayak",
+        "asset": "lexicon/lex_163"
+      },
+      {
+        "id": "lex_164",
+        "index": 164,
+        "category_index": 24,
+        "pl": "łódź podwodna",
+        "en": "submarine",
+        "asset": "lexicon/lex_164"
+      },
+      {
+        "id": "lex_165",
+        "index": 165,
+        "category_index": 25,
+        "pl": "prom",
+        "en": "ferry",
+        "asset": "lexicon/lex_165"
+      },
+      {
+        "id": "lex_166",
+        "index": 166,
+        "category_index": 26,
+        "pl": "sterowiec",
+        "en": "airship",
+        "asset": "lexicon/lex_166"
+      },
+      {
+        "id": "lex_167",
+        "index": 167,
+        "category_index": 27,
+        "pl": "kolejka linowa",
+        "en": "cable car",
+        "asset": "lexicon/lex_167"
+      },
+      {
+        "id": "lex_168",
+        "index": 168,
+        "category_index": 28,
+        "pl": "furgonetka",
+        "en": "van",
+        "asset": "lexicon/lex_168"
+      },
+      {
+        "id": "lex_169",
+        "index": 169,
+        "category_index": 29,
+        "pl": "kamper",
+        "en": "camper van",
+        "asset": "lexicon/lex_169"
+      },
+      {
+        "id": "lex_170",
+        "index": 170,
+        "category_index": 30,
+        "pl": "quad",
+        "en": "quad bike",
+        "asset": "lexicon/lex_170"
+      },
+      {
+        "id": "lex_171",
+        "index": 171,
+        "category_index": 31,
+        "pl": "wózek dziecięcy",
+        "en": "pram (stroller)",
+        "asset": "lexicon/lex_171"
+      },
+      {
+        "id": "lex_172",
+        "index": 172,
+        "category_index": 32,
+        "pl": "wózek sklepowy",
+        "en": "trolley (cart)",
+        "asset": "lexicon/lex_172"
+      },
+      {
+        "id": "lex_173",
+        "index": 173,
+        "category_index": 33,
+        "pl": "sanie",
+        "en": "sleigh",
+        "asset": "lexicon/lex_173"
+      },
+      {
+        "id": "lex_174",
+        "index": 174,
+        "category_index": 34,
+        "pl": "lokomotywa",
+        "en": "steam engine",
+        "asset": "lexicon/lex_174"
+      },
+      {
+        "id": "lex_175",
+        "index": 175,
+        "category_index": 35,
+        "pl": "spychacz",
+        "en": "bulldozer",
+        "asset": "lexicon/lex_175"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Szkoła i biuro / School and office",
+    "entries": [
+      {
+        "id": "lex_176",
+        "index": 176,
+        "category_index": 1,
+        "pl": "ołówek",
+        "en": "pencil",
+        "asset": "lexicon/lex_176"
+      },
+      {
+        "id": "lex_177",
+        "index": 177,
+        "category_index": 2,
+        "pl": "kredka",
+        "en": "crayon",
+        "asset": "lexicon/lex_177"
+      },
+      {
+        "id": "lex_178",
+        "index": 178,
+        "category_index": 3,
+        "pl": "długopis",
+        "en": "pen",
+        "asset": "lexicon/lex_178"
+      },
+      {
+        "id": "lex_179",
+        "index": 179,
+        "category_index": 4,
+        "pl": "gumka",
+        "en": "rubber (eraser)",
+        "asset": "lexicon/lex_179"
+      },
+      {
+        "id": "lex_180",
+        "index": 180,
+        "category_index": 5,
+        "pl": "temperówka",
+        "en": "sharpener",
+        "asset": "lexicon/lex_180"
+      },
+      {
+        "id": "lex_181",
+        "index": 181,
+        "category_index": 6,
+        "pl": "linijka",
+        "en": "ruler",
+        "asset": "lexicon/lex_181"
+      },
+      {
+        "id": "lex_182",
+        "index": 182,
+        "category_index": 7,
+        "pl": "nożyczki",
+        "en": "scissors",
+        "asset": "lexicon/lex_182"
+      },
+      {
+        "id": "lex_183",
+        "index": 183,
+        "category_index": 8,
+        "pl": "klej",
+        "en": "glue",
+        "asset": "lexicon/lex_183"
+      },
+      {
+        "id": "lex_184",
+        "index": 184,
+        "category_index": 9,
+        "pl": "pędzel",
+        "en": "paintbrush",
+        "asset": "lexicon/lex_184"
+      },
+      {
+        "id": "lex_185",
+        "index": 185,
+        "category_index": 10,
+        "pl": "farby",
+        "en": "paints",
+        "asset": "lexicon/lex_185"
+      },
+      {
+        "id": "lex_186",
+        "index": 186,
+        "category_index": 11,
+        "pl": "zeszyt",
+        "en": "exercise book",
+        "asset": "lexicon/lex_186"
+      },
+      {
+        "id": "lex_187",
+        "index": 187,
+        "category_index": 12,
+        "pl": "piórnik",
+        "en": "pencil case",
+        "asset": "lexicon/lex_187"
+      },
+      {
+        "id": "lex_188",
+        "index": 188,
+        "category_index": 13,
+        "pl": "tablica",
+        "en": "blackboard",
+        "asset": "lexicon/lex_188"
+      },
+      {
+        "id": "lex_189",
+        "index": 189,
+        "category_index": 14,
+        "pl": "kreda",
+        "en": "chalk",
+        "asset": "lexicon/lex_189"
+      },
+      {
+        "id": "lex_190",
+        "index": 190,
+        "category_index": 15,
+        "pl": "globus",
+        "en": "globe",
+        "asset": "lexicon/lex_190"
+      },
+      {
+        "id": "lex_191",
+        "index": 191,
+        "category_index": 16,
+        "pl": "kalkulator",
+        "en": "calculator",
+        "asset": "lexicon/lex_191"
+      },
+      {
+        "id": "lex_192",
+        "index": 192,
+        "category_index": 17,
+        "pl": "spinacz",
+        "en": "paper clip",
+        "asset": "lexicon/lex_192"
+      },
+      {
+        "id": "lex_193",
+        "index": 193,
+        "category_index": 18,
+        "pl": "zszywacz",
+        "en": "stapler",
+        "asset": "lexicon/lex_193"
+      },
+      {
+        "id": "lex_194",
+        "index": 194,
+        "category_index": 19,
+        "pl": "taśma klejąca",
+        "en": "sticky tape",
+        "asset": "lexicon/lex_194"
+      },
+      {
+        "id": "lex_195",
+        "index": 195,
+        "category_index": 20,
+        "pl": "koperta",
+        "en": "envelope",
+        "asset": "lexicon/lex_195"
+      },
+      {
+        "id": "lex_196",
+        "index": 196,
+        "category_index": 21,
+        "pl": "znaczek",
+        "en": "stamp",
+        "asset": "lexicon/lex_196"
+      },
+      {
+        "id": "lex_197",
+        "index": 197,
+        "category_index": 22,
+        "pl": "pinezka",
+        "en": "drawing pin",
+        "asset": "lexicon/lex_197"
+      },
+      {
+        "id": "lex_198",
+        "index": 198,
+        "category_index": 23,
+        "pl": "teczka",
+        "en": "folder",
+        "asset": "lexicon/lex_198"
+      },
+      {
+        "id": "lex_199",
+        "index": 199,
+        "category_index": 24,
+        "pl": "ławka",
+        "en": "desk",
+        "asset": "lexicon/lex_199"
+      },
+      {
+        "id": "lex_200",
+        "index": 200,
+        "category_index": 25,
+        "pl": "sztaluga",
+        "en": "easel",
+        "asset": "lexicon/lex_200"
+      },
+      {
+        "id": "lex_201",
+        "index": 201,
+        "category_index": 26,
+        "pl": "flamaster",
+        "en": "felt-tip pen",
+        "asset": "lexicon/lex_201"
+      },
+      {
+        "id": "lex_202",
+        "index": 202,
+        "category_index": 27,
+        "pl": "karteczka",
+        "en": "sticky note",
+        "asset": "lexicon/lex_202"
+      },
+      {
+        "id": "lex_203",
+        "index": 203,
+        "category_index": 28,
+        "pl": "mikroskop",
+        "en": "microscope",
+        "asset": "lexicon/lex_203"
+      },
+      {
+        "id": "lex_204",
+        "index": 204,
+        "category_index": 29,
+        "pl": "teleskop",
+        "en": "telescope",
+        "asset": "lexicon/lex_204"
+      },
+      {
+        "id": "lex_205",
+        "index": 205,
+        "category_index": 30,
+        "pl": "ekierka",
+        "en": "set square",
+        "asset": "lexicon/lex_205"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Ciało / The body",
+    "entries": [
+      {
+        "id": "lex_206",
+        "index": 206,
+        "category_index": 1,
+        "pl": "głowa",
+        "en": "head",
+        "asset": "lexicon/lex_206"
+      },
+      {
+        "id": "lex_207",
+        "index": 207,
+        "category_index": 2,
+        "pl": "włosy",
+        "en": "hair",
+        "asset": "lexicon/lex_207"
+      },
+      {
+        "id": "lex_208",
+        "index": 208,
+        "category_index": 3,
+        "pl": "oko",
+        "en": "eye",
+        "asset": "lexicon/lex_208"
+      },
+      {
+        "id": "lex_209",
+        "index": 209,
+        "category_index": 4,
+        "pl": "ucho",
+        "en": "ear",
+        "asset": "lexicon/lex_209"
+      },
+      {
+        "id": "lex_210",
+        "index": 210,
+        "category_index": 5,
+        "pl": "nos",
+        "en": "nose",
+        "asset": "lexicon/lex_210"
+      },
+      {
+        "id": "lex_211",
+        "index": 211,
+        "category_index": 6,
+        "pl": "usta",
+        "en": "mouth",
+        "asset": "lexicon/lex_211"
+      },
+      {
+        "id": "lex_212",
+        "index": 212,
+        "category_index": 7,
+        "pl": "ząb",
+        "en": "tooth",
+        "asset": "lexicon/lex_212"
+      },
+      {
+        "id": "lex_213",
+        "index": 213,
+        "category_index": 8,
+        "pl": "język",
+        "en": "tongue",
+        "asset": "lexicon/lex_213"
+      },
+      {
+        "id": "lex_214",
+        "index": 214,
+        "category_index": 9,
+        "pl": "szyja",
+        "en": "neck",
+        "asset": "lexicon/lex_214"
+      },
+      {
+        "id": "lex_215",
+        "index": 215,
+        "category_index": 10,
+        "pl": "ramię",
+        "en": "shoulder",
+        "asset": "lexicon/lex_215"
+      },
+      {
+        "id": "lex_216",
+        "index": 216,
+        "category_index": 11,
+        "pl": "ręka",
+        "en": "arm",
+        "asset": "lexicon/lex_216"
+      },
+      {
+        "id": "lex_217",
+        "index": 217,
+        "category_index": 12,
+        "pl": "palec",
+        "en": "finger",
+        "asset": "lexicon/lex_217"
+      },
+      {
+        "id": "lex_218",
+        "index": 218,
+        "category_index": 13,
+        "pl": "kciuk",
+        "en": "thumb",
+        "asset": "lexicon/lex_218"
+      },
+      {
+        "id": "lex_219",
+        "index": 219,
+        "category_index": 14,
+        "pl": "łokieć",
+        "en": "elbow",
+        "asset": "lexicon/lex_219"
+      },
+      {
+        "id": "lex_220",
+        "index": 220,
+        "category_index": 15,
+        "pl": "kolano",
+        "en": "knee",
+        "asset": "lexicon/lex_220"
+      },
+      {
+        "id": "lex_221",
+        "index": 221,
+        "category_index": 16,
+        "pl": "noga",
+        "en": "leg",
+        "asset": "lexicon/lex_221"
+      },
+      {
+        "id": "lex_222",
+        "index": 222,
+        "category_index": 17,
+        "pl": "stopa",
+        "en": "foot",
+        "asset": "lexicon/lex_222"
+      },
+      {
+        "id": "lex_223",
+        "index": 223,
+        "category_index": 18,
+        "pl": "pięta",
+        "en": "heel",
+        "asset": "lexicon/lex_223"
+      },
+      {
+        "id": "lex_224",
+        "index": 224,
+        "category_index": 19,
+        "pl": "paznokieć",
+        "en": "fingernail",
+        "asset": "lexicon/lex_224"
+      },
+      {
+        "id": "lex_225",
+        "index": 225,
+        "category_index": 20,
+        "pl": "brzuch",
+        "en": "tummy",
+        "asset": "lexicon/lex_225"
+      },
+      {
+        "id": "lex_226",
+        "index": 226,
+        "category_index": 21,
+        "pl": "plecy",
+        "en": "back",
+        "asset": "lexicon/lex_226"
+      },
+      {
+        "id": "lex_227",
+        "index": 227,
+        "category_index": 22,
+        "pl": "brew",
+        "en": "eyebrow",
+        "asset": "lexicon/lex_227"
+      },
+      {
+        "id": "lex_228",
+        "index": 228,
+        "category_index": 23,
+        "pl": "rzęsy",
+        "en": "eyelashes",
+        "asset": "lexicon/lex_228"
+      },
+      {
+        "id": "lex_229",
+        "index": 229,
+        "category_index": 24,
+        "pl": "wargi",
+        "en": "lips",
+        "asset": "lexicon/lex_229"
+      },
+      {
+        "id": "lex_230",
+        "index": 230,
+        "category_index": 25,
+        "pl": "pępek",
+        "en": "belly button",
+        "asset": "lexicon/lex_230"
+      },
+      {
+        "id": "lex_231",
+        "index": 231,
+        "category_index": 26,
+        "pl": "nadgarstek",
+        "en": "wrist",
+        "asset": "lexicon/lex_231"
+      },
+      {
+        "id": "lex_232",
+        "index": 232,
+        "category_index": 27,
+        "pl": "kostka",
+        "en": "ankle",
+        "asset": "lexicon/lex_232"
+      },
+      {
+        "id": "lex_233",
+        "index": 233,
+        "category_index": 28,
+        "pl": "czoło",
+        "en": "forehead",
+        "asset": "lexicon/lex_233"
+      },
+      {
+        "id": "lex_234",
+        "index": 234,
+        "category_index": 29,
+        "pl": "policzek",
+        "en": "cheek",
+        "asset": "lexicon/lex_234"
+      },
+      {
+        "id": "lex_235",
+        "index": 235,
+        "category_index": 30,
+        "pl": "broda",
+        "en": "chin",
+        "asset": "lexicon/lex_235"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Jedzenie spoza gry / Food not in the game",
+    "entries": [
+      {
+        "id": "lex_236",
+        "index": 236,
+        "category_index": 1,
+        "pl": "banan",
+        "en": "banana",
+        "asset": "lexicon/lex_236"
+      },
+      {
+        "id": "lex_237",
+        "index": 237,
+        "category_index": 2,
+        "pl": "gruszka",
+        "en": "pear",
+        "asset": "lexicon/lex_237"
+      },
+      {
+        "id": "lex_238",
+        "index": 238,
+        "category_index": 3,
+        "pl": "śliwka",
+        "en": "plum",
+        "asset": "lexicon/lex_238"
+      },
+      {
+        "id": "lex_239",
+        "index": 239,
+        "category_index": 4,
+        "pl": "wiśnia",
+        "en": "cherry",
+        "asset": "lexicon/lex_239"
+      },
+      {
+        "id": "lex_240",
+        "index": 240,
+        "category_index": 5,
+        "pl": "truskawka",
+        "en": "strawberry",
+        "asset": "lexicon/lex_240"
+      },
+      {
+        "id": "lex_241",
+        "index": 241,
+        "category_index": 6,
+        "pl": "malina",
+        "en": "raspberry",
+        "asset": "lexicon/lex_241"
+      },
+      {
+        "id": "lex_242",
+        "index": 242,
+        "category_index": 7,
+        "pl": "borówka",
+        "en": "blueberry",
+        "asset": "lexicon/lex_242"
+      },
+      {
+        "id": "lex_243",
+        "index": 243,
+        "category_index": 8,
+        "pl": "winogrono",
+        "en": "grapes",
+        "asset": "lexicon/lex_243"
+      },
+      {
+        "id": "lex_244",
+        "index": 244,
+        "category_index": 9,
+        "pl": "pomarańcza",
+        "en": "orange",
+        "asset": "lexicon/lex_244"
+      },
+      {
+        "id": "lex_245",
+        "index": 245,
+        "category_index": 10,
+        "pl": "cytryna",
+        "en": "lemon",
+        "asset": "lexicon/lex_245"
+      },
+      {
+        "id": "lex_246",
+        "index": 246,
+        "category_index": 11,
+        "pl": "mandarynka",
+        "en": "tangerine",
+        "asset": "lexicon/lex_246"
+      },
+      {
+        "id": "lex_247",
+        "index": 247,
+        "category_index": 12,
+        "pl": "ananas",
+        "en": "pineapple",
+        "asset": "lexicon/lex_247"
+      },
+      {
+        "id": "lex_248",
+        "index": 248,
+        "category_index": 13,
+        "pl": "kiwi",
+        "en": "kiwi",
+        "asset": "lexicon/lex_248"
+      },
+      {
+        "id": "lex_249",
+        "index": 249,
+        "category_index": 14,
+        "pl": "brzoskwinia",
+        "en": "peach",
+        "asset": "lexicon/lex_249"
+      },
+      {
+        "id": "lex_250",
+        "index": 250,
+        "category_index": 15,
+        "pl": "ogórek",
+        "en": "cucumber",
+        "asset": "lexicon/lex_250"
+      },
+      {
+        "id": "lex_251",
+        "index": 251,
+        "category_index": 16,
+        "pl": "pomidor",
+        "en": "tomato",
+        "asset": "lexicon/lex_251"
+      },
+      {
+        "id": "lex_252",
+        "index": 252,
+        "category_index": 17,
+        "pl": "papryka",
+        "en": "pepper",
+        "asset": "lexicon/lex_252"
+      },
+      {
+        "id": "lex_253",
+        "index": 253,
+        "category_index": 18,
+        "pl": "cebula",
+        "en": "onion",
+        "asset": "lexicon/lex_253"
+      },
+      {
+        "id": "lex_254",
+        "index": 254,
+        "category_index": 19,
+        "pl": "czosnek",
+        "en": "garlic",
+        "asset": "lexicon/lex_254"
+      },
+      {
+        "id": "lex_255",
+        "index": 255,
+        "category_index": 20,
+        "pl": "kukurydza",
+        "en": "sweetcorn (corn)",
+        "asset": "lexicon/lex_255"
+      },
+      {
+        "id": "lex_256",
+        "index": 256,
+        "category_index": 21,
+        "pl": "groszek",
+        "en": "peas",
+        "asset": "lexicon/lex_256"
+      },
+      {
+        "id": "lex_257",
+        "index": 257,
+        "category_index": 22,
+        "pl": "brokuł",
+        "en": "broccoli",
+        "asset": "lexicon/lex_257"
+      },
+      {
+        "id": "lex_258",
+        "index": 258,
+        "category_index": 23,
+        "pl": "kalafior",
+        "en": "cauliflower",
+        "asset": "lexicon/lex_258"
+      },
+      {
+        "id": "lex_259",
+        "index": 259,
+        "category_index": 24,
+        "pl": "sałata",
+        "en": "lettuce",
+        "asset": "lexicon/lex_259"
+      },
+      {
+        "id": "lex_260",
+        "index": 260,
+        "category_index": 25,
+        "pl": "kapusta",
+        "en": "cabbage",
+        "asset": "lexicon/lex_260"
+      },
+      {
+        "id": "lex_261",
+        "index": 261,
+        "category_index": 26,
+        "pl": "rzodkiewka",
+        "en": "radish",
+        "asset": "lexicon/lex_261"
+      },
+      {
+        "id": "lex_262",
+        "index": 262,
+        "category_index": 27,
+        "pl": "fasola",
+        "en": "beans",
+        "asset": "lexicon/lex_262"
+      },
+      {
+        "id": "lex_263",
+        "index": 263,
+        "category_index": 28,
+        "pl": "ser",
+        "en": "cheese",
+        "asset": "lexicon/lex_263"
+      },
+      {
+        "id": "lex_264",
+        "index": 264,
+        "category_index": 29,
+        "pl": "masło",
+        "en": "butter",
+        "asset": "lexicon/lex_264"
+      },
+      {
+        "id": "lex_265",
+        "index": 265,
+        "category_index": 30,
+        "pl": "jogurt",
+        "en": "yoghurt",
+        "asset": "lexicon/lex_265"
+      },
+      {
+        "id": "lex_266",
+        "index": 266,
+        "category_index": 31,
+        "pl": "kanapka",
+        "en": "sandwich",
+        "asset": "lexicon/lex_266"
+      },
+      {
+        "id": "lex_267",
+        "index": 267,
+        "category_index": 32,
+        "pl": "bułka",
+        "en": "bread roll",
+        "asset": "lexicon/lex_267"
+      },
+      {
+        "id": "lex_268",
+        "index": 268,
+        "category_index": 33,
+        "pl": "rogalik",
+        "en": "croissant",
+        "asset": "lexicon/lex_268"
+      },
+      {
+        "id": "lex_269",
+        "index": 269,
+        "category_index": 34,
+        "pl": "naleśnik",
+        "en": "pancake",
+        "asset": "lexicon/lex_269"
+      },
+      {
+        "id": "lex_270",
+        "index": 270,
+        "category_index": 35,
+        "pl": "pizza",
+        "en": "pizza",
+        "asset": "lexicon/lex_270"
+      },
+      {
+        "id": "lex_271",
+        "index": 271,
+        "category_index": 36,
+        "pl": "makaron",
+        "en": "pasta",
+        "asset": "lexicon/lex_271"
+      },
+      {
+        "id": "lex_272",
+        "index": 272,
+        "category_index": 37,
+        "pl": "ryż",
+        "en": "rice",
+        "asset": "lexicon/lex_272"
+      },
+      {
+        "id": "lex_273",
+        "index": 273,
+        "category_index": 38,
+        "pl": "frytki",
+        "en": "chips (fries)",
+        "asset": "lexicon/lex_273"
+      },
+      {
+        "id": "lex_274",
+        "index": 274,
+        "category_index": 39,
+        "pl": "kiełbaska",
+        "en": "sausage",
+        "asset": "lexicon/lex_274"
+      },
+      {
+        "id": "lex_275",
+        "index": 275,
+        "category_index": 40,
+        "pl": "hamburger",
+        "en": "burger",
+        "asset": "lexicon/lex_275"
+      },
+      {
+        "id": "lex_276",
+        "index": 276,
+        "category_index": 41,
+        "pl": "hot dog",
+        "en": "hot dog",
+        "asset": "lexicon/lex_276"
+      },
+      {
+        "id": "lex_277",
+        "index": 277,
+        "category_index": 42,
+        "pl": "płatki",
+        "en": "cereal",
+        "asset": "lexicon/lex_277"
+      },
+      {
+        "id": "lex_278",
+        "index": 278,
+        "category_index": 43,
+        "pl": "czekolada",
+        "en": "chocolate",
+        "asset": "lexicon/lex_278"
+      },
+      {
+        "id": "lex_279",
+        "index": 279,
+        "category_index": 44,
+        "pl": "cukierek",
+        "en": "sweet (candy)",
+        "asset": "lexicon/lex_279"
+      },
+      {
+        "id": "lex_280",
+        "index": 280,
+        "category_index": 45,
+        "pl": "lizak",
+        "en": "lollipop",
+        "asset": "lexicon/lex_280"
+      },
+      {
+        "id": "lex_281",
+        "index": 281,
+        "category_index": 46,
+        "pl": "lody",
+        "en": "ice cream",
+        "asset": "lexicon/lex_281"
+      },
+      {
+        "id": "lex_282",
+        "index": 282,
+        "category_index": 47,
+        "pl": "babeczka",
+        "en": "cupcake",
+        "asset": "lexicon/lex_282"
+      },
+      {
+        "id": "lex_283",
+        "index": 283,
+        "category_index": 48,
+        "pl": "pączek",
+        "en": "doughnut",
+        "asset": "lexicon/lex_283"
+      },
+      {
+        "id": "lex_284",
+        "index": 284,
+        "category_index": 49,
+        "pl": "popcorn",
+        "en": "popcorn",
+        "asset": "lexicon/lex_284"
+      },
+      {
+        "id": "lex_285",
+        "index": 285,
+        "category_index": 50,
+        "pl": "sok",
+        "en": "juice",
+        "asset": "lexicon/lex_285"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Przyroda i pogoda / Nature and weather",
+    "entries": [
+      {
+        "id": "lex_286",
+        "index": 286,
+        "category_index": 1,
+        "pl": "słońce",
+        "en": "sun",
+        "asset": "lexicon/lex_286"
+      },
+      {
+        "id": "lex_287",
+        "index": 287,
+        "category_index": 2,
+        "pl": "księżyc",
+        "en": "moon",
+        "asset": "lexicon/lex_287"
+      },
+      {
+        "id": "lex_288",
+        "index": 288,
+        "category_index": 3,
+        "pl": "gwiazda",
+        "en": "star",
+        "asset": "lexicon/lex_288"
+      },
+      {
+        "id": "lex_289",
+        "index": 289,
+        "category_index": 4,
+        "pl": "chmura",
+        "en": "cloud",
+        "asset": "lexicon/lex_289"
+      },
+      {
+        "id": "lex_290",
+        "index": 290,
+        "category_index": 5,
+        "pl": "deszcz",
+        "en": "rain",
+        "asset": "lexicon/lex_290"
+      },
+      {
+        "id": "lex_291",
+        "index": 291,
+        "category_index": 6,
+        "pl": "śnieg",
+        "en": "snow",
+        "asset": "lexicon/lex_291"
+      },
+      {
+        "id": "lex_292",
+        "index": 292,
+        "category_index": 7,
+        "pl": "burza",
+        "en": "storm",
+        "asset": "lexicon/lex_292"
+      },
+      {
+        "id": "lex_293",
+        "index": 293,
+        "category_index": 8,
+        "pl": "błyskawica",
+        "en": "lightning",
+        "asset": "lexicon/lex_293"
+      },
+      {
+        "id": "lex_294",
+        "index": 294,
+        "category_index": 9,
+        "pl": "tęcza",
+        "en": "rainbow",
+        "asset": "lexicon/lex_294"
+      },
+      {
+        "id": "lex_295",
+        "index": 295,
+        "category_index": 10,
+        "pl": "wiatr",
+        "en": "wind",
+        "asset": "lexicon/lex_295"
+      },
+      {
+        "id": "lex_296",
+        "index": 296,
+        "category_index": 11,
+        "pl": "mgła",
+        "en": "fog",
+        "asset": "lexicon/lex_296"
+      },
+      {
+        "id": "lex_297",
+        "index": 297,
+        "category_index": 12,
+        "pl": "płatek śniegu",
+        "en": "snowflake",
+        "asset": "lexicon/lex_297"
+      },
+      {
+        "id": "lex_298",
+        "index": 298,
+        "category_index": 13,
+        "pl": "sopel",
+        "en": "icicle",
+        "asset": "lexicon/lex_298"
+      },
+      {
+        "id": "lex_299",
+        "index": 299,
+        "category_index": 14,
+        "pl": "bałwan",
+        "en": "snowman",
+        "asset": "lexicon/lex_299"
+      },
+      {
+        "id": "lex_300",
+        "index": 300,
+        "category_index": 15,
+        "pl": "kałuża",
+        "en": "puddle",
+        "asset": "lexicon/lex_300"
+      },
+      {
+        "id": "lex_301",
+        "index": 301,
+        "category_index": 16,
+        "pl": "drzewo",
+        "en": "tree",
+        "asset": "lexicon/lex_301"
+      },
+      {
+        "id": "lex_302",
+        "index": 302,
+        "category_index": 17,
+        "pl": "gałąź",
+        "en": "branch",
+        "asset": "lexicon/lex_302"
+      },
+      {
+        "id": "lex_303",
+        "index": 303,
+        "category_index": 18,
+        "pl": "szyszka",
+        "en": "pine cone",
+        "asset": "lexicon/lex_303"
+      },
+      {
+        "id": "lex_304",
+        "index": 304,
+        "category_index": 19,
+        "pl": "żołądź",
+        "en": "acorn",
+        "asset": "lexicon/lex_304"
+      },
+      {
+        "id": "lex_305",
+        "index": 305,
+        "category_index": 20,
+        "pl": "kasztan",
+        "en": "conker",
+        "asset": "lexicon/lex_305"
+      },
+      {
+        "id": "lex_306",
+        "index": 306,
+        "category_index": 21,
+        "pl": "krzak",
+        "en": "bush",
+        "asset": "lexicon/lex_306"
+      },
+      {
+        "id": "lex_307",
+        "index": 307,
+        "category_index": 22,
+        "pl": "góra",
+        "en": "mountain",
+        "asset": "lexicon/lex_307"
+      },
+      {
+        "id": "lex_308",
+        "index": 308,
+        "category_index": 23,
+        "pl": "wulkan",
+        "en": "volcano",
+        "asset": "lexicon/lex_308"
+      },
+      {
+        "id": "lex_309",
+        "index": 309,
+        "category_index": 24,
+        "pl": "rzeka",
+        "en": "river",
+        "asset": "lexicon/lex_309"
+      },
+      {
+        "id": "lex_310",
+        "index": 310,
+        "category_index": 25,
+        "pl": "jezioro",
+        "en": "lake",
+        "asset": "lexicon/lex_310"
+      },
+      {
+        "id": "lex_311",
+        "index": 311,
+        "category_index": 26,
+        "pl": "morze",
+        "en": "sea",
+        "asset": "lexicon/lex_311"
+      },
+      {
+        "id": "lex_312",
+        "index": 312,
+        "category_index": 27,
+        "pl": "wodospad",
+        "en": "waterfall",
+        "asset": "lexicon/lex_312"
+      },
+      {
+        "id": "lex_313",
+        "index": 313,
+        "category_index": 28,
+        "pl": "wyspa",
+        "en": "island",
+        "asset": "lexicon/lex_313"
+      },
+      {
+        "id": "lex_314",
+        "index": 314,
+        "category_index": 29,
+        "pl": "plaża",
+        "en": "beach",
+        "asset": "lexicon/lex_314"
+      },
+      {
+        "id": "lex_315",
+        "index": 315,
+        "category_index": 30,
+        "pl": "fala",
+        "en": "wave",
+        "asset": "lexicon/lex_315"
+      },
+      {
+        "id": "lex_316",
+        "index": 316,
+        "category_index": 31,
+        "pl": "Ziemia",
+        "en": "Earth",
+        "asset": "lexicon/lex_316"
+      },
+      {
+        "id": "lex_317",
+        "index": 317,
+        "category_index": 32,
+        "pl": "kometa",
+        "en": "comet",
+        "asset": "lexicon/lex_317"
+      },
+      {
+        "id": "lex_318",
+        "index": 318,
+        "category_index": 33,
+        "pl": "pajęczyna",
+        "en": "cobweb",
+        "asset": "lexicon/lex_318"
+      },
+      {
+        "id": "lex_319",
+        "index": 319,
+        "category_index": 34,
+        "pl": "trąba powietrzna",
+        "en": "tornado",
+        "asset": "lexicon/lex_319"
+      },
+      {
+        "id": "lex_320",
+        "index": 320,
+        "category_index": 35,
+        "pl": "gniazdo",
+        "en": "nest",
+        "asset": "lexicon/lex_320"
+      },
+      {
+        "id": "lex_321",
+        "index": 321,
+        "category_index": 36,
+        "pl": "pień",
+        "en": "tree stump",
+        "asset": "lexicon/lex_321"
+      },
+      {
+        "id": "lex_322",
+        "index": 322,
+        "category_index": 37,
+        "pl": "mrowisko",
+        "en": "anthill",
+        "asset": "lexicon/lex_322"
+      },
+      {
+        "id": "lex_323",
+        "index": 323,
+        "category_index": 38,
+        "pl": "jaskinia",
+        "en": "cave",
+        "asset": "lexicon/lex_323"
+      },
+      {
+        "id": "lex_324",
+        "index": 324,
+        "category_index": 39,
+        "pl": "łąka",
+        "en": "meadow",
+        "asset": "lexicon/lex_324"
+      },
+      {
+        "id": "lex_325",
+        "index": 325,
+        "category_index": 40,
+        "pl": "termometr",
+        "en": "thermometer",
+        "asset": "lexicon/lex_325"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Miejsca i budynki / Places and buildings",
+    "entries": [
+      {
+        "id": "lex_326",
+        "index": 326,
+        "category_index": 1,
+        "pl": "dom",
+        "en": "house",
+        "asset": "lexicon/lex_326"
+      },
+      {
+        "id": "lex_327",
+        "index": 327,
+        "category_index": 2,
+        "pl": "szkoła",
+        "en": "school",
+        "asset": "lexicon/lex_327"
+      },
+      {
+        "id": "lex_328",
+        "index": 328,
+        "category_index": 3,
+        "pl": "sklep",
+        "en": "shop",
+        "asset": "lexicon/lex_328"
+      },
+      {
+        "id": "lex_329",
+        "index": 329,
+        "category_index": 4,
+        "pl": "szpital",
+        "en": "hospital",
+        "asset": "lexicon/lex_329"
+      },
+      {
+        "id": "lex_330",
+        "index": 330,
+        "category_index": 5,
+        "pl": "apteka",
+        "en": "chemist (pharmacy)",
+        "asset": "lexicon/lex_330"
+      },
+      {
+        "id": "lex_331",
+        "index": 331,
+        "category_index": 6,
+        "pl": "poczta",
+        "en": "post office",
+        "asset": "lexicon/lex_331"
+      },
+      {
+        "id": "lex_332",
+        "index": 332,
+        "category_index": 7,
+        "pl": "zamek",
+        "en": "castle",
+        "asset": "lexicon/lex_332"
+      },
+      {
+        "id": "lex_333",
+        "index": 333,
+        "category_index": 8,
+        "pl": "wieża",
+        "en": "tower",
+        "asset": "lexicon/lex_333"
+      },
+      {
+        "id": "lex_334",
+        "index": 334,
+        "category_index": 9,
+        "pl": "most",
+        "en": "bridge",
+        "asset": "lexicon/lex_334"
+      },
+      {
+        "id": "lex_335",
+        "index": 335,
+        "category_index": 10,
+        "pl": "latarnia morska",
+        "en": "lighthouse",
+        "asset": "lexicon/lex_335"
+      },
+      {
+        "id": "lex_336",
+        "index": 336,
+        "category_index": 11,
+        "pl": "wiatrak",
+        "en": "windmill",
+        "asset": "lexicon/lex_336"
+      },
+      {
+        "id": "lex_337",
+        "index": 337,
+        "category_index": 12,
+        "pl": "stodoła",
+        "en": "barn",
+        "asset": "lexicon/lex_337"
+      },
+      {
+        "id": "lex_338",
+        "index": 338,
+        "category_index": 13,
+        "pl": "garaż",
+        "en": "garage",
+        "asset": "lexicon/lex_338"
+      },
+      {
+        "id": "lex_339",
+        "index": 339,
+        "category_index": 14,
+        "pl": "stacja benzynowa",
+        "en": "petrol station (gas station)",
+        "asset": "lexicon/lex_339"
+      },
+      {
+        "id": "lex_340",
+        "index": 340,
+        "category_index": 15,
+        "pl": "dworzec",
+        "en": "railway station",
+        "asset": "lexicon/lex_340"
+      },
+      {
+        "id": "lex_341",
+        "index": 341,
+        "category_index": 16,
+        "pl": "lotnisko",
+        "en": "airport",
+        "asset": "lexicon/lex_341"
+      },
+      {
+        "id": "lex_342",
+        "index": 342,
+        "category_index": 17,
+        "pl": "port",
+        "en": "harbour",
+        "asset": "lexicon/lex_342"
+      },
+      {
+        "id": "lex_343",
+        "index": 343,
+        "category_index": 18,
+        "pl": "plac zabaw",
+        "en": "playground",
+        "asset": "lexicon/lex_343"
+      },
+      {
+        "id": "lex_344",
+        "index": 344,
+        "category_index": 19,
+        "pl": "park",
+        "en": "park",
+        "asset": "lexicon/lex_344"
+      },
+      {
+        "id": "lex_345",
+        "index": 345,
+        "category_index": 20,
+        "pl": "zoo",
+        "en": "zoo",
+        "asset": "lexicon/lex_345"
+      },
+      {
+        "id": "lex_346",
+        "index": 346,
+        "category_index": 21,
+        "pl": "cyrk",
+        "en": "circus",
+        "asset": "lexicon/lex_346"
+      },
+      {
+        "id": "lex_347",
+        "index": 347,
+        "category_index": 22,
+        "pl": "kino",
+        "en": "cinema",
+        "asset": "lexicon/lex_347"
+      },
+      {
+        "id": "lex_348",
+        "index": 348,
+        "category_index": 23,
+        "pl": "teatr",
+        "en": "theatre",
+        "asset": "lexicon/lex_348"
+      },
+      {
+        "id": "lex_349",
+        "index": 349,
+        "category_index": 24,
+        "pl": "muzeum",
+        "en": "museum",
+        "asset": "lexicon/lex_349"
+      },
+      {
+        "id": "lex_350",
+        "index": 350,
+        "category_index": 25,
+        "pl": "biblioteka",
+        "en": "library",
+        "asset": "lexicon/lex_350"
+      },
+      {
+        "id": "lex_351",
+        "index": 351,
+        "category_index": 26,
+        "pl": "basen",
+        "en": "swimming pool",
+        "asset": "lexicon/lex_351"
+      },
+      {
+        "id": "lex_352",
+        "index": 352,
+        "category_index": 27,
+        "pl": "stadion",
+        "en": "stadium",
+        "asset": "lexicon/lex_352"
+      },
+      {
+        "id": "lex_353",
+        "index": 353,
+        "category_index": 28,
+        "pl": "igloo",
+        "en": "igloo",
+        "asset": "lexicon/lex_353"
+      },
+      {
+        "id": "lex_354",
+        "index": 354,
+        "category_index": 29,
+        "pl": "wieżowiec",
+        "en": "skyscraper",
+        "asset": "lexicon/lex_354"
+      },
+      {
+        "id": "lex_355",
+        "index": 355,
+        "category_index": 30,
+        "pl": "fontanna",
+        "en": "fountain",
+        "asset": "lexicon/lex_355"
+      },
+      {
+        "id": "lex_356",
+        "index": 356,
+        "category_index": 31,
+        "pl": "przejście dla pieszych",
+        "en": "zebra crossing",
+        "asset": "lexicon/lex_356"
+      },
+      {
+        "id": "lex_357",
+        "index": 357,
+        "category_index": 32,
+        "pl": "sygnalizacja świetlna",
+        "en": "traffic lights",
+        "asset": "lexicon/lex_357"
+      },
+      {
+        "id": "lex_358",
+        "index": 358,
+        "category_index": 33,
+        "pl": "ławka w parku",
+        "en": "bench",
+        "asset": "lexicon/lex_358"
+      },
+      {
+        "id": "lex_359",
+        "index": 359,
+        "category_index": 34,
+        "pl": "piekarnia",
+        "en": "bakery",
+        "asset": "lexicon/lex_359"
+      },
+      {
+        "id": "lex_360",
+        "index": 360,
+        "category_index": 35,
+        "pl": "remiza",
+        "en": "fire station",
+        "asset": "lexicon/lex_360"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Ludzie i zawody / People and jobs",
+    "entries": [
+      {
+        "id": "lex_361",
+        "index": 361,
+        "category_index": 1,
+        "pl": "mama",
+        "en": "mum",
+        "asset": "lexicon/lex_361"
+      },
+      {
+        "id": "lex_362",
+        "index": 362,
+        "category_index": 2,
+        "pl": "tata",
+        "en": "dad",
+        "asset": "lexicon/lex_362"
+      },
+      {
+        "id": "lex_363",
+        "index": 363,
+        "category_index": 3,
+        "pl": "babcia",
+        "en": "grandma",
+        "asset": "lexicon/lex_363"
+      },
+      {
+        "id": "lex_364",
+        "index": 364,
+        "category_index": 4,
+        "pl": "dziadek",
+        "en": "grandpa",
+        "asset": "lexicon/lex_364"
+      },
+      {
+        "id": "lex_365",
+        "index": 365,
+        "category_index": 5,
+        "pl": "niemowlę",
+        "en": "baby",
+        "asset": "lexicon/lex_365"
+      },
+      {
+        "id": "lex_366",
+        "index": 366,
+        "category_index": 6,
+        "pl": "chłopiec",
+        "en": "boy",
+        "asset": "lexicon/lex_366"
+      },
+      {
+        "id": "lex_367",
+        "index": 367,
+        "category_index": 7,
+        "pl": "dziewczynka",
+        "en": "girl",
+        "asset": "lexicon/lex_367"
+      },
+      {
+        "id": "lex_368",
+        "index": 368,
+        "category_index": 8,
+        "pl": "lekarz",
+        "en": "doctor",
+        "asset": "lexicon/lex_368"
+      },
+      {
+        "id": "lex_369",
+        "index": 369,
+        "category_index": 9,
+        "pl": "pielęgniarka",
+        "en": "nurse",
+        "asset": "lexicon/lex_369"
+      },
+      {
+        "id": "lex_370",
+        "index": 370,
+        "category_index": 10,
+        "pl": "strażak",
+        "en": "firefighter",
+        "asset": "lexicon/lex_370"
+      },
+      {
+        "id": "lex_371",
+        "index": 371,
+        "category_index": 11,
+        "pl": "policjant",
+        "en": "police officer",
+        "asset": "lexicon/lex_371"
+      },
+      {
+        "id": "lex_372",
+        "index": 372,
+        "category_index": 12,
+        "pl": "nauczycielka",
+        "en": "teacher",
+        "asset": "lexicon/lex_372"
+      },
+      {
+        "id": "lex_373",
+        "index": 373,
+        "category_index": 13,
+        "pl": "kucharz",
+        "en": "cook",
+        "asset": "lexicon/lex_373"
+      },
+      {
+        "id": "lex_374",
+        "index": 374,
+        "category_index": 14,
+        "pl": "piekarz",
+        "en": "baker",
+        "asset": "lexicon/lex_374"
+      },
+      {
+        "id": "lex_375",
+        "index": 375,
+        "category_index": 15,
+        "pl": "rolnik",
+        "en": "farmer",
+        "asset": "lexicon/lex_375"
+      },
+      {
+        "id": "lex_376",
+        "index": 376,
+        "category_index": 16,
+        "pl": "ogrodnik",
+        "en": "gardener",
+        "asset": "lexicon/lex_376"
+      },
+      {
+        "id": "lex_377",
+        "index": 377,
+        "category_index": 17,
+        "pl": "listonosz",
+        "en": "postman (mail carrier)",
+        "asset": "lexicon/lex_377"
+      },
+      {
+        "id": "lex_378",
+        "index": 378,
+        "category_index": 18,
+        "pl": "kierowca",
+        "en": "driver",
+        "asset": "lexicon/lex_378"
+      },
+      {
+        "id": "lex_379",
+        "index": 379,
+        "category_index": 19,
+        "pl": "pilot",
+        "en": "pilot",
+        "asset": "lexicon/lex_379"
+      },
+      {
+        "id": "lex_380",
+        "index": 380,
+        "category_index": 20,
+        "pl": "astronauta",
+        "en": "astronaut",
+        "asset": "lexicon/lex_380"
+      },
+      {
+        "id": "lex_381",
+        "index": 381,
+        "category_index": 21,
+        "pl": "malarz",
+        "en": "painter",
+        "asset": "lexicon/lex_381"
+      },
+      {
+        "id": "lex_382",
+        "index": 382,
+        "category_index": 22,
+        "pl": "muzyk",
+        "en": "musician",
+        "asset": "lexicon/lex_382"
+      },
+      {
+        "id": "lex_383",
+        "index": 383,
+        "category_index": 23,
+        "pl": "sprzedawca",
+        "en": "shopkeeper",
+        "asset": "lexicon/lex_383"
+      },
+      {
+        "id": "lex_384",
+        "index": 384,
+        "category_index": 24,
+        "pl": "fryzjer",
+        "en": "hairdresser",
+        "asset": "lexicon/lex_384"
+      },
+      {
+        "id": "lex_385",
+        "index": 385,
+        "category_index": 25,
+        "pl": "mechanik",
+        "en": "mechanic",
+        "asset": "lexicon/lex_385"
+      },
+      {
+        "id": "lex_386",
+        "index": 386,
+        "category_index": 26,
+        "pl": "budowlaniec",
+        "en": "builder",
+        "asset": "lexicon/lex_386"
+      },
+      {
+        "id": "lex_387",
+        "index": 387,
+        "category_index": 27,
+        "pl": "weterynarz",
+        "en": "vet",
+        "asset": "lexicon/lex_387"
+      },
+      {
+        "id": "lex_388",
+        "index": 388,
+        "category_index": 28,
+        "pl": "dentysta",
+        "en": "dentist",
+        "asset": "lexicon/lex_388"
+      },
+      {
+        "id": "lex_389",
+        "index": 389,
+        "category_index": 29,
+        "pl": "naukowiec",
+        "en": "scientist",
+        "asset": "lexicon/lex_389"
+      },
+      {
+        "id": "lex_390",
+        "index": 390,
+        "category_index": 30,
+        "pl": "marynarz",
+        "en": "sailor",
+        "asset": "lexicon/lex_390"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Instrumenty / Instruments",
+    "entries": [
+      {
+        "id": "lex_391",
+        "index": 391,
+        "category_index": 1,
+        "pl": "bęben",
+        "en": "drum",
+        "asset": "lexicon/lex_391"
+      },
+      {
+        "id": "lex_392",
+        "index": 392,
+        "category_index": 2,
+        "pl": "gitara",
+        "en": "guitar",
+        "asset": "lexicon/lex_392"
+      },
+      {
+        "id": "lex_393",
+        "index": 393,
+        "category_index": 3,
+        "pl": "skrzypce",
+        "en": "violin",
+        "asset": "lexicon/lex_393"
+      },
+      {
+        "id": "lex_394",
+        "index": 394,
+        "category_index": 4,
+        "pl": "pianino",
+        "en": "piano",
+        "asset": "lexicon/lex_394"
+      },
+      {
+        "id": "lex_395",
+        "index": 395,
+        "category_index": 5,
+        "pl": "trąbka",
+        "en": "trumpet",
+        "asset": "lexicon/lex_395"
+      },
+      {
+        "id": "lex_396",
+        "index": 396,
+        "category_index": 6,
+        "pl": "flet",
+        "en": "flute",
+        "asset": "lexicon/lex_396"
+      },
+      {
+        "id": "lex_397",
+        "index": 397,
+        "category_index": 7,
+        "pl": "harmonijka",
+        "en": "harmonica",
+        "asset": "lexicon/lex_397"
+      },
+      {
+        "id": "lex_398",
+        "index": 398,
+        "category_index": 8,
+        "pl": "akordeon",
+        "en": "accordion",
+        "asset": "lexicon/lex_398"
+      },
+      {
+        "id": "lex_399",
+        "index": 399,
+        "category_index": 9,
+        "pl": "cymbałki",
+        "en": "xylophone",
+        "asset": "lexicon/lex_399"
+      },
+      {
+        "id": "lex_400",
+        "index": 400,
+        "category_index": 10,
+        "pl": "tamburyn",
+        "en": "tambourine",
+        "asset": "lexicon/lex_400"
+      },
+      {
+        "id": "lex_401",
+        "index": 401,
+        "category_index": 11,
+        "pl": "marakasy",
+        "en": "maracas",
+        "asset": "lexicon/lex_401"
+      },
+      {
+        "id": "lex_402",
+        "index": 402,
+        "category_index": 12,
+        "pl": "saksofon",
+        "en": "saxophone",
+        "asset": "lexicon/lex_402"
+      },
+      {
+        "id": "lex_403",
+        "index": 403,
+        "category_index": 13,
+        "pl": "harfa",
+        "en": "harp",
+        "asset": "lexicon/lex_403"
+      },
+      {
+        "id": "lex_404",
+        "index": 404,
+        "category_index": 14,
+        "pl": "wiolonczela",
+        "en": "cello",
+        "asset": "lexicon/lex_404"
+      },
+      {
+        "id": "lex_405",
+        "index": 405,
+        "category_index": 15,
+        "pl": "puzon",
+        "en": "trombone",
+        "asset": "lexicon/lex_405"
+      },
+      {
+        "id": "lex_406",
+        "index": 406,
+        "category_index": 16,
+        "pl": "tuba",
+        "en": "tuba",
+        "asset": "lexicon/lex_406"
+      },
+      {
+        "id": "lex_407",
+        "index": 407,
+        "category_index": 17,
+        "pl": "klarnet",
+        "en": "clarinet",
+        "asset": "lexicon/lex_407"
+      },
+      {
+        "id": "lex_408",
+        "index": 408,
+        "category_index": 18,
+        "pl": "ukulele",
+        "en": "ukulele",
+        "asset": "lexicon/lex_408"
+      },
+      {
+        "id": "lex_409",
+        "index": 409,
+        "category_index": 19,
+        "pl": "mikrofon",
+        "en": "microphone",
+        "asset": "lexicon/lex_409"
+      },
+      {
+        "id": "lex_410",
+        "index": 410,
+        "category_index": 20,
+        "pl": "nuta",
+        "en": "music note",
+        "asset": "lexicon/lex_410"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Sport",
+    "entries": [
+      {
+        "id": "lex_411",
+        "index": 411,
+        "category_index": 1,
+        "pl": "piłka nożna",
+        "en": "football (soccer ball)",
+        "asset": "lexicon/lex_411"
+      },
+      {
+        "id": "lex_412",
+        "index": 412,
+        "category_index": 2,
+        "pl": "piłka do koszykówki",
+        "en": "basketball",
+        "asset": "lexicon/lex_412"
+      },
+      {
+        "id": "lex_413",
+        "index": 413,
+        "category_index": 3,
+        "pl": "piłka do siatkówki",
+        "en": "volleyball",
+        "asset": "lexicon/lex_413"
+      },
+      {
+        "id": "lex_414",
+        "index": 414,
+        "category_index": 4,
+        "pl": "rakieta tenisowa",
+        "en": "tennis racket",
+        "asset": "lexicon/lex_414"
+      },
+      {
+        "id": "lex_415",
+        "index": 415,
+        "category_index": 5,
+        "pl": "łyżwy",
+        "en": "ice skates",
+        "asset": "lexicon/lex_415"
+      },
+      {
+        "id": "lex_416",
+        "index": 416,
+        "category_index": 6,
+        "pl": "narty",
+        "en": "skis",
+        "asset": "lexicon/lex_416"
+      },
+      {
+        "id": "lex_417",
+        "index": 417,
+        "category_index": 7,
+        "pl": "kij hokejowy",
+        "en": "hockey stick",
+        "asset": "lexicon/lex_417"
+      },
+      {
+        "id": "lex_418",
+        "index": 418,
+        "category_index": 8,
+        "pl": "bramka",
+        "en": "goal",
+        "asset": "lexicon/lex_418"
+      },
+      {
+        "id": "lex_419",
+        "index": 419,
+        "category_index": 9,
+        "pl": "kosz do koszykówki",
+        "en": "basketball hoop",
+        "asset": "lexicon/lex_419"
+      },
+      {
+        "id": "lex_420",
+        "index": 420,
+        "category_index": 10,
+        "pl": "medal",
+        "en": "medal",
+        "asset": "lexicon/lex_420"
+      },
+      {
+        "id": "lex_421",
+        "index": 421,
+        "category_index": 11,
+        "pl": "deska surfingowa",
+        "en": "surfboard",
+        "asset": "lexicon/lex_421"
+      },
+      {
+        "id": "lex_422",
+        "index": 422,
+        "category_index": 12,
+        "pl": "płetwy",
+        "en": "flippers",
+        "asset": "lexicon/lex_422"
+      },
+      {
+        "id": "lex_423",
+        "index": 423,
+        "category_index": 13,
+        "pl": "okulary pływackie",
+        "en": "goggles",
+        "asset": "lexicon/lex_423"
+      },
+      {
+        "id": "lex_424",
+        "index": 424,
+        "category_index": 14,
+        "pl": "koło ratunkowe",
+        "en": "life ring",
+        "asset": "lexicon/lex_424"
+      },
+      {
+        "id": "lex_425",
+        "index": 425,
+        "category_index": 15,
+        "pl": "piłka do rugby",
+        "en": "rugby ball",
+        "asset": "lexicon/lex_425"
+      },
+      {
+        "id": "lex_426",
+        "index": 426,
+        "category_index": 16,
+        "pl": "lotka",
+        "en": "shuttlecock",
+        "asset": "lexicon/lex_426"
+      },
+      {
+        "id": "lex_427",
+        "index": 427,
+        "category_index": 17,
+        "pl": "rakietka do ping-ponga",
+        "en": "table tennis bat",
+        "asset": "lexicon/lex_427"
+      },
+      {
+        "id": "lex_428",
+        "index": 428,
+        "category_index": 18,
+        "pl": "hantel",
+        "en": "dumbbell",
+        "asset": "lexicon/lex_428"
+      },
+      {
+        "id": "lex_429",
+        "index": 429,
+        "category_index": 19,
+        "pl": "trampolina",
+        "en": "trampoline",
+        "asset": "lexicon/lex_429"
+      },
+      {
+        "id": "lex_430",
+        "index": 430,
+        "category_index": 20,
+        "pl": "stoper",
+        "en": "stopwatch",
+        "asset": "lexicon/lex_430"
+      },
+      {
+        "id": "lex_431",
+        "index": 431,
+        "category_index": 21,
+        "pl": "snowboard",
+        "en": "snowboard",
+        "asset": "lexicon/lex_431"
+      },
+      {
+        "id": "lex_432",
+        "index": 432,
+        "category_index": 22,
+        "pl": "kij golfowy",
+        "en": "golf club",
+        "asset": "lexicon/lex_432"
+      },
+      {
+        "id": "lex_433",
+        "index": 433,
+        "category_index": 23,
+        "pl": "szachy",
+        "en": "chess",
+        "asset": "lexicon/lex_433"
+      },
+      {
+        "id": "lex_434",
+        "index": 434,
+        "category_index": 24,
+        "pl": "podium",
+        "en": "podium",
+        "asset": "lexicon/lex_434"
+      },
+      {
+        "id": "lex_435",
+        "index": 435,
+        "category_index": 25,
+        "pl": "wiosło",
+        "en": "paddle",
+        "asset": "lexicon/lex_435"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Narzędzia domowe / Household tools",
+    "entries": [
+      {
+        "id": "lex_436",
+        "index": 436,
+        "category_index": 1,
+        "pl": "młotek",
+        "en": "hammer",
+        "asset": "lexicon/lex_436"
+      },
+      {
+        "id": "lex_437",
+        "index": 437,
+        "category_index": 2,
+        "pl": "gwóźdź",
+        "en": "nail",
+        "asset": "lexicon/lex_437"
+      },
+      {
+        "id": "lex_438",
+        "index": 438,
+        "category_index": 3,
+        "pl": "śrubokręt",
+        "en": "screwdriver",
+        "asset": "lexicon/lex_438"
+      },
+      {
+        "id": "lex_439",
+        "index": 439,
+        "category_index": 4,
+        "pl": "śruba",
+        "en": "screw",
+        "asset": "lexicon/lex_439"
+      },
+      {
+        "id": "lex_440",
+        "index": 440,
+        "category_index": 5,
+        "pl": "klucz płaski",
+        "en": "spanner (wrench)",
+        "asset": "lexicon/lex_440"
+      },
+      {
+        "id": "lex_441",
+        "index": 441,
+        "category_index": 6,
+        "pl": "piła",
+        "en": "saw",
+        "asset": "lexicon/lex_441"
+      },
+      {
+        "id": "lex_442",
+        "index": 442,
+        "category_index": 7,
+        "pl": "wiertarka",
+        "en": "drill",
+        "asset": "lexicon/lex_442"
+      },
+      {
+        "id": "lex_443",
+        "index": 443,
+        "category_index": 8,
+        "pl": "kombinerki",
+        "en": "pliers",
+        "asset": "lexicon/lex_443"
+      },
+      {
+        "id": "lex_444",
+        "index": 444,
+        "category_index": 9,
+        "pl": "miarka",
+        "en": "tape measure",
+        "asset": "lexicon/lex_444"
+      },
+      {
+        "id": "lex_445",
+        "index": 445,
+        "category_index": 10,
+        "pl": "poziomica",
+        "en": "spirit level",
+        "asset": "lexicon/lex_445"
+      },
+      {
+        "id": "lex_446",
+        "index": 446,
+        "category_index": 11,
+        "pl": "wałek do malowania",
+        "en": "paint roller",
+        "asset": "lexicon/lex_446"
+      },
+      {
+        "id": "lex_447",
+        "index": 447,
+        "category_index": 12,
+        "pl": "puszka farby",
+        "en": "paint tin",
+        "asset": "lexicon/lex_447"
+      },
+      {
+        "id": "lex_448",
+        "index": 448,
+        "category_index": 13,
+        "pl": "taczka",
+        "en": "wheelbarrow",
+        "asset": "lexicon/lex_448"
+      },
+      {
+        "id": "lex_449",
+        "index": 449,
+        "category_index": 14,
+        "pl": "grabie",
+        "en": "rake",
+        "asset": "lexicon/lex_449"
+      },
+      {
+        "id": "lex_450",
+        "index": 450,
+        "category_index": 15,
+        "pl": "konewka",
+        "en": "watering can",
+        "asset": "lexicon/lex_450"
+      },
+      {
+        "id": "lex_451",
+        "index": 451,
+        "category_index": 16,
+        "pl": "wąż ogrodowy",
+        "en": "hose",
+        "asset": "lexicon/lex_451"
+      },
+      {
+        "id": "lex_452",
+        "index": 452,
+        "category_index": 17,
+        "pl": "kosiarka",
+        "en": "lawnmower",
+        "asset": "lexicon/lex_452"
+      },
+      {
+        "id": "lex_453",
+        "index": 453,
+        "category_index": 18,
+        "pl": "latarka",
+        "en": "torch (flashlight)",
+        "asset": "lexicon/lex_453"
+      },
+      {
+        "id": "lex_454",
+        "index": 454,
+        "category_index": 19,
+        "pl": "mop",
+        "en": "mop",
+        "asset": "lexicon/lex_454"
+      },
+      {
+        "id": "lex_455",
+        "index": 455,
+        "category_index": 20,
+        "pl": "bateria",
+        "en": "battery",
+        "asset": "lexicon/lex_455"
+      },
+      {
+        "id": "lex_456",
+        "index": 456,
+        "category_index": 21,
+        "pl": "magnes",
+        "en": "magnet",
+        "asset": "lexicon/lex_456"
+      },
+      {
+        "id": "lex_457",
+        "index": 457,
+        "category_index": 22,
+        "pl": "skrzynka na narzędzia",
+        "en": "toolbox",
+        "asset": "lexicon/lex_457"
+      },
+      {
+        "id": "lex_458",
+        "index": 458,
+        "category_index": 23,
+        "pl": "kielnia",
+        "en": "trowel",
+        "asset": "lexicon/lex_458"
+      },
+      {
+        "id": "lex_459",
+        "index": 459,
+        "category_index": 24,
+        "pl": "pompka",
+        "en": "pump",
+        "asset": "lexicon/lex_459"
+      },
+      {
+        "id": "lex_460",
+        "index": 460,
+        "category_index": 25,
+        "pl": "klamerka",
+        "en": "clothes peg",
+        "asset": "lexicon/lex_460"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Zwierzęta spoza gry / Animals not in the game",
+    "entries": [
+      {
+        "id": "lex_461",
+        "index": 461,
+        "category_index": 1,
+        "pl": "słoń",
+        "en": "elephant",
+        "asset": "lexicon/lex_461"
+      },
+      {
+        "id": "lex_462",
+        "index": 462,
+        "category_index": 2,
+        "pl": "żyrafa",
+        "en": "giraffe",
+        "asset": "lexicon/lex_462"
+      },
+      {
+        "id": "lex_463",
+        "index": 463,
+        "category_index": 3,
+        "pl": "lew",
+        "en": "lion",
+        "asset": "lexicon/lex_463"
+      },
+      {
+        "id": "lex_464",
+        "index": 464,
+        "category_index": 4,
+        "pl": "tygrys",
+        "en": "tiger",
+        "asset": "lexicon/lex_464"
+      },
+      {
+        "id": "lex_465",
+        "index": 465,
+        "category_index": 5,
+        "pl": "zebra",
+        "en": "zebra",
+        "asset": "lexicon/lex_465"
+      },
+      {
+        "id": "lex_466",
+        "index": 466,
+        "category_index": 6,
+        "pl": "małpa",
+        "en": "monkey",
+        "asset": "lexicon/lex_466"
+      },
+      {
+        "id": "lex_467",
+        "index": 467,
+        "category_index": 7,
+        "pl": "hipopotam",
+        "en": "hippo",
+        "asset": "lexicon/lex_467"
+      },
+      {
+        "id": "lex_468",
+        "index": 468,
+        "category_index": 8,
+        "pl": "nosorożec",
+        "en": "rhino",
+        "asset": "lexicon/lex_468"
+      },
+      {
+        "id": "lex_469",
+        "index": 469,
+        "category_index": 9,
+        "pl": "krokodyl",
+        "en": "crocodile",
+        "asset": "lexicon/lex_469"
+      },
+      {
+        "id": "lex_470",
+        "index": 470,
+        "category_index": 10,
+        "pl": "kangur",
+        "en": "kangaroo",
+        "asset": "lexicon/lex_470"
+      },
+      {
+        "id": "lex_471",
+        "index": 471,
+        "category_index": 11,
+        "pl": "koala",
+        "en": "koala",
+        "asset": "lexicon/lex_471"
+      },
+      {
+        "id": "lex_472",
+        "index": 472,
+        "category_index": 12,
+        "pl": "pingwin",
+        "en": "penguin",
+        "asset": "lexicon/lex_472"
+      },
+      {
+        "id": "lex_473",
+        "index": 473,
+        "category_index": 13,
+        "pl": "foka",
+        "en": "seal",
+        "asset": "lexicon/lex_473"
+      },
+      {
+        "id": "lex_474",
+        "index": 474,
+        "category_index": 14,
+        "pl": "wieloryb",
+        "en": "whale",
+        "asset": "lexicon/lex_474"
+      },
+      {
+        "id": "lex_475",
+        "index": 475,
+        "category_index": 15,
+        "pl": "rekin",
+        "en": "shark",
+        "asset": "lexicon/lex_475"
+      },
+      {
+        "id": "lex_476",
+        "index": 476,
+        "category_index": 16,
+        "pl": "ośmiornica",
+        "en": "octopus",
+        "asset": "lexicon/lex_476"
+      },
+      {
+        "id": "lex_477",
+        "index": 477,
+        "category_index": 17,
+        "pl": "krab",
+        "en": "crab",
+        "asset": "lexicon/lex_477"
+      },
+      {
+        "id": "lex_478",
+        "index": 478,
+        "category_index": 18,
+        "pl": "meduza",
+        "en": "jellyfish",
+        "asset": "lexicon/lex_478"
+      },
+      {
+        "id": "lex_479",
+        "index": 479,
+        "category_index": 19,
+        "pl": "rozgwiazda",
+        "en": "starfish",
+        "asset": "lexicon/lex_479"
+      },
+      {
+        "id": "lex_480",
+        "index": 480,
+        "category_index": 20,
+        "pl": "konik morski",
+        "en": "seahorse",
+        "asset": "lexicon/lex_480"
+      },
+      {
+        "id": "lex_481",
+        "index": 481,
+        "category_index": 21,
+        "pl": "sowa",
+        "en": "owl",
+        "asset": "lexicon/lex_481"
+      },
+      {
+        "id": "lex_482",
+        "index": 482,
+        "category_index": 22,
+        "pl": "orzeł",
+        "en": "eagle",
+        "asset": "lexicon/lex_482"
+      },
+      {
+        "id": "lex_483",
+        "index": 483,
+        "category_index": 23,
+        "pl": "łabędź",
+        "en": "swan",
+        "asset": "lexicon/lex_483"
+      },
+      {
+        "id": "lex_484",
+        "index": 484,
+        "category_index": 24,
+        "pl": "kaczka",
+        "en": "duck",
+        "asset": "lexicon/lex_484"
+      },
+      {
+        "id": "lex_485",
+        "index": 485,
+        "category_index": 25,
+        "pl": "gęś",
+        "en": "goose",
+        "asset": "lexicon/lex_485"
+      },
+      {
+        "id": "lex_486",
+        "index": 486,
+        "category_index": 26,
+        "pl": "indyk",
+        "en": "turkey",
+        "asset": "lexicon/lex_486"
+      },
+      {
+        "id": "lex_487",
+        "index": 487,
+        "category_index": 27,
+        "pl": "paw",
+        "en": "peacock",
+        "asset": "lexicon/lex_487"
+      },
+      {
+        "id": "lex_488",
+        "index": 488,
+        "category_index": 28,
+        "pl": "flaming",
+        "en": "flamingo",
+        "asset": "lexicon/lex_488"
+      },
+      {
+        "id": "lex_489",
+        "index": 489,
+        "category_index": 29,
+        "pl": "bocian",
+        "en": "stork",
+        "asset": "lexicon/lex_489"
+      },
+      {
+        "id": "lex_490",
+        "index": 490,
+        "category_index": 30,
+        "pl": "jeż",
+        "en": "hedgehog",
+        "asset": "lexicon/lex_490"
+      },
+      {
+        "id": "lex_491",
+        "index": 491,
+        "category_index": 31,
+        "pl": "wiewiórka",
+        "en": "squirrel",
+        "asset": "lexicon/lex_491"
+      },
+      {
+        "id": "lex_492",
+        "index": 492,
+        "category_index": 32,
+        "pl": "mysz",
+        "en": "mouse",
+        "asset": "lexicon/lex_492"
+      },
+      {
+        "id": "lex_493",
+        "index": 493,
+        "category_index": 33,
+        "pl": "chomik",
+        "en": "hamster",
+        "asset": "lexicon/lex_493"
+      },
+      {
+        "id": "lex_494",
+        "index": 494,
+        "category_index": 34,
+        "pl": "świnka morska",
+        "en": "guinea pig",
+        "asset": "lexicon/lex_494"
+      },
+      {
+        "id": "lex_495",
+        "index": 495,
+        "category_index": 35,
+        "pl": "niedźwiedź",
+        "en": "brown bear",
+        "asset": "lexicon/lex_495"
+      },
+      {
+        "id": "lex_496",
+        "index": 496,
+        "category_index": 36,
+        "pl": "jeleń",
+        "en": "deer",
+        "asset": "lexicon/lex_496"
+      },
+      {
+        "id": "lex_497",
+        "index": 497,
+        "category_index": 37,
+        "pl": "ślimak",
+        "en": "snail",
+        "asset": "lexicon/lex_497"
+      },
+      {
+        "id": "lex_498",
+        "index": 498,
+        "category_index": 38,
+        "pl": "motyl",
+        "en": "butterfly",
+        "asset": "lexicon/lex_498"
+      },
+      {
+        "id": "lex_499",
+        "index": 499,
+        "category_index": 39,
+        "pl": "biedronka",
+        "en": "ladybird (ladybug)",
+        "asset": "lexicon/lex_499"
+      },
+      {
+        "id": "lex_500",
+        "index": 500,
+        "category_index": 40,
+        "pl": "mrówka",
+        "en": "ant",
+        "asset": "lexicon/lex_500"
+      }
+    ]
+  }
+]

@@ -9,6 +9,7 @@ local Mine = require('app.domain.mine')
 local Gate = require('app.domain.gate')
 local Workshop = require('app.domain.workshop')
 local Parent = require('app.domain.parent')
+local Academy = require('app.domain.academy')
 local R = require('app.content.rules')
 local WORLDS = R.worlds
 local M = {}
@@ -35,7 +36,7 @@ function M.new_state(seed)
   local s = {
     version = M.VERSION, wallet = 0, bag = {}, discoveries = {}, tool = 'pickaxe', next_uid = 0,
     tools = {}, armor = {}, equip = {}, xp = 0, chests = {}, time = Gate.new(300, 3300),
-    stats = { blocks = 0, finds = 0, emeralds = 0, crafted = 0 }, parent = Parent.new(),
+    stats = { blocks = 0, finds = 0, emeralds = 0, crafted = 0 }, parent = Parent.new(), academy = Academy.check(),
   }
   for _, t in ipairs(C.starter_tools) do
     local inst = Workshop.new_tool(s, t)
@@ -135,6 +136,7 @@ function M.validate(s)
   if type(s.chests) ~= 'table' or (s.place ~= nil and type(s.place) ~= 'string') then return nil end
   for _, lv in ipairs(s.chests) do if not nonneg_int(lv) then return nil end end
   s.parent = Parent.check(s.parent)
+  s.academy = Academy.check(s.academy)
   for id in pairs(s.armor) do if not C.armor[id] then s.armor[id] = nil end end
   -- equipment must point at owned things of the right kind; anything else is dropped
   for _, kind in ipairs(C.kinds) do

@@ -1,0 +1,656 @@
+-- AKADEMIA screens (GPT package v6, boards art/reference/boards/academy/v6, owner 2026-12-18): the games'
+-- list (4 a page), a game's levels (2 x 3), a round of 5 tasks (app.domain.academy), its end. One screen,
+-- built when opened and dropped when left (the band's object budget). The art is stored at its own pixel
+-- size and drawn twice as big (ADR 0008); strips are shown through clip windows.
+-- Layout (package ui_layout): header icon y10, title y68, rule y90; the wall band y92-132 with the round's
+-- dots; the board y132-360 (its safe area x28-184); the teacher or the library below; BACK y440.
+local Academy = require('app.domain.academy')
+local Game = require('app.domain.game')
+local Parent = require('app.domain.parent')
+local Upper = require('app.content.upper')
+local Index = require('app.content.academy_index')
+local M = {}
+
+local Z = 2 -- the package's art pixel on screen
+local TILE_X, ANS_Y = { 28, 82, 136 }, 278
+local ROW_Y = { 236, 278, 320 }
+local PER = 4
+
+local function up(s) return (s:upper():gsub('[\194-\244][\128-\191]+', Upper)) end
+
+function M.new(ctx)
+  local K, P, state, game = ctx.K, ctx.P, ctx.state, ctx.game
+  local L = require('app.content.academy_' .. (ctx.loc.id or 'pl'))
+  local self = {}
+  local X -- the generators' context (made on the first open: the lexicon is parsed then)
+  local W = K.W
+
+  -- ---- pictures: a strip's frame in a clip window ---------------------------------------------------
+  -- p: { 'lex', i } | { 'shape', s, c } | { 'wool', i (0-15) } | { 'emo' | 'sit' | 'time' | 'clue', i }
+  local lexstart = {}
+  do local n = 0 for c, k in ipairs(Index.lex) do lexstart[c] = n n = n + k end end
+  local function frame(p)
+    local k = p[1]
+    if k == 'lex' then
+      for c = #lexstart, 1, -1 do if p[2] > lexstart[c] then return string.format('a_lex%02d', c), 22, p[2] - lexstart[c] - 1 end end
+    elseif k == 'shape' then return 'a_shape', 22, (p[2] - 1) * 8 + p[3] - 1
+    elseif k == 'wool' then return 'a_wool', 22, p[2]
+    elseif k == 'emo' then return 'a_emo', 34, p[2] - 1 end
+    return 'a_' .. k, 22, p[2] - 1
+  end
+  --- a picture slot: z times bigger; slot.put(p, x, y) (x, y: its centre), slot.hide()
+  local function slot(parent, z)
+    local s = { z = z }
+    s.clip = P.box(parent, 0, 0, 22 * z, 22 * z)
+    s.img = P.image(s.clip, 0, 0, 'a_lex01', z)
+    P.visible(s.clip, false)
+    s.cur = z
+    function s.put(p, cx, cy)
+      local name, fw, i = frame(p)
+      local zz = fw > 24 and z > 1 and z - 1 or z
+      if zz ~= s.cur then s.cur = zz P.guard(function() s.img:set({ zoom = 256 * zz }) end) end
+      local w = fw * zz
+      P.guard(function() s.clip:set({ x = cx - w // 2, y = cy - w // 2, w = w, h = w }) end)
+      P.src(s.img, name)
+      P.move(s.img, -i * w, 0)
+      P.visible(s.clip, true)
+    end
+    function s.hide() P.visible(s.clip, false) end
+    return s
+  end
+  local function zimg(parent, x, y, name) return P.image(parent, x, y, name, Z) end
+  -- a strip frame at x, y (top left), cell w x h art px
+  local function cut(parent, x, y, name, w, h, i)
+    local c = P.box(parent, x, y, w * Z, h * Z)
+    local img = P.image(c, -i * w * Z, 0, name, Z)
+    return c, img
+  end
+
+  -- ---- the screen ---------------------------------------------------------------------------------
+  local scr, parts
+  local function build()
+    scr = K.screen()
+    local o = {}
+    parts = o
+    -- backdrops: the library (lists, purple boards), the teacher (green boards), a scene (meadow, market)
+    o.library = P.box(scr, 0, 340, W, 180)
+    zimg(o.library, 0, 0, 'a_library_left')
+    zimg(o.library, 60, 0, 'a_library_window')
+    zimg(o.library, 152, 0, 'a_library_right')
+    o.scene = P.box(scr, 0, 132, W, 388)
+    o.scene_img = zimg(o.scene, 0, 0, 'a_meadow')
+    o.wall = P.box(scr, 0, 92, W, 40)
+    zimg(o.wall, 0, 0, 'a_wall_tile')
+    zimg(o.wall, 126, 0, 'a_wall_tile')
+    o.dots = {}
+    for i = 1, Academy.TASKS do o.dots[i] = zimg(o.wall, 16 + 24 * (i - 1), 10, 'a_dot_off') end
+    o.count = K.label(o.wall, 194, 20, '', 'right')
+    o.board = zimg(scr, 0, 132, 'a_board_purple')
+    o.teacher, o.pose = cut(scr, 0, 344, 'a_poses', 106, 88, 0)
+    -- header: the game's icon above its name
+    o.icon_clip, o.icon = cut(scr, 82, 10, 'a_icon', 24, 22, 0)
+    o.title = K.label(scr, W // 2, 68, '', 'center', K.big)
+    P.box(scr, 14, 90, W - 28, 2, 0x77698D)
+
+    -- the games' list: 4 rows (mini icon, name, stars of the levels done) and the pager
+    o.list = P.box(scr, 0, 0, W, 520)
+    o.rows = {}
+    for j = 1, PER do
+      local y = 148 + (j - 1) * 50
+      local r = { box = P.box(o.list, 30, y, 152, 40) }
+      r.frame = zimg(r.box, 0, 0, 'a_tile_76x20')
+      r.ic_clip, r.ic = cut(r.box, 4, 2, 'a_mini', 18, 18, 0)
+      r.name = K.label(r.box, 46, 13, '', 'left')
+      r.stars = {}
+      for s = 1, Academy.LEVELS do r.stars[s] = zimg(r.box, 46 + (s - 1) * 12, 24, 'a_star_5_empty') end
+      P.on(r.box, 'clicked', function() self:pick(j) end)
+      o.rows[j] = r
+    end
+    o.pager = K.pager(o.list, 372, function(p) self.page = p self:paint_list() end)
+
+    -- a game's levels: 2 x 3 tiles (number, a star when done, a padlock above the open ones)
+    o.levels = P.box(scr, 0, 0, W, 520)
+    K.label(o.levels, W // 2, 158, L.pick_level)
+    o.lv = {}
+    for i = 1, Academy.LEVELS do
+      local x, y = 40 + ((i - 1) % 2) * 72, 178 + ((i - 1) // 2) * 58
+      local t = { box = P.box(o.levels, x, y, 64, 48) }
+      t.frame = zimg(t.box, 0, 0, 'a_tile_32x24')
+      K.label(t.box, 32, 16, tostring(i), 'center', K.big)
+      t.star = zimg(t.box, 25, 32, 'a_star_7_full')
+      t.lock = zimg(t.box, 26, 32, 'a_padlock')
+      P.on(t.box, 'clicked', function() self:start(i) end)
+      o.lv[i] = t
+    end
+
+    -- a task: the question, what the board shows, the answers
+    o.task = P.box(scr, 0, 0, W, 520)
+    o.q2 = K.label(o.task, W // 2, 146, '')
+    o.q = K.label(o.task, W // 2, 162, '')
+    o.show = P.box(o.task, 0, 0, W, 520)
+    o.small, o.mid = {}, {}
+    for i = 1, 20 do o.small[i] = slot(o.show, 1) end
+    for i = 1, 6 do o.mid[i] = slot(o.show, 2) end
+    o.bigpic = slot(o.show, 3)
+    o.big = K.label(o.show, W // 2, 210, '', 'center', K.big)
+    o.lines = {}
+    for i = 1, 4 do o.lines[i] = K.label(o.show, W // 2, 0, '') end
+    o.tags = {} -- small numbers (prices, coins, cards)
+    -- the clock: its face, the hour and minute hands (60 positions each), the pivot
+    o.clock = P.box(o.show, 57, 172, 98, 98)
+    zimg(o.clock, 0, 0, 'a_clock_face')
+    o.hh_clip, o.hh = cut(o.clock, 0, 0, 'a_hour_hand', 49, 49, 0)
+    o.mh_clip, o.mh = cut(o.clock, 0, 0, 'a_minute_hand', 49, 49, 0)
+    zimg(o.clock, 44, 44, 'a_pivot')
+    o.card = zimg(o.show, 30, 172, 'a_calendar_card')
+    o.pizza = zimg(o.show, 52, 166, 'a_pizza_2')
+    o.sector = zimg(o.show, 52, 166, 'a_empty_sector_2')
+    o.scale = P.box(o.show, 0, 0, W, 520)
+    zimg(o.scale, 36, 186, 'a_scale_beam')
+    zimg(o.scale, 96, 192, 'a_scale_base')
+    zimg(o.scale, 30, 196, 'a_scale_pan')
+    zimg(o.scale, 126, 196, 'a_scale_pan')
+    o.pan1 = K.label(o.scale, 58, 238, '', 'center', K.big)
+    o.pan2 = K.label(o.scale, 154, 238, '?', 'center', K.big)
+    o.gap = P.box(o.show, 0, 0, 22, 22, 0x14101E, 100, 3)
+    o.mark = P.image(o.show, 0, 0, 'a_gold_24x22')
+    -- the path game: a 4 x 4 meadow, the hero, the flag
+    o.grid = P.box(o.show, 26, 176, 160, 160)
+    o.cells = {}
+    for i = 1, 16 do
+      o.cells[i] = select(2, cut(o.grid, ((i - 1) % 4) * 40, ((i - 1) // 4) * 40, 'a_ltile', 20, 20, 0))
+    end
+    o.flag = zimg(o.grid, 0, 0, 'a_flag')
+    o.hero_clip, o.hero = cut(o.grid, 0, 0, 'a_ltile', 20, 20, 6)
+    -- memory cards
+    o.cards = {}
+    for i = 1, 8 do
+      local c = { box = P.box(o.show, 10 + ((i - 1) % 4) * 48, 168 + ((i - 1) // 4) * 64, 48, 60) }
+      c.back = zimg(c.box, 0, 0, 'a_card_back')
+      c.face = zimg(c.box, 0, 0, 'a_card_empty')
+      c.pic = slot(c.box, 2)
+      P.on(c.box, 'clicked', function() self:flip(i) end)
+      o.cards[i] = c
+    end
+    -- the odd-one taps (a row of pictures)
+    o.taps = {}
+    for i = 1, 6 do
+      o.taps[i] = P.box(o.show, 0, 0, 44, 44)
+      P.on(o.taps[i], 'clicked', function() self:answer(i) end)
+    end
+    -- answers: three tiles (numbers, pictures) or three rows (words, coins)
+    o.tiles, o.wrows = {}, {}
+    for i = 1, 4 do
+      local t = { box = P.box(o.task, TILE_X[i] or 0, ANS_Y, 48, 44) }
+      t.frame = zimg(t.box, 0, 0, 'a_tile_24x22')
+      t.pic = slot(t.box, 2)
+      t.label = K.label(t.box, 24, 22, '', 'center', K.big)
+      t.small = K.label(t.box, 24, 22, '')
+      t.ar_clip, t.ar = cut(t.box, 8, 6, 'a_arrow', 16, 16, 0)
+      t.check = zimg(t.box, 14, 12, 'a_check')
+      P.on(t.box, 'clicked', function() self:answer(i) end)
+      o.tiles[i] = t
+      if i == 4 then break end
+      local r = { box = P.box(o.task, 30, ROW_Y[i], 152, 40) }
+      r.frame = zimg(r.box, 0, 0, 'a_tile_76x20')
+      r.label = K.label(r.box, 76, 20, '', 'center', nil, 140)
+      r.coins = {}
+      for c = 1, 4 do
+        r.coins[c] = { img = P.image(r.box, 20 + (c - 1) * 30, 9, 'a_coin_22'), n = K.label(r.box, 31 + (c - 1) * 30, 20, '') }
+      end
+      P.on(r.box, 'clicked', function() self:answer(i) end)
+      o.wrows[i] = r
+    end
+    -- the round's end: SUPER!, the XP won, the bar to the next level, DALEJ
+    o.done = P.box(scr, 0, 0, W, 520)
+    K.label(o.done, W // 2, 170, L.super, 'center', K.big)
+    o.won = K.label(o.done, W // 2, 208, '', 'center', K.big)
+    zimg(o.done, 26, 232, 'a_xp_bar')
+    o.fill = P.box(o.done, 28, 234, 0, 10, 0x55D224)
+    o.xp = K.label(o.done, W // 2, 258, '')
+    local go = P.box(o.done, 30, 284, 152, 40)
+    zimg(go, 0, 0, 'a_green_76x20')
+    K.label(go, 76, 20, L.go_on, 'center', K.big)
+    P.on(go, 'clicked', function() self:levels_of(self.game) end)
+    K.plaque(scr, 440, ctx.loc.back, function() self:back() end)
+    o.timer = P.timer(100, function() self:tick() end)
+    P.pause(o.timer)
+  end
+
+  local function only(which)
+    for _, k in ipairs({ 'list', 'levels', 'task', 'done' }) do P.visible(parts[k], k == which) end
+  end
+  local function backdrop(board, scene, teacher)
+    local o = parts
+    P.visible(o.board, board ~= nil)
+    if board then P.src(o.board, 'a_board_' .. board) end
+    P.visible(o.scene, scene ~= nil)
+    if scene then P.src(o.scene_img, 'a_' .. scene) end
+    P.visible(o.teacher, teacher and scene == nil)
+    P.visible(o.library, scene == nil)
+    for _, d in ipairs(o.dots) do P.visible(d, self.mode ~= 'list' and self.mode ~= 'levels') end
+    o.count:set('')
+  end
+  local function head(id, title)
+    P.move(parts.icon, -(Index.game[id] or 0) * 24 * Z, 0)
+    parts.title:set(title)
+  end
+
+  -- ---- the list and the levels ----------------------------------------------------------------------
+  function self:paint_list()
+    local o, a = parts, state.academy
+    local list = Academy.games(state.parent, ctx.loc.id or 'pl')
+    self.games = list
+    local pages = math.max(1, (#list + PER - 1) // PER)
+    self.page = math.min(self.page or 1, pages)
+    for j, r in ipairs(o.rows) do
+      local g = list[(self.page - 1) * PER + j]
+      P.visible(r.box, g ~= nil)
+      if g then
+        P.move(r.ic, -(Index.game[g] or 0) * 18 * Z, 0)
+        r.name:set(L.game[g])
+        for s, st in ipairs(r.stars) do P.src(st, s <= (a.best[g] or 0) and 'a_star_5_full' or 'a_star_5_empty') end
+      end
+    end
+    o.pager.set(self.page, pages)
+  end
+  function self:pick(j)
+    local g = self.games and self.games[(self.page - 1) * PER + j]
+    if g and not game:debounced() then self:levels_of(g) end
+  end
+  function self:levels_of(g)
+    self.game, self.mode = g, 'levels'
+    P.pause(parts.timer)
+    local a, top = state.academy, Academy.top(state.academy, state.parent, g)
+    for i, t in ipairs(parts.lv) do
+      P.src(t.frame, i > top and 'a_locked_32x24' or i == top and 'a_gold_32x24' or 'a_tile_32x24')
+      P.visible(t.star, i <= (a.best[g] or 0))
+      P.visible(t.lock, i > top)
+    end
+    head(g, L.game[g])
+    backdrop('purple')
+    only('levels')
+  end
+
+  -- ---- a round --------------------------------------------------------------------------------------
+  function self:start(lv)
+    if lv > Academy.top(state.academy, state.parent, self.game) or game:debounced() then return end
+    self.level, self.mode = lv, 'task'
+    self.tasks = Academy.round(state.academy, self.game, lv, X)
+    self.n, self.right = 0, 0
+    only('task')
+    self:next_task()
+  end
+
+  local function hide_show()
+    local o = parts
+    for _, s in ipairs(o.small) do s.hide() end
+    for _, s in ipairs(o.mid) do s.hide() end
+    o.bigpic.hide()
+    o.big:set('')
+    for _, l in ipairs(o.lines) do l:set('') end
+    for _, l in ipairs(o.tags) do l:set('') end
+    for _, k in ipairs({ 'clock', 'card', 'pizza', 'sector', 'scale', 'gap', 'mark', 'grid' }) do P.visible(o[k], false) end
+    for _, c in ipairs(o.cards) do P.visible(c.box, false) end
+    for _, t in ipairs(o.taps) do P.visible(t, false) end
+    for i = 1, 3 do P.visible(o.wrows[i].box, false) end
+    for _, b in ipairs(o.tiles) do P.visible(b.box, false) end
+  end
+  local ntag = 0
+  local function tag(x, y, s, font)
+    ntag = ntag + 1
+    local l = parts.tags[ntag]
+    if not l then l = K.label(parts.show, 0, 0, '', 'center', font) parts.tags[ntag] = l end
+    l.x, l.y, l.str = x, y - l.base.cap[1] - l.base.cap[2] // 2, nil
+    P.guard(function() l.holder:set({ y = l.y }) end)
+    l:set(s)
+  end
+  -- n pictures in rows centred on cy: big ones while few
+  local function many(p, n, cy, left)
+    if n <= 4 then
+      local x0 = (left or W // 2) - (n - 1) * 23
+      for i = 1, n do parts.mid[i].put(p, x0 + (i - 1) * 46, cy) end
+    else
+      local rows = (n + 4) // 5
+      for i = 1, n do
+        local r, c = (i - 1) // 5, (i - 1) % 5
+        local inrow = math.min(5, n - r * 5)
+        parts.small[i].put(p, (left or W // 2) - (inrow - 1) * 13 + c * 26, cy - (rows - 1) * 13 + r * 26)
+      end
+    end
+  end
+  local function lines(list, y0)
+    for i, s in ipairs(list) do
+      local l = parts.lines[i]
+      l.y, l.str = y0 + (i - 1) * 20 - l.base.cap[1] - l.base.cap[2] // 2, nil
+      P.guard(function() l.holder:set({ y = l.y }) end)
+      l:set(up(s))
+    end
+  end
+  local function set_clock(h, m)
+    local o = parts
+    P.move(o.hh, -((h % 12) * 5 + m // 12) * 49 * Z, 0)
+    P.move(o.mh, -m * 49 * Z, 0)
+  end
+
+  local function draw(t)
+    local o, s = parts, t.show
+    ntag = 0
+    hide_show()
+    local k = s.kind
+    if k == 'pics' then
+      if s.big and t.words then o.mid[1].put(s.pic, W // 2, 204) elseif s.big then o.bigpic.put(s.pic, W // 2, 222) else many(s.pic, s.n, 214) end
+      if s.t then tag(W // 2, 262, s.t, K.big) end
+    elseif k == 'pairs_n' then
+      for i = 1, s.a do o.small[i].put(s.pic, 40 + ((i - 1) % 5) * 26, 186 + ((i - 1) // 5) * 24) end
+      for i = 1, s.b do o.small[10 + i].put(s.pic, 40 + ((i - 1) % 5) * 26, 240 + ((i - 1) // 5) * 24) end
+      tag(170, 198, tostring(s.a), K.big) tag(170, 252, tostring(s.b), K.big)
+    elseif k == 'text' then o.big:set(s.t)
+    elseif k == 'sum' then
+      for i = 1, s.a do o.small[i].put(s.pic, 40 + ((i - 1) % 3) * 22, 196 + ((i - 1) // 3) * 22) end
+      for i = 1, s.b do o.small[10 + i].put(s.pic, 132 + ((i - 1) % 3) * 22, 196 + ((i - 1) // 3) * 22) end
+      tag(W // 2, 206, s.op == 1 and '+' or '-', K.big)
+      tag(W // 2, 258, s.t, K.big)
+    elseif k == 'pizza' then
+      P.src(o.pizza, 'a_pizza_' .. s.n) P.src(o.sector, 'a_empty_sector_' .. s.n)
+      P.visible(o.pizza, true) P.visible(o.sector, true)
+    elseif k == 'scale' then P.visible(o.scale, true) o.pan1:set(s.a .. '+' .. s.b)
+    elseif k == 'price' or k == 'prices' then
+      o.mid[1].put(s.pic, 80, 200)
+      tag(140, 200, s.price and tostring(s.price) or table.concat(s.list, ' + '), K.big)
+    elseif k == 'clock' then P.visible(o.clock, true) set_clock(s.h, s.m)
+    elseif k == 'week' then P.visible(o.card, true) tag(W // 2, 204, s.t, K.text)
+    elseif k == 'seq' then
+      local n = #s.list
+      local x0 = W // 2 - n * 12
+      for i, p in ipairs(s.list) do o.small[i].put(p, x0 + (i - 1) * 24, 212) end
+      tag(x0 + n * 24, 212, '?', K.big)
+    elseif k == 'mosaic' then
+      for i, c in ipairs(s.grid) do
+        local x, y = 70 + ((i - 1) % 4) * 24, 186 + ((i - 1) // 4) * 24
+        if i == s.hi then P.visible(o.gap, true) P.guard(function() o.gap:set({ x = x - 11, y = y - 11 }) end)
+          P.visible(o.mark, true) P.move(o.mark, x - 12, y - 11)
+        elseif (i - 1) % 4 < 2 or not s.upto or i < s.hi then o.small[i].put({ 'wool', c }, x, y) end
+      end
+    elseif k == 'bubble' then lines({ s.t }, 214)
+    elseif k == 'row' then
+      local n = #s.list
+      local small = n > 4
+      local step = small and 28 or 48
+      local x0 = W // 2 - (n - 1) * step // 2
+      for i, p in ipairs(s.list) do
+        local x = x0 + (i - 1) * step;
+        (small and o.small[i] or o.mid[i]).put(p, x, 214)
+        if t.mode == 'odd' then P.visible(o.taps[i], true) P.guard(function() o.taps[i]:set({ x = x - 22, y = 192 }) end) end
+      end
+    elseif k == 'plus' then
+      o.mid[1].put(s.a, 60, 212) o.mid[2].put(s.b, 132, 212)
+      tag(96, 212, '+', K.big) tag(172, 212, '=?', K.big)
+    elseif k == 'cards' then
+      local cols = #s.list // 2
+      for i, p in ipairs(s.list) do
+        local c = o.cards[i]
+        P.guard(function() c.box:set({ x = W // 2 - cols * 24 + ((i - 1) % cols) * 48, y = 182 + ((i - 1) // cols) * 64 }) end)
+        P.visible(c.box, true) P.visible(c.back, true) P.visible(c.face, false)
+        c.pic.put(p, 24, 30) c.pic.hide()
+      end
+    elseif k == 'grid' then
+      P.visible(o.grid, true)
+      for i, c in ipairs(s.grid) do P.move(o.cells[i], -(c == 'grass' and 0 or c == 'stone' and 1 or 3) * 40, 0) end
+      local g = s.goal
+      P.move(o.flag, ((g - 1) % 4) * 40 + (40 - 44) // 2, ((g - 1) // 4) * 40 - 4)
+    elseif k == 'lines' then lines(s.list, 194)
+    end
+  end
+
+  local function hero_at(c)
+    P.guard(function() parts.hero_clip:set({ x = ((c - 1) % 4) * 40, y = ((c - 1) // 4) * 40 }) end)
+  end
+  local function look(t, i, frame)
+    local o = parts
+    if t.words then P.src(o.wrows[i].frame, 'a_' .. frame .. '_76x20') else P.src(o.tiles[i].frame, 'a_' .. frame .. '_24x22') end
+  end
+
+  function self:next_task()
+    local o = parts
+    self.n = self.n + 1
+    local t = self.tasks[self.n]
+    self.task, self.tries, self.wait = t, 0, nil
+    for i, d in ipairs(o.dots) do P.src(d, i < self.n and 'a_dot_on' or 'a_dot_off') end
+    head(self.game, L.game[self.game])
+    local green = t.board == 'green'
+    backdrop(t.board, t.scene, green)
+    o.count:set(self.n .. ' / ' .. Academy.TASKS)
+    P.move(o.pose, 0, 0)
+    self:ask(up(t.q), t.q2 and up(t.q2))
+    draw(t)
+    t.words = t.words or (t.ans and t.ans[1] and t.ans[1].coins ~= nil)
+    if t.mode == 'missing' then -- four pictures to remember, then three of them
+      self.wait = t.show.wait
+      self:ask(up(L.remember))
+      return
+    end
+    self:answers(t)
+  end
+
+  -- the question: a long one in two lines (the board's safe width 156)
+  function self:ask(q, above)
+    if not above and K.text:width(q) > 156 then
+      local best
+      for i in q:gmatch('() ') do if not best or math.abs(i - #q // 2) < math.abs(best - #q // 2) then best = i end end
+      if best then above, q = q:sub(1, best - 1), q:sub(best + 1) end
+    end
+    parts.q2:set(above or '')
+    parts.q:set(q)
+  end
+
+  function self:answers(t)
+    local o = parts
+    if t.mode == 'clock' then
+      for i = 1, 3 do
+        local b = o.tiles[i]
+        P.visible(b.box, true) P.src(b.frame, 'a_tile_24x22') b.label:set('') b.small:set('') b.pic.hide()
+        P.visible(b.ar_clip, i < 3) P.visible(b.check, i == 3)
+        P.move(b.ar, i == 1 and -3 * 16 * Z or -16 * Z, 0)
+      end
+      self.hand = 0
+      return
+    elseif t.mode == 'path' then
+      self.at = t.show.start
+      hero_at(self.at)
+      self:arrows()
+      return
+    end
+    for i, a in ipairs(t.ans or {}) do
+      if t.words then
+        local r = o.wrows[i]
+        P.visible(r.box, true) P.src(r.frame, 'a_tile_76x20') P.opa(r.frame, 255)
+        r.label:set(a.t and up(a.t) or '')
+        for c, coin in ipairs(r.coins) do
+          local v = a.coins and a.coins[c]
+          P.visible(coin.img, v ~= nil) coin.n:set(v and tostring(v) or '')
+        end
+      else
+        local b = o.tiles[i]
+        P.visible(b.box, true) P.src(b.frame, 'a_tile_24x22') P.opa(b.frame, 255)
+        P.visible(b.ar_clip, false) P.visible(b.check, false)
+        local s_ = a.t and up(a.t) or ''
+        local fits = K.big:width(s_) <= 42
+        b.label:set(fits and s_ or '')
+        b.small:set(fits and '' or s_)
+        if a.p then b.pic.put(a.p, 24, 22) else b.pic.hide() end
+      end
+    end
+  end
+
+  -- the path game: the arrows (up, left, right; down from the second row) as four tiles
+  local DIRS = { { 3, -1 }, { 0, -4 }, { 2, 4 }, { 1, 1 } } -- left, up, down, right: arrow frame, step
+  function self:arrows()
+    local o = parts
+    for i = 1, 4 do
+      local b = o.tiles[i]
+      P.visible(b.box, true) P.src(b.frame, 'a_tile_24x22') b.label:set('') b.small:set('') b.pic.hide()
+      P.visible(b.ar_clip, true) P.visible(b.check, false)
+      P.move(b.ar, -DIRS[i][1] * 16 * Z, 0)
+      P.guard(function() b.box:set({ x = 8 + (i - 1) * 50, y = 348 }) end)
+    end
+  end
+
+  local function correct(self_)
+    self_.right = self_.right + (self_.tries == 0 and 1 or 0)
+    P.move(parts.pose, -2 * 106 * Z, 0)
+    self_.wait = 6 -- 0.6 s, then the next task
+  end
+
+  function self:answer(i)
+    local t = self.task
+    if not t or self.wait or game:debounced() then return end
+    if t.mode == 'clock' then
+      local step = t.show.step or 5
+      if i == 1 then self.hand = (self.hand - step) % 720 elseif i == 2 then self.hand = (self.hand + step) % 720 end
+      local h, m = self.hand // 60, self.hand % 60
+      set_clock(h == 0 and 12 or h, m)
+      if i == 3 then
+        if (h == 0 and 12 or h) == t.goal.h and m == t.goal.m then correct(self)
+          P.src(parts.tiles[3].frame, 'a_green_24x22')
+        else self.tries = self.tries + 1 P.src(parts.tiles[3].frame, 'a_red_24x22') end
+      end
+      return
+    elseif t.mode == 'path' then
+      local d = DIRS[i][2]
+      local n = self.at + d
+      if n < 1 or n > 16 or (d == 1 or d == -1) and (n - 1) // 4 ~= (self.at - 1) // 4 or t.show.grid[n] ~= 'grass' then
+        self.tries = self.tries + 1
+        return
+      end
+      self.at = n
+      hero_at(n)
+      if n == t.show.goal then correct(self) end
+      return
+    end
+    if i == t.right then
+      look(t, i, 'green')
+      correct(self)
+    else
+      self.tries = self.tries + 1
+      look(t, i, 'red')
+      if self.tries == 1 and t.ans and #t.ans > 2 then -- a hint: another wrong one dims
+        for j = 1, #t.ans do
+          if j ~= i and j ~= t.right then
+            P.opa(t.words and parts.wrows[j].frame or parts.tiles[j].frame, 90)
+            break
+          end
+        end
+      end
+    end
+  end
+
+  function self:flip(i)
+    local t, o = self.task, parts
+    if not t or t.mode ~= 'pairs' or self.wait or self.open2 then return end
+    local c = o.cards[i]
+    if self.matched[i] or self.first == i then return end
+    P.visible(c.back, false) P.visible(c.face, true) c.pic.put(t.show.list[i], 24, 30)
+    if not self.first then self.first = i return end
+    local a = self.first
+    self.first = nil
+    if t.show.list[a][2] == t.show.list[i][2] then
+      self.matched[a], self.matched[i] = true, true
+      self.pairs = self.pairs + 1
+      if self.pairs * 2 == #t.show.list then
+        if self.tries <= #t.show.list // 2 then self.tries = 0 end
+        correct(self)
+      end
+    else
+      self.tries = self.tries + 1
+      self.open2 = { a, i, 8 }
+    end
+  end
+
+  function self:tick()
+    local t = self.task
+    if self.open2 then -- two different cards: shown a moment, turned back
+      local f = self.open2
+      f[3] = f[3] - 1
+      if f[3] <= 0 then
+        for _, j in ipairs({ f[1], f[2] }) do
+          local c = parts.cards[j]
+          P.visible(c.back, true) P.visible(c.face, false) c.pic.hide()
+        end
+        self.open2 = nil
+      end
+      return
+    end
+    if not self.wait then return end
+    self.wait = self.wait - 1
+    if self.wait > 0 then return end
+    self.wait = nil
+    if t.mode == 'missing' and not self.shown then -- the remembered row goes; three of it and the answers come
+      self.shown = true
+      t.show.list, t.mode = t.show.after, 'shown'
+      draw(t)
+      self:ask(up(t.q_after))
+      self:answers(t)
+      return
+    end
+    self.shown = nil
+    if self.n < Academy.TASKS then self:next_task() else self:finish() end
+  end
+
+  function self:finish()
+    local o = parts
+    local xp, done = Academy.finish(state.academy, self.game, self.level, self.right)
+    Game.add_xp(state, xp)
+    Parent.count(state.parent, 'lessons', P.now())
+    ctx.persist()
+    local lvl = Game.level(state.xp)
+    local from, to = Game.xp_for(lvl), Game.xp_for(lvl + 1)
+    o.won:set(string.format(L.xp, xp))
+    P.width(o.fill, 156 * (state.xp - from) // math.max(1, to - from))
+    o.xp:set(string.format(L.xp_of, state.xp - from, to - from))
+    head('academy', done and L.level_done or L.round_end)
+    backdrop('green', nil, true)
+    P.move(o.pose, -2 * 106 * Z, 0)
+    for _, d in ipairs(o.dots) do P.src(d, 'a_dot_on') end
+    self.mode, self.task = 'done', nil
+    only('done')
+  end
+
+  function self:back()
+    if self.mode == 'list' then
+      P.pause(parts.timer)
+      game:drop(scr)
+      scr, parts = nil, nil
+      game:show_hub()
+    elseif self.mode == 'levels' then self:open()
+    else self:levels_of(self.game) end
+  end
+
+  function self:open()
+    if not X then
+      X = { L = L, lang = ctx.loc.id or 'pl', index = Index, up = up,
+        lex = Academy.lexicon(require('app.content.academy_words'), Index) }
+    end
+    if not scr then build() end
+    self.mode, self.task = 'list', nil
+    P.resume(parts.timer)
+    head('academy', L.title)
+    backdrop('purple')
+    self:paint_list()
+    only('list')
+    ctx.show(scr)
+  end
+
+  -- (a task starts with the round's state reset: pairs, the clock's hands)
+  local next_task = self.next_task
+  function self:next_task()
+    self.first, self.open2, self.matched, self.pairs, self.shown = nil, nil, {}, 0, nil
+    for i = 1, 3 do P.guard(function() parts.tiles[i].box:set({ x = TILE_X[i], y = ANS_Y }) end) end
+    next_task(self)
+    if self.task.mode == 'clock' then set_clock(12, 0) end
+  end
+
+  return self
+end
+
+return M
