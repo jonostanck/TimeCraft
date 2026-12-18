@@ -307,6 +307,9 @@ banks ride inside the bundle as lazily-called modules (the simulator has no `io`
 - **SŁÓWKA = learning English, Polish version only.** The English version has no foreign-language game for now
   (maybe paid language packs later). The game ships in PL and EN first,
   more languages later, probably one package per language (each language's banks ~140 KB).
+- **Picture lexicon: 500 everyday pictures** besides the game's item icons (owner 2026-12-18: 60 would repeat too
+  soon), in 14 categories; stored at 22 × 22 art px and zoomed ×2 on the band (zoom verified crisp,
+  band10-platform), ≤ 16 colours: ~0.4 KB each, ~200 KB for all; the lexicon text grows to ~500 entries a language.
 - **TREŚCI → AKADEMIA: WYBÓR GIER:** the parent switches single Academy games off (16 games, a list of switches).
 - Previews v3 accepted (art/reference/boards/academy, GPT 2026-12-18); the production package is ordered with
   art/prompts/gpt_games_package.md.

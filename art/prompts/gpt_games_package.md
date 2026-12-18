@@ -59,8 +59,8 @@ Przygotuj teraz **pakiet produkcyjny** w tym samym formacie co pakiet „Światy
 
 Podglądy pokazują po jednym zadaniu na grę. Gra ma 16 gier po 5–6 poziomów i zadania losowane kodem, więc
 pakiet musi zawierać **całe zestawy** poniżej. Wszystkie małe obrazki w jednym rozmiarze: 22 × 22 px grafiki
-(44 × 44 px ekranu, jak ikony przedmiotów w grze); większe wersje (np. kot w LITERACH) zrobimy sami w
-skali ×2.
+(44 × 44 px ekranu, jak ikony przedmiotów w grze), zapisane w pikselach grafiki: opaska powiększa je sama
+(×2, a większe wersje, np. kot w LITERACH, ×4).
 
 **Nie rysuj tego, co gra już ma albo dostanie w pakiecie przedmiotów:** przedmioty, jedzenie, kwiaty, ryby,
 bloki, narzędzia i 22 rodziny zwierząt (krowa, kura, świnia, kot, pies itd.) mają własne ikony w osobnym
@@ -71,11 +71,15 @@ Rysuj tylko to, czego tam nie ma:
 1. **Ikony gier:** AKADEMIA i 16 gier (LICZENIE, RACHUNKI, MONETY, ZEGAR, KALENDARZ, WZORY, KSZTAŁTY, LITERY,
    CZYTANIE, KOLORY, PAMIĘĆ, LOGIKA, PRZYRODA, ZAGADKI, UCZUCIA, SŁÓWKA) oraz WAGONIK, RÓWNOWAGA, KOMPAS;
    każda w rozmiarze nagłówka i małym do list.
-2. **Obrazki codziennych rzeczy do czytania, liter, rymów, sylab i słówek (60):** dom, okno, drzwi, stół,
-   krzesło, łóżko, lampa, kubek, łyżka, talerz, klucz, zegar, telefon, książka, ołówek, kredka, nożyczki,
-   list, prezent, piłka, lalka, miś, klocki, rower, auto, autobus, pociąg, samolot, statek, rakieta, but,
-   czapka, sukienka, koszula, parasol, rękawiczki, oko, ucho, nos, ręka, noga, ząb, słońce, chmura, deszcz,
-   śnieg, tęcza, księżyc, gwiazda, góra, rzeka, morze, drzewo, liść, banan, gruszka, cytryna, lody, tort, ser.
+2. **500 obrazków codziennych rzeczy** do czytania, liter, rymów, sylab i słówek (słownik obrazkowy),
+   w arkuszach po 50, każdy arkusz jedna kategoria:
+   dom i kuchnia 60, ubrania 40, zabawki 40, pojazdy 35, szkoła i biuro 30, ciało 30, jedzenie spoza gry
+   (owoce, warzywa, słodycze, potrawy) 50, przyroda i pogoda 40, miejsca i budynki 35, ludzie i zawody 30,
+   instrumenty 20, sport 25, narzędzia domowe 25, zwierzęta spoza gry (słoń, żyrafa, lew, pingwin…) 40.
+   Zasady: rzeczy konkretne i rozpoznawalne dla 4–8 lat z samego obrazka, krótkie słowa w PL i EN, nic, co
+   jest już przedmiotem, jedzeniem, zwierzęciem, kwiatem lub rybą w grze. Do każdego arkusza lista: numer,
+   nazwa PL, nazwa EN. **Rozmiar:** każdy obrazek 22 × 22 px grafiki, paleta ≤ 16 kolorów, bez cieni i
+   gradientów, przezroczyste tło; opaska powiększa je sama ×2. Cel: średnio ≤ 400 B na obrazek po kompresji.
 3. **Kształty:** koło, kwadrat, trójkąt, prostokąt, gwiazda, serce (6) w 8 kolorach z palety gry, oraz
    16 klocków w kolorach palety wełny (KOLORY, WZORY, KSZTAŁTY); kratka mozaiki pusta i zaznaczona.
 4. **UCZUCIA:** twarz bohatera w 8 minach (radość, smutek, złość, strach, zdziwienie, zmęczenie, spokój,
