@@ -7,13 +7,39 @@ Wklej w nowej rozmowie z GPT i dołącz pliki z folderu `tmp/gpt_przedmioty`:
 - `10`–`17`: wcześniejsze plansze referencyjne (styl, nie lista);
 - `20_pies_stoi_natywny.png`, `21_pies_spi_natywny.png`: obecny zwierzak w grze w rozmiarze ekranu, wzór
   rozmiaru i stylu figur (`20_pies_stoi.png`, `21_pies_spi.png`: te same powiększone ×4 do oglądania);
-- `22_slownik_przyklad.png`: arkusz słownika Akademii, wzór formatu arkuszy i stylu ikon.
+- `22_slownik_przyklad.png`: arkusz słownika Akademii, **wzór tylko układu arkusza** (numer, id, podpisy).
+  Jego obrazki są za proste i nie są wzorem stylu;
+- `30_wzorzec_24x22/` i `31_wzorzec_powiekszony_8x.png`: **ikony menu głównego, wzorzec jakości**;
+- `32_bohater_piesek_4x.png` i `33_ekrany_gry/`: bohater, piesek i ekrany z gry, wzorzec jakości figur;
+- `34_porownanie_stare_vs_v6_8x.png`: po lewej ikona z gry (tak ma być), dalej obrazki Akademii v6 (tak nie).
 
 ---
 
 Robimy grę TimeCraft na opaskę Xiaomi Smart Band 10 (ekran 212 × 520 px, dzieci 4–10 lat, PL i EN). Potrzebuję
 **pakietu produkcyjnego wszystkich przedmiotów, zwierząt i zbroi** w tym samym formacie co pakiet Akademii v6:
 natywne PNG, manifest, arkusze podglądu z podpisami, README z rozmiarami i `verify`.
+
+## Jakość: najważniejsze
+
+Wzorzec to **ikony menu głównego, bohater i piesek z gry** (pliki 30–33) oraz plansze właściciela 10–17.
+Obrazki Akademii v6 (słownik, moby, twarze) są za bardzo uproszczone: **nie są wzorcem ani wymaganiem**.
+Każda rzecz z tego pakietu, położona obok ikony menu albo obok bohatera, ma wyglądać jak z tej samej gry:
+
+- **Kontur:** ciemny, 1 px, zamknięty wokół całej sylwetki.
+- **Cieniowanie:** każdy materiał ma 3–5 tonów (cień, baza, jasny, odblask).
+  Światło z lewej góry, odblaski pojedynczymi jasnymi pikselami.
+  Żadnych płaskich plam jednego koloru.
+- **Wypełnienie:** obiekt wypełnia pole ikony, co najmniej 20 z 22 px w szerokości albo wysokości.
+- **Paleta:** nasycona i ciepła jak w ikonach menu. W całym zestawie ten sam kontur i te same odcienie cienia.
+- **Figury** (zwierzęta, moby): proporcje, kontur, cieniowanie i skala piksela jak bohater i piesek.
+- **Bajty:** nie oszczędzaj ich kosztem wyglądu. Pakowanie robi build gry (bezstratnie).
+
+**Najpierw próbka:**
+- 12 ikon: 3 narzędzia, 2 zbroje, 2 bloki, 2 jedzenie, 1 kwiat, 1 skarb, 1 ryba;
+- do tego 2 zwierzęta (stojące i śpiące) i 2 moby.
+
+Pokaż je na jednej planszy obok ikon z `30_wzorzec_24x22` i bohatera: w powiększeniu 8× i w skali ekranu (×2).
+Cały pakiet dopiero po akceptacji próbki.
 
 ## Co narysować
 
@@ -31,16 +57,22 @@ natywne PNG, manifest, arkusze podglądu z podpisami, README z rozmiarami i `ver
      i Akademii;
    - **jajko** odmiany (§9: jajka wykluwają się od razu, ale skrzynia pokazuje jajko): 22 × 22.
    Ryby (11) jako figury pływające zamiast śpiących.
-3. **Moby (§11):** ikona 22 × 22 każdego z 11 mobów do encyklopedii; ich figury już mamy (pakiet Akademii
-   v6, `watchface_mobs`), użyj tego samego wyglądu.
+3. **Moby (§11), wszystkie 11:**
+   - **figury narysowane od nowa** w jakości bohatera, z klatkami jak w Akademii v6 (`watchface_mobs`):
+     dwa kroki i trafienie;
+   - te same pomysły postaci i nazwy, te same rozmiary klatek i punkty podparcia, żeby podmiana nie
+     wymagała zmian w kodzie;
+   - do tego ikona 22 × 22 każdego moba do encyklopedii.
 
 ## Format
 
-- **Ikony: 22 × 22 px grafiki**, jeden piksel grafiki = 2 × 2 px ekranu (opaska powiększa ×2), tak jak 500
-  obrazków słownika Akademii. Paleta ≤ 16 kolorów na ikonę, przezroczystość binarna, bez cieni, gradientów
-  i wygładzania. Cel: średnio ≤ 400 B na ikonę po kompresji.
-- **Figury zwierząt:** w natywnej skali piksela psa, ≤ 32 kolory, przezroczystość binarna; jedna figura =
-  jeden PNG, bez pustych marginesów.
+- **Ikony: 22 × 22 px grafiki** (slot przedmiotu w grze ma 44 × 44 px).
+  Jeden piksel grafiki = 2 × 2 px ekranu (opaska powiększa ×2), ta sama skala co ikony menu 24 × 22.
+- **Wszystkie obrazki:** przezroczystość binarna, bez wygładzania i półprzezroczystych krawędzi.
+  Cieniowanie rysowane pikselami, tak jak w ikonach menu.
+  Limit kolorów: ≤ 32 na ikonę.
+- **Figury zwierząt i mobów:** w natywnej skali piksela psa i bohatera, ≤ 48 kolorów.
+  Jedna figura = jeden PNG (moby: pasek klatek), bez pustych marginesów.
 - Nazwy plików = id z `01_items.md` (zwierzęta: `<rodzina>_<odmiana>` jak w §9, np. `cat_calico`,
   `cat_calico_sleep`, `cat_calico_icon`, `cat_calico_egg`).
 - Arkusze podglądu po kategoriach (jak `22_slownik_przyklad.png`): numer, id, nazwa PL i EN pod każdą
@@ -58,7 +90,10 @@ natywne PNG, manifest, arkusze podglądu z podpisami, README z rozmiarami i `ver
   planszach), to samo światło z lewej góry, ciemny kontur.
 - Odmiany tego samego (narzędzia 7 materiałów, 16 wełen, 11 desek, kolory zwierząt) rysuj z jednego wzoru
   ze zmienioną paletą, żeby były spójne i rozróżnialne po kolorze.
-- Czytelność dla dziecka 4–8 lat na małym ekranie jest ważniejsza niż szczegół.
-- Nie rysuj ponownie tego, co jest w pakiecie Akademii v6 (słownik, moby, UI).
+- Czytelność dla dziecka 4–8 lat na małym ekranie: wyraźna sylwetka i kontur. Szczegół i cieniowanie
+  zostają, jak w ikonach menu. Prostota nie znaczy płaskich plam.
+- Słownik i UI Akademii poprawiasz osobnym poleceniem (`gpt_jakosc`), nie w tym pakiecie.
+- Przed oddaniem porównaj sam każdy arkusz z `31_wzorzec_powiekszony_8x.png`.
+  Co wygląda prościej niż ikony menu, popraw.
 
 Na koniec: arkusze podglądu, ZIP z pakietem, README i wynik `verify`.
