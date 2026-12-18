@@ -98,7 +98,8 @@ See [LINKS.md](../LINKS.md) for sources.
   TimeCraft adopts all of it (2026-12-18): the black box `timecraft_box.txt` in `/data` (where; W free KB, N largest
   block, L Lua KB; C our callbacks' share of the time, M the longest in ms), its last lines on the face for 20 s
   after a start; under 2 MB free the Lua heap is collected; the package's `main.lua` is Lua 5.4.0 bytecode
-  (`tools/lua540.sh`, `luac -s`; **unverified on the band**: if the face stays black, the band refused it); the build
+  (`tools/lua540.sh`, `luac -s`; **verified on the band 2026-12-18, owner, fw 3.2.8**: the face loads it, "works
+  much better", no restart so far); the build
   fails on the crashing luavgl calls; pictures in small strips.
 - Unverified: whether the `os.time()` wall clock stays correct after a reboot before the phone syncs. GameGate never shortens a break when the clock goes backwards.
 
