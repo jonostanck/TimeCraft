@@ -24,10 +24,17 @@ for _, id in ipairs(Academy.GAMES) do
       assert(t, id .. lv .. ' no task ' .. n)
       if t.mode == 'missing' then lvgl.tick(50) end -- (the band's timer, not a direct call)
       if t.mode == 'pairs' then
-        local seen = {}
+        -- two different cards first: they turn back on the timer; then every pair, which goes from the table
+        local seen, a_, b_ = {}, 1, nil
+        for i = 2, #t.show.list do if t.show.list[i][2] ~= t.show.list[1][2] then b_ = i break end end
+        ac:flip(a_) ac:flip(b_) lvgl.tick(10)
         for i, p in ipairs(t.show.list) do
           local k = p[2]
-          if seen[k] then ac:flip(seen[k]) ac:flip(i) else seen[k] = i end
+          if seen[k] then
+            ac:flip(seen[k]) ac:flip(i)
+            assert(ac.matched[i] and ac.matched[seen[k]], id .. lv .. ' pair not taken')
+            if not ac.wait then lvgl.tick(6) assert(not ac.gone, id .. lv .. ' the pair stays on the table') end
+          else seen[k] = i end
         end
       elseif t.mode == 'clock' then
         ac:answer(3) -- (12:00 first: wrong unless asked for)

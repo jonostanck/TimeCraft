@@ -22,7 +22,7 @@ M.PER_LEVEL = 3 -- good rounds (4 of 5 right) that finish a level and open the n
 -- ---- state ------------------------------------------------------------------------------------------
 function M.check(a)
   if type(a) ~= 'table' or type(a.n) ~= 'table' or type(a.best) ~= 'table' or type(a.good) ~= 'table' then
-    return { seed = 1, n = {}, best = {}, good = {} }
+    return { seed = math.random(1, 1000000), n = {}, best = {}, good = {} } -- (each child its own rounds)
   end
   if math.type(a.seed) ~= 'integer' or a.seed < 1 then a.seed = 1 end
   return a
@@ -90,13 +90,32 @@ local function near(r, n, lo, hi, spread)
 end
 
 -- ---- the lexicon: 500 pictures, "pl|en" a line, 14 categories (index.lex: pictures a category) -------
--- Polish words that are plural (they take plural verbs in reading sentences)
-local PLURAL = {}
-for w in ('dżinsy szorty skarpetki rajstopy rękawiczki buty kalosze sandały kapcie trampki okulary ogrodniczki '
+-- words that are plural (they take plural verbs in reading sentences): Polish by the list, English by its 's'
+local PLURAL, EN_PLURAL, EN_SINGLE = {}, {}, {}
+local function set(t, s) for w in s:gmatch('%S+') do t[w] = true end end
+set(PLURAL, 'dżinsy szorty skarpetki rajstopy rękawiczki buty kalosze sandały kapcie trampki okulary ogrodniczki '
   .. 'klocki puzzle bańki sanki kręgle kulki karty sanie narty łyżwy płetwy szachy marakasy cymbałki skrzypce '
-  .. 'nożyczki farby rzęsy wargi usta plecy grabie kombinerki winogrono groszek płatki frytki lody'):gmatch('%S+') do
-  PLURAL[w] = true
+  .. 'nożyczki farby rzęsy wargi usta plecy grabie kombinerki płatki frytki lody rolki')
+set(EN_PLURAL, 'jeans pyjamas scissors binoculars trousers shorts glasses sunglasses tights pliers')
+set(EN_SINGLE, 'chess glass bus dress grass octopus walrus cactus hippopotamus rhinoceros asparagus compass mattress '
+  .. 'goose tortoise lettuce horse house mouse juice cheese rose nurse purse vase sauce princess actress waitress hamster')
+local function en_plural(en)
+  local last = en:match('(%S+)$')
+  return EN_PLURAL[last] or (last:sub(-1) == 's' and not last:find('ss$') and not EN_SINGLE[last] and not last:find('us$'))
 end
+-- words with two pictures (homonyms) or near ones: never one for the other in yes / no and find-it tasks
+local SIMILAR = { ['samochód'] = 'samochodzik', ['samochodzik'] = 'samochód', sanki = 'sanie', sanie = 'sanki',
+  ['wózek dziecięcy'] = 'wózek dla lalek', ['wózek dla lalek'] = 'wózek dziecięcy' }
+local function alike(a, b, lang)
+  return a[lang] == b[lang] or a.pl:match('^%S+') == b.pl:match('^%S+') or SIMILAR[a.pl] == b.pl
+    or a[lang]:match('^%S+') == b[lang]:match('^%S+')
+end
+-- pictures that also look like another category (a teddy bear is a bear): never in odd-one-out tasks
+local AMBIG = {}
+set(AMBIG, 'miś dinozaur konik samochodzik hulajnoga rolki deskorolka sanki wózek gwizdek piłka frisbee rower '
+  .. 'sanie balon latawiec tamburyn cymbałki bęben marakasy mikrofon skakanka łyżwy narty sól kostka szachy gra lupa '
+  .. 'lornetka teleskop mikroskop parasol termometr latarka bateria miotła szufelka mop gąbka odkurzacz konewka')
+local function ambig(w) return AMBIG[w.pl] or AMBIG[w.pl:match('^%S+')] end
 -- pictures showing several things (a bunch, a pair, a pile): never counted (owner 2026-12-18: three marbles
 -- pictures looked like nine marbles)
 local MANY = {}
@@ -111,7 +130,7 @@ function M.lexicon(words, index)
       en = en:gsub('%s*%(.-%)', '')
       local first = pl:match('^%S+')
       list[#list + 1] = { pl = pl:lower(), en = en:lower(), cat = cat, i = #list + 1, plural = PLURAL[pl] or PLURAL[first],
-        many = PLURAL[pl] or PLURAL[first] or MANY[pl] or MANY[first] }
+        plural_en = en_plural(en:lower()), many = PLURAL[pl] or PLURAL[first] or MANY[pl] or MANY[first] or pl == 'winogrono' or pl == 'groszek' }
     end
   end
   local by = {}
@@ -126,7 +145,9 @@ local function letters(s) local t = {} for c in s:gmatch(CH) do t[#t + 1] = c en
 M.letters = letters
 local VOWEL = { a = 1, ['ą'] = 1, e = 1, ['ę'] = 1, i = 1, o = 1, ['ó'] = 1, u = 1, y = 1 }
 --- Polish syllables: groups of vowels ("ia", "io" … one nucleus)
+local SYL = { zoo = 2, teatr = 2, ['słoik'] = 2, koala = 3, muzeum = 3, akordeon = 4, naukowiec = 4 }
 function M.syllables(s)
+  if SYL[s] then return SYL[s] end
   local n, prev = 0, false
   for _, c in ipairs(letters(s)) do
     local v = VOWEL[c] ~= nil
@@ -137,6 +158,25 @@ function M.syllables(s)
 end
 local function single(w, lang) return not w[lang]:find('[ %-]') end
 local function tail(s, n) local t = letters(s) return table.concat(t, '', math.max(1, #t - n + 1)) end
+--- the part of a Polish word that rhymes: from the vowel of the last but one syllable (stress) to the end;
+--- an i before a vowel only softens (it is no syllable)
+local function rhyme(s)
+  local t = letters(s)
+  local starts, prev = {}, false
+  for i, c in ipairs(t) do
+    local v = VOWEL[c] ~= nil and not (c == 'i' and t[i + 1] and VOWEL[t[i + 1]])
+    if v and not prev then starts[#starts + 1] = i end
+    prev = v
+  end
+  local at = starts[math.max(1, #starts - 1)] or 1
+  return table.concat(t, '', at)
+end
+M.rhyme = rhyme
+-- English rhymes (spelling cannot tell): pairs of lexicon words
+local EN_RHYMES = { 'spoon moon balloon', 'fork stork', 'jeans beans', 'tram pram', 'crane plane train', 'shirt skirt',
+  'dress chess', 'vest nest', 'ear pear', 'nose hose rose', 'dice rice mice', 'chair hair bear pear', 'cat hat bat', 'fox box socks',
+  'snail nail', 'cake snake rake lake', 'frog log dog', 'clock sock lock rock', 'bee tree key knee', 'star car jar', 'goat boat coat',
+  'bed sled', 'fish dish', 'moon spoon', 'king ring swing wing', 'mouse house', 'whale snail', 'egg leg peg' }
 
 -- ---- the games -----------------------------------------------------------------------------------------
 -- each: function(r, lv, X) -> task; X = { L = locale strings, lang, lex, index }
@@ -207,7 +247,7 @@ function G.math(r, lv, X)
   end
   local cap = ({ 5, 10, 20, 100, 100 })[lv]
   local x, y, op = 0, 0, r.int(1, 2)
-  if lv == 4 then x, y = r.int(1, 9) * 10, r.int(1, 9) elseif lv == 5 then x, y = r.int(10, 90), r.int(1, 9) * (r.int(1, 2) == 1 and 1 or 10) end
+  if lv == 4 then x, y = r.int(1, 9) * 10, r.int(1, 9) elseif lv == 5 then x = r.int(10, 90) y = r.int(1, 2) == 1 and r.int(1, math.min(9, 100 - x)) or r.int(1, math.max(1, (100 - x) // 10)) * 10 end
   if lv <= 3 then x = r.int(1, cap - 1) y = r.int(1, cap - x) end
   if op == 2 and lv ~= 4 then x, y = x + y, y end
   local res = op == 1 and x + y or x - y
@@ -282,10 +322,11 @@ function G.clock(r, lv, X)
     local pm = r.int(1, 2) == 2
     h = pm and r.int(1, 9) or r.int(6, 11)
     local h24 = pm and h + 12 or h
+    local part = h24 >= 18 and L.eve or pm and L.pm or h >= 10 and L.noon or L.am
     local a, k = three(r, hhmm(h24, m), function()
       return hhmm(r.pick({ h24, (h24 + 12) % 24, (h24 + 1) % 24 }), r.pick({ m, (m + 30) % 60 }))
     end)
-    return { q = L.what_time, q2 = pm and L.pm or L.am, board = 'purple', show = { kind = 'clock', h = h, m = m }, ans = texts(a), right = k }
+    return { q = L.what_time, q2 = part, board = 'purple', show = { kind = 'clock', h = h, m = m }, ans = texts(a), right = k }
   end
   if lv == 6 then -- how long until: a clock and a time later
     local d = r.pick({ 15, 30, 45, 60, 90, 120 })
@@ -317,7 +358,7 @@ function G.calendar(r, lv, X)
   end
   if lv == 3 and r.int(1, 2) == 1 then -- the seasons
     local q = r.int(1, 4)
-    local a, k = three(r, q, function() return r.int(1, 4) end)
+    local a, k = three(r, q, function() local v = r.int(1, 4) if v + q ~= 3 then return v end end) -- (spring and summer look alike)
     local ans = {}
     for i, v in ipairs(a) do ans[i] = { p = { 'time', 4 + v } } end
     return { q = L.season[q], board = 'purple', show = { kind = 'none' }, ans = ans, right = k }
@@ -340,7 +381,7 @@ function G.patterns(r, lv, X)
   local rule = r.pick(rules)
   local toks = {}
   local function tok()
-    local s, c = r.int(1, 6), r.int(1, 8)
+    local s, c = r.int(1, 6), r.int(1, 7)
     if lv <= 2 then c = s end -- one colour a shape at first
     return { 'shape', s, c }
   end
@@ -368,15 +409,15 @@ function G.shapes(r, lv, X)
   local L = X.L
   if lv == 1 then
     local s = r.int(1, 6)
-    local a, k = three(r, s, function() return r.int(1, 6) end)
-    local c = r.int(1, 8)
+    local a, k = three(r, s, function() local v = r.int(1, 6) if not (s + v == 6 and s * v == 8) then return v end end) -- (a square is a rectangle)
+    local c = r.int(1, 7)
     local p = {}
     for i, v in ipairs(a) do p[i] = { 'shape', v, c } end
     return { q = L.where_shape:format(L.shape[s]), board = 'purple', show = { kind = 'none' }, ans = pics(p), right = k }
   elseif lv == 2 then
     local s = r.int(1, 4)
     local a, k = three(r, CORNERS[s], function() return r.int(0, 6) end)
-    return { q = L.corners, board = 'purple', show = { kind = 'pics', pic = { 'shape', s, r.int(1, 8) }, n = 1 }, ans = texts(a), right = k }
+    return { q = L.corners, board = 'purple', show = { kind = 'pics', pic = { 'shape', s, r.int(1, 7) }, n = 1 }, ans = texts(a), right = k }
   end
   -- finish the mosaic as in a mirror: the left half given, one cell of the right half to choose
   local cols = { 14, 3, 4, 13, 10, 1 } -- red, light blue, yellow, green, purple, orange (wool)
@@ -406,7 +447,11 @@ function G.letters(r, lv, X)
     local c = up(r.pick(ls))
     local a, k = three(r, c, function() return up(r.pick(letters(r.pick(pool)[lang]))) end)
     return { q = L.same, board = 'purple', show = { kind = 'text', t = c }, ans = texts(a), right = k }
-  elseif lv == 2 then -- the first letter of a picture
+  elseif lv == 2 then -- the first letter of a picture (Polish: no cz, sz, rz, ch, dz words: one sound, two letters)
+    if lang == 'pl' then
+      while w.pl:find('^[cdrs][zh]') or w.pl:find('^d[żź]') or w.pl:find('^ch') do w = r.pick(pool) end
+      ls = letters(w[lang])
+    end
     local c = up(ls[1])
     local a, k = three(r, c, function() return up(letters(r.pick(pool)[lang])[1]) end)
     return { q = L.first, board = 'purple', show = { kind = 'pics', pic = lexpic(w), n = 1, big = true }, ans = texts(a), right = k }
@@ -417,15 +462,29 @@ function G.letters(r, lv, X)
       ans = texts(a), right = k }
   elseif lv == 4 then -- which word rhymes
     local rh = {}
+    local function rhymes(a_, b_)
+      local x, y = a_[lang], b_[lang]
+      if x == y or x:find(y, 1, true) or y:find(x, 1, true) then return false end
+      if lang == 'pl' then return rhyme(x) == rhyme(y) end
+      for _, set_ in ipairs(EN_RHYMES) do
+        if (' ' .. set_ .. ' '):find(' ' .. x .. ' ', 1, true) and (' ' .. set_ .. ' '):find(' ' .. y .. ' ', 1, true) then return true end
+      end
+    end
+    if lang ~= 'pl' then -- English: only the words of the rhyme sets
+      local pool2 = {}
+      for _, o in ipairs(pool) do for _, set_ in ipairs(EN_RHYMES) do if (' ' .. set_ .. ' '):find(' ' .. o.en .. ' ', 1, true) then pool2[#pool2 + 1] = o break end end end
+      for _ = 1, 20 do if #pool2 == 0 then break end w = r.pick(pool2) local any = false for _, o in ipairs(pool) do if rhymes(w, o) then any = true break end end if any then break end end
+    end
     for _, o in ipairs(pool) do
-      if o ~= w and #letters(o[lang]) >= 3 and tail(o[lang], 3) == tail(w[lang], 3) then rh[#rh + 1] = o end
+      if #letters(o[lang]) >= 3 and rhymes(w, o) then rh[#rh + 1] = o end
     end
     if #rh > 0 then
       local right = r.pick(rh)
       local a, k = three(r, right, function()
         local o = r.pick(pool)
-        return tail(o[lang], 2) ~= tail(w[lang], 2) and o or nil
-      end, function(o) return o.i end)
+        if o[lang] == w[lang] or rhymes(w, o) or tail(o[lang], 2) == tail(w[lang], 2) then return nil end
+        return o
+      end, function(o) return o[lang] end)
       local ans = {}
       for i, o in ipairs(a) do ans[i] = { t = up(o[lang]) } end
       return { q = L.rhyme:format(up(w[lang])), board = 'purple', show = { kind = 'none' }, ans = ans, right = k, words = true }
@@ -463,30 +522,32 @@ function G.reading(r, lv, X)
     for i, o in ipairs(a) do ans[i] = { t = X.up(o[lang]) } end
     return { q = L.what_is, board = 'purple', show = { kind = 'pics', pic = lexpic(w), n = 1, big = true }, ans = ans, right = k, words = true }
   elseif lv == 2 then -- word -> picture
-    local a, k = three(r, w, function() return r.pick(pool) end, idk)
+    local a, k = three(r, w, function() local o = r.pick(pool) if not alike(o, w, lang) then return o end end, idk)
     local p = {}
     for i, o in ipairs(a) do p[i] = lexpic(o) end
     return { q = L.find_it, board = 'purple', show = { kind = 'text', t = X.up(w[lang]) }, ans = pics(p), right = k }
   elseif lv == 4 then -- a sentence -> its picture
-    local tpl = L.sentence[w.cat] or L.sentence[0]
-    local s = (w.plural and tpl[2] or tpl[1]):format(X.up(w[lang]))
-    local a, k = three(r, w, function() return r.pick(pool) end, idk)
+    local tpl = w.pl == 'sok' and L.drink or L.sentence[w.cat] or L.sentence[0]
+    local pl_ = lang == 'pl' and w.plural or lang ~= 'pl' and w.plural_en
+    local s = (pl_ and tpl[2] or tpl[1]):format(X.up(w[lang]))
+    local a, k = three(r, w, function() local o = r.pick(pool) if o.cat ~= w.cat then return o end end, idk)
     local p = {}
     for i, o in ipairs(a) do p[i] = lexpic(o) end
     return { q = L.about, board = 'purple', show = { kind = 'bubble', t = s }, ans = pics(p), right = k }
   elseif lv == 5 then -- is it ...? yes / no
     local yes = r.int(1, 2) == 1
-    local o = yes and w or r.pick(pool)
-    if o == w and not yes then yes = true end
+    local o = w
+    if not yes then repeat o = r.pick(pool) until not alike(o, w, lang) end
     return { q = L.is_it:format(X.up(o[lang])), board = 'purple', show = { kind = 'pics', pic = lexpic(w), n = 1, big = true },
       ans = { { t = L.yes }, { t = L.no } }, right = yes and 1 or 2 }
   end
   -- the odd word out: two of a category, one of another
+  while ambig(w) do w = r.pick(pool) end
   local cat = w.cat
-  local same = of_cat(X, cat, function(o) return not wide(X, o) end)
+  local same = of_cat(X, cat, function(o) return not wide(X, o) and not ambig(o) end)
   local o1 = r.pick(same)
   local odd
-  repeat odd = r.pick(X.lex) until odd.cat ~= cat and not wide(X, odd)
+  repeat odd = r.pick(X.lex) until odd.cat ~= cat and not wide(X, odd) and not ambig(odd)
   local list = r.shuffle({ w, o1 ~= w and o1 or same[1] ~= w and same[1] or same[2], odd })
   local ans, k = {}, 1
   for i, o in ipairs(list) do ans[i] = { t = X.up(o[lang]) } if o == odd then k = i end end
@@ -574,11 +635,11 @@ function G.logic(r, lv, X)
     local c1 = r.pick({ FOOD, ANIMALS, 3, 4, 11, 2 })
     local c2
     repeat c2 = r.pick({ FOOD, ANIMALS, 3, 4, 11, 2 }) until c2 ~= c1
-    local same = of_cat(X, c1)
+    local same = of_cat(X, c1, function(o) return not ambig(o) end)
     local list, seen = {}, {}
     while #list < 3 do local w = r.pick(same) if not seen[w.i] then seen[w.i] = true list[#list + 1] = lexpic(w) end end
     local k = r.int(1, 4)
-    table.insert(list, k, lexpic(r.pick(of_cat(X, c2))))
+    table.insert(list, k, lexpic(r.pick(of_cat(X, c2, function(o) return not ambig(o) end))))
     return { q = L.odd_out, scene = 'meadow', mode = 'odd', show = { kind = 'row', list = list }, right = k }
   end
   local grid = {}
@@ -620,7 +681,7 @@ local REL = {
   sky = { yes = 'słońce księżyc gwiazda chmura tęcza kometa błyskawica', no = 'rzeka jezioro góra wyspa łąka jaskinia' },
   sweet = { yes = 'czekolada cukierek lizak lody babeczka pączek truskawka banan', no = 'cebula czosnek ser kiełbaska ogórek frytki' },
   music = { yes = 'bęben gitara skrzypce pianino trąbka flet harfa saksofon', no = 'młotek piła miotła lupa' },
-  wheels = { yes = 'samochód autobus rower traktor tramwaj pociąg hulajnoga karetka', no = 'statek żaglówka kajak samolot helikopter balon na ogrzane powietrze' },
+  wheels = { yes = 'samochód autobus rower traktor tramwaj pociąg hulajnoga karetka', no = 'statek żaglówka kajak balon na ogrzane powietrze łódź podwodna sanie' },
 }
 local function rel_words2(X, s) -- multi-word keys: split by the lexicon itself
   local t = {}
@@ -657,7 +718,8 @@ end
 
 -- things a riddle's clues would fit too: never offered as its wrong answers
 local LOOKALIKE = { gitara = 'ukulele skrzypce wiolonczela harfa', lekarz = 'pielęgniarka weterynarz dentysta',
-  samolot = 'helikopter sterowiec rakieta', mysz = 'chomik', parasol = 'płaszcz kalosze', rower = 'hulajnoga' }
+  samolot = 'helikopter sterowiec rakieta', mysz = 'chomik', parasol = 'płaszcz kalosze', rower = 'hulajnoga', kangur = 'koala',
+  ['żyrafa'] = 'łabędź flaming', wieloryb = 'słoń', lew = 'zebra', latawiec = 'balon', szczoteczka = 'pasta' }
 function G.riddles(r, lv, X)
   local L = X.L
   local list = L.riddles -- { { lexicon word, clue lines (the first one alone names it) }, ... }
@@ -668,7 +730,7 @@ function G.riddles(r, lv, X)
   local a, k = three(r, w, function() return r.pick(src) end, function(o) return o.i end)
   local p = {}
   for i, o in ipairs(a) do p[i] = lexpic(o) end
-  local n = math.min(#rd - 1, ({ 1, 2, 3, 3, 4, 4 })[lv])
+  local n = math.min(#rd - 1, ({ 4, 4, 3, 3, 2, 1 })[lv]) -- (more clues are easier: the most at level 1)
   local clues = {}
   for i = 1, n do clues[i] = rd[i + 1] end
   return { q = L.who, scene = 'meadow', show = { kind = 'lines', list = clues }, ans = pics(p), right = k }
@@ -685,7 +747,8 @@ function G.feelings(r, lv, X)
   local e = r.int(1, 8)
   local function faces(a) local p = {} for i, v in ipairs(a) do p[i] = { 'emo', v } end return pics(p) end
   local function names(a) local t = {} for i, v in ipairs(a) do t[i] = { t = L.emotion[v] } end return t end
-  local other = function() return r.int(1, 8) end
+  local closed = { [1] = true, [6] = true, [7] = true } -- joy, tired, calm: eyes closed, alike
+  local other = function() local v = r.int(1, 8) if not (closed[v] and closed[e]) then return v end end
   if lv == 1 or lv == 4 then
     local a, k = three(r, e, other)
     return { q = L.feels, board = 'purple', show = { kind = 'pics', pic = { 'emo', e }, n = 1, big = true }, ans = names(a), right = k, words = true }
@@ -747,9 +810,9 @@ function M.round(a, g, lv, X)
   local tasks = {}
   local gi = 0
   for i, id in ipairs(M.GAMES) do if id == g then gi = i end end
+  local r = rng(a.seed * 7919 % 1000003 + gi * 104729 % 1000003 + lv * 1299709 % 1000003 + n * 7907)
+  for _ = 1, 3 + n % 7 do r.next() end
   for t = 1, M.TASKS do
-    local r = rng(a.seed * 7919 % 1000003 + gi * 104729 % 1000003 + lv * 1299709 % 1000003 + n * 31 + t)
-    r.next() r.next()
     local ok, task = pcall(G[g], r, lv, X)
     tasks[t] = ok and task or G.count(r, 1, X)
   end

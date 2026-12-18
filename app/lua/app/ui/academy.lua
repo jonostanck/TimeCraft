@@ -60,6 +60,19 @@ function M.new(ctx)
     return s
   end
   local function zimg(parent, x, y, name) return P.image(parent, x, y, name, Z) end
+  -- tile frames: the one shown now is kept, so a held tile turns green (every tile, owner 2026-12-18)
+  local cur = {}
+  local function fset(img, name) cur[img] = name P.src(img, name) end
+  local function tile(parent, x, y, name)
+    local img = zimg(parent, x, y, name)
+    cur[img] = name
+    K.press(parent, img, function()
+      local f = cur[img]
+      if f:find('locked', 1, true) then return f end
+      return f, (f:gsub('^a_%a+', 'a_green'))
+    end)
+    return img
+  end
   -- a strip frame at x, y (top left), cell w x h art px
   local function cut(parent, x, y, name, w, h, i)
     local c = P.box(parent, x, y, w * Z, h * Z)
@@ -99,7 +112,7 @@ function M.new(ctx)
     for j = 1, PER do
       local y = 148 + (j - 1) * 50
       local r = { box = P.box(o.list, 30, y, 152, 40) }
-      r.frame = zimg(r.box, 0, 0, 'a_tile_76x20')
+      r.frame = tile(r.box, 0, 0, 'a_tile_76x20')
       r.ic_clip, r.ic = cut(r.box, 4, 2, 'a_mini', 18, 18, 0)
       r.name = K.label(r.box, 46, 13, '', 'left')
       r.stars = {}
@@ -116,7 +129,7 @@ function M.new(ctx)
     for i = 1, Academy.LEVELS do
       local x, y = 40 + ((i - 1) % 2) * 72, 178 + ((i - 1) // 2) * 58
       local t = { box = P.box(o.levels, x, y, 64, 48) }
-      t.frame = zimg(t.box, 0, 0, 'a_tile_32x24')
+      t.frame = tile(t.box, 0, 0, 'a_tile_32x24')
       K.label(t.box, 32, 16, tostring(i), 'center', K.big)
       t.star = zimg(t.box, 25, 32, 'a_star_7_full')
       t.lock = zimg(t.box, 26, 32, 'a_padlock')
@@ -184,7 +197,7 @@ function M.new(ctx)
     o.tiles, o.wrows = {}, {}
     for i = 1, 4 do
       local t = { box = P.box(o.task, TILE_X[i] or 0, ANS_Y, 48, 44) }
-      t.frame = zimg(t.box, 0, 0, 'a_tile_24x22')
+      t.frame = tile(t.box, 0, 0, 'a_tile_24x22')
       t.pic = slot(t.box, 2)
       t.label = K.label(t.box, 24, 22, '', 'center', K.big)
       t.small = K.label(t.box, 24, 22, '')
@@ -194,7 +207,7 @@ function M.new(ctx)
       o.tiles[i] = t
       if i == 4 then break end
       local r = { box = P.box(o.task, 30, ROW_Y[i], 152, 40) }
-      r.frame = zimg(r.box, 0, 0, 'a_tile_76x20')
+      r.frame = tile(r.box, 0, 0, 'a_tile_76x20')
       r.label = K.label(r.box, 76, 20, '', 'center', nil, 140)
       r.coins = {}
       for c = 1, 4 do
@@ -265,7 +278,7 @@ function M.new(ctx)
     P.pause(parts.timer)
     local a, top = state.academy, Academy.top(state.academy, state.parent, g)
     for i, t in ipairs(parts.lv) do
-      P.src(t.frame, i > top and 'a_locked_32x24' or i == top and 'a_gold_32x24' or 'a_tile_32x24')
+      fset(t.frame, i > top and 'a_locked_32x24' or i == top and 'a_gold_32x24' or 'a_tile_32x24')
       P.visible(t.star, i <= (a.best[g] or 0))
       P.visible(t.lock, i > top)
     end
@@ -412,7 +425,7 @@ function M.new(ctx)
   end
   local function look(t, i, frame)
     local o = parts
-    if t.words then P.src(o.wrows[i].frame, 'a_' .. frame .. '_76x20') else P.src(o.tiles[i].frame, 'a_' .. frame .. '_24x22') end
+    if t.words then fset(o.wrows[i].frame, 'a_' .. frame .. '_76x20') else fset(o.tiles[i].frame, 'a_' .. frame .. '_24x22') end
   end
 
   function self:next_task()
@@ -453,7 +466,7 @@ function M.new(ctx)
     if t.mode == 'clock' then
       for i = 1, 3 do
         local b = o.tiles[i]
-        P.visible(b.box, true) P.src(b.frame, 'a_tile_24x22') b.label:set('') b.small:set('') b.pic.hide()
+        P.visible(b.box, true) fset(b.frame, 'a_tile_24x22') b.label:set('') b.small:set('') b.pic.hide()
         P.visible(b.ar_clip, false) P.visible(b.check, i == 3)
         b.small:set(i == 1 and L.hour_btn or i == 2 and L.min_btn or '') -- the hour hand, the minute hand
       end
@@ -468,7 +481,7 @@ function M.new(ctx)
     for i, a in ipairs(t.ans or {}) do
       if t.words then
         local r = o.wrows[i]
-        P.visible(r.box, true) P.src(r.frame, 'a_tile_76x20') P.opa(r.frame, 255)
+        P.visible(r.box, true) fset(r.frame, 'a_tile_76x20') P.opa(r.frame, 255)
         r.label:set(a.t and up(a.t) or '')
         for c, coin in ipairs(r.coins) do
           local v = a.coins and a.coins[c]
@@ -476,7 +489,7 @@ function M.new(ctx)
         end
       else
         local b = o.tiles[i]
-        P.visible(b.box, true) P.src(b.frame, 'a_tile_24x22') P.opa(b.frame, 255)
+        P.visible(b.box, true) fset(b.frame, 'a_tile_24x22') P.opa(b.frame, 255)
         P.visible(b.ar_clip, false) P.visible(b.check, false)
         local s_ = a.t and up(a.t) or ''
         local fits = K.big:width(s_) <= 42
@@ -493,7 +506,7 @@ function M.new(ctx)
     local o = parts
     for i = 1, 4 do
       local b = o.tiles[i]
-      P.visible(b.box, true) P.src(b.frame, 'a_tile_24x22') b.label:set('') b.small:set('') b.pic.hide()
+      P.visible(b.box, true) fset(b.frame, 'a_tile_24x22') b.label:set('') b.small:set('') b.pic.hide()
       P.visible(b.ar_clip, true) P.visible(b.check, false)
       P.move(b.ar, -DIRS[i][1] * 16 * Z, 0)
       P.guard(function() b.box:set({ x = 8 + (i - 1) * 50, y = 348 }) end)
@@ -514,12 +527,12 @@ function M.new(ctx)
       local h, m = self.hand // 60, self.hand % 60
       if i == 1 then h = (h + 1) % 12 elseif i == 2 then m = (m + step) % 60 end
       self.hand = h * 60 + m
-      if i < 3 then P.src(parts.tiles[3].frame, 'a_tile_24x22') end
+      if i < 3 then fset(parts.tiles[3].frame, 'a_tile_24x22') end
       set_clock(h == 0 and 12 or h, m)
       if i == 3 then
         if (h == 0 and 12 or h) == t.goal.h and m == t.goal.m then correct(self)
-          P.src(parts.tiles[3].frame, 'a_green_24x22')
-        else self.tries = self.tries + 1 P.src(parts.tiles[3].frame, 'a_red_24x22') end
+          fset(parts.tiles[3].frame, 'a_green_24x22')
+        else self.tries = self.tries + 1 fset(parts.tiles[3].frame, 'a_red_24x22') end
       end
       return
     elseif t.mode == 'path' then
@@ -557,7 +570,7 @@ function M.new(ctx)
 
   function self:flip(i)
     local t, o = self.task, parts
-    if not t or t.mode ~= 'pairs' or self.wait or self.open2 then return end
+    if not t or t.mode ~= 'pairs' or self.wait or self.open2 or self.gone then return end
     local c = o.cards[i]
     if self.matched[i] or self.first == i then return end
     P.visible(c.back, false) P.visible(c.face, true) c.pic.put(t.show.list[i], 24, 30)
@@ -567,6 +580,7 @@ function M.new(ctx)
     if t.show.list[a][2] == t.show.list[i][2] then
       self.matched[a], self.matched[i] = true, true
       self.pairs = self.pairs + 1
+      self.gone = { a, i, 5 } -- a found pair goes from the table (owner 2026-12-18)
       if self.pairs * 2 == #t.show.list then
         if self.tries <= #t.show.list // 2 then self.tries = 0 end
         correct(self)
@@ -579,6 +593,14 @@ function M.new(ctx)
 
   function self:tick()
     local t = self.task
+    if self.gone then
+      local g = self.gone
+      g[3] = g[3] - 1
+      if g[3] <= 0 then
+        for _, j in ipairs({ g[1], g[2] }) do P.visible(parts.cards[j].box, false) end
+        self.gone = nil
+      end
+    end
     if self.open2 then -- two different cards: shown a moment, turned back
       local f = self.open2
       f[3] = f[3] - 1
@@ -654,7 +676,7 @@ function M.new(ctx)
   -- (a task starts with the round's state reset: pairs, the clock's hands)
   local next_task = self.next_task
   function self:next_task()
-    self.first, self.open2, self.matched, self.pairs, self.shown = nil, nil, {}, 0, nil
+    self.first, self.open2, self.gone, self.matched, self.pairs, self.shown = nil, nil, nil, {}, 0, nil
     for i = 1, 3 do P.guard(function() parts.tiles[i].box:set({ x = TILE_X[i], y = ANS_Y }) end) end
     next_task(self)
     if self.task.mode == 'clock' then set_clock(12, 0) end
