@@ -62,3 +62,14 @@ for _, id in ipairs(Academy.GAMES) do
 end
 assert(g.state.xp > 0 and next(g.state.academy.good), 'no XP or progress')
 print('academy smoke OK (' .. rounds .. ' rounds, ' .. g.state.xp .. ' XP)')
+-- counting shows pictures of one thing each (a picture of three marbles counted as one looked like nine)
+local X = { L = require('app.content.academy_pl'), lang = 'pl', index = require('app.content.academy_index'), up = string.upper,
+  lex = Academy.lexicon(require('app.content.academy_words'), require('app.content.academy_index')) }
+for k = 1, 400 do
+  for _, lv in ipairs({ 1, 2, 3 }) do
+    local t = Academy.G.count(Academy.rng(k), lv, X)
+    local w = X.lex[t.show.pic[2]]
+    assert(not w.many, 'counting a picture of many: ' .. w.pl)
+  end
+end
+print('academy counting pictures OK')

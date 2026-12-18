@@ -97,6 +97,10 @@ for w in ('dżinsy szorty skarpetki rajstopy rękawiczki buty kalosze sandały k
   .. 'nożyczki farby rzęsy wargi usta plecy grabie kombinerki winogrono groszek płatki frytki lody'):gmatch('%S+') do
   PLURAL[w] = true
 end
+-- pictures showing several things (a bunch, a pair, a pile): never counted (owner 2026-12-18: three marbles
+-- pictures looked like nine marbles)
+local MANY = {}
+for w in ('wiśnia fasola makaron ryż popcorn puzzle gra lornetka płatki kulki klocki kręgle karty bańki'):gmatch('%S+') do MANY[w] = true end
 function M.lexicon(words, index)
   local list, cat, k = {}, 1, 0
   for line in words:gmatch('[^\n]+') do
@@ -105,7 +109,9 @@ function M.lexicon(words, index)
       k = k + 1
       while k > (index.lex[cat] or 0) do k, cat = k - (index.lex[cat] or 0), cat + 1 end
       en = en:gsub('%s*%(.-%)', '')
-      list[#list + 1] = { pl = pl:lower(), en = en:lower(), cat = cat, i = #list + 1, plural = PLURAL[pl] }
+      local first = pl:match('^%S+')
+      list[#list + 1] = { pl = pl:lower(), en = en:lower(), cat = cat, i = #list + 1, plural = PLURAL[pl] or PLURAL[first],
+        many = PLURAL[pl] or PLURAL[first] or MANY[pl] or MANY[first] }
     end
   end
   local by = {}
@@ -147,7 +153,7 @@ local function word(X, w) return w[X.lang] end
 
 function G.count(r, lv, X)
   local L = X.L
-  local thing = lexpic(r.pick(of_cat(X, r.pick({ FOOD, ANIMALS, 3 }))))
+  local thing = lexpic(r.pick(of_cat(X, r.pick({ FOOD, ANIMALS, 3 }), function(w) return not w.many end)))
   if lv <= 2 then
     local n = r.int(1, lv == 1 and 5 or 10)
     local a, k = three(r, n, near(r, n, 1, lv == 1 and 5 or 10, 2))
@@ -211,7 +217,7 @@ function G.math(r, lv, X)
   end
   local a, k = three(r, res, near(r, res, 0, cap * 2, lv >= 4 and 10 or 2))
   if lv == 1 then
-    local thing = lexpic(r.pick(of_cat(X, FOOD)))
+    local thing = lexpic(r.pick(of_cat(X, FOOD, function(w) return not w.many end)))
     return { q = L.together, board = 'green', show = { kind = 'sum', pic = thing, a = x, b = y, op = op, t = x .. sign .. y .. ' = ?' },
       ans = texts(a), right = k }
   end
