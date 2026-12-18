@@ -338,20 +338,35 @@ function G.calendar(r, lv, X)
     local a, k = three(r, q, function() return r.int(1, 4) end)
     local ans = {}
     for i, v in ipairs(a) do ans[i] = { p = { 'time', v } } end
-    return { q = L.daypart[q], board = 'purple', show = { kind = 'none' }, ans = ans, right = k }
+    return { q = r.pick(L.daypart[q]), board = 'purple', show = { kind = 'none' }, ans = ans, right = k }
   end
   if lv == 3 and r.int(1, 2) == 1 then -- the seasons
     local q = r.int(1, 4)
     local a, k = three(r, q, function() local v = r.int(1, 4) if v + q ~= 3 then return v end end) -- (spring and summer look alike)
     local ans = {}
     for i, v in ipairs(a) do ans[i] = { p = { 'time', 4 + v } } end
-    return { q = L.season[q], board = 'purple', show = { kind = 'none' }, ans = ans, right = k }
+    return { q = r.pick(L.season[q]), board = 'purple', show = { kind = 'none' }, ans = ans, right = k }
+  end
+  if lv >= 4 and r.int(1, 3) == 1 then -- a month's season (owner 2026-12-18: more kinds of questions)
+    local m = r.int(1, 12)
+    local q = ({ 4, 4, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4 })[m]
+    local a, k = three(r, q, function() local v = r.int(1, 4) if v + q ~= 3 then return v end end)
+    local ans = {}
+    for i, v in ipairs(a) do ans[i] = { p = { 'time', 4 + v } } end
+    return { q = L.which_season, board = 'purple', show = { kind = 'week', i = m, t = L.months[m], months = true }, ans = ans, right = k }
+  end
+  if lv == 2 and r.int(1, 3) == 1 then -- a day off: Saturday or Sunday among working days
+    local off = r.int(6, 7)
+    local a, k = three(r, off, function() return r.int(1, 5) end)
+    local t = {}
+    for i, v in ipairs(a) do t[i] = L.days[v] end
+    return { q = L.weekend, board = 'purple', show = { kind = 'none' }, ans = texts(t), right = k, words = true }
   end
   local list = (lv == 3 or lv == 5) and X.L.months or X.L.days
   local n = #list
   local i = r.int(1, n)
   local d = lv <= 3 and 1 or lv == 4 and r.pick({ 1, 2 }) or lv == 5 and r.pick({ 1, 2, 3 }) or r.pick({ 2, 3, 7 })
-  local back = lv >= 4 and r.int(1, 3) == 1
+  local back = lv >= 2 and r.int(1, 3) == 1
   local j = (i - 1 + (back and -d or d)) % n + 1
   local a, k = three(r, list[j], function() return list[(j - 1 + r.pick({ -1, 1, 2 })) % n + 1] end)
   local mo = list == X.L.months and 2 or 1
@@ -668,31 +683,84 @@ function G.logic(r, lv, X)
   return { q = L.to_flag, scene = 'meadow', mode = 'path', show = { kind = 'grid', grid = grid, start = start, goal = goal, best = best } }
 end
 
--- relations over the lexicon (language-free: Polish keys of the lexicon)
+-- relations over the lexicon (Polish keys, comma-separated; owner 2026-12-18: hundreds of questions)
 local REL = {
-  water = { yes = 'wieloryb rekin ośmiornica krab meduza rozgwiazda foka', no = 'słoń żyrafa lew tygrys zebra małpa jeż wiewiórka mysz kangur' },
-  fly = { yes = 'sowa orzeł łabędź kaczka gęś bocian motyl biedronka', no = 'słoń żyrafa lew krokodyl jeż ślimak mysz chomik' },
-  tree = { yes = 'gruszka śliwka wiśnia brzoskwinia pomarańcza cytryna mandarynka żołądź kasztan szyszka', no = 'ogórek marchewka cebula czosnek ziemniak kalafior sałata kapusta rzodkiewka brokuł' },
-  cold = { yes = 'śnieg bałwan sopel płatek śniegu lody', no = 'słońce wulkan plaża' },
-  sky = { yes = 'słońce księżyc gwiazda chmura tęcza kometa błyskawica', no = 'rzeka jezioro góra wyspa łąka jaskinia' },
-  sweet = { yes = 'czekolada cukierek lizak lody babeczka pączek truskawka banan', no = 'cebula czosnek ser kiełbaska ogórek frytki' },
-  music = { yes = 'bęben gitara skrzypce pianino trąbka flet harfa saksofon', no = 'młotek piła miotła lupa' },
-  wheels = { yes = 'samochód autobus rower traktor tramwaj pociąg hulajnoga karetka', no = 'statek żaglówka kajak balon na ogrzane powietrze łódź podwodna sanie' },
+  water = { yes = 'wieloryb,rekin,ośmiornica,krab,meduza,rozgwiazda,foka,konik morski', no = 'słoń,żyrafa,lew,tygrys,zebra,małpa,jeż,wiewiórka,mysz,kangur,koala,niedźwiedź,jeleń' },
+  fly = { yes = 'sowa,orzeł,łabędź,kaczka,gęś,bocian,motyl,biedronka,flaming', no = 'słoń,żyrafa,lew,krokodyl,jeż,ślimak,mysz,chomik,hipopotam,nosorożec,kangur' },
+  sky = { yes = 'słońce,księżyc,gwiazda,chmura,tęcza,kometa,błyskawica', no = 'rzeka,jezioro,góra,wyspa,łąka,jaskinia,mrowisko,pień' },
+  cold = { yes = 'śnieg,bałwan,sopel,płatek śniegu,lody,igloo', no = 'słońce,wulkan,plaża,kuchenka,piekarnik,czajnik,toster' },
+  hot = { yes = 'słońce,wulkan,kuchenka,piekarnik,czajnik,toster', no = 'śnieg,bałwan,sopel,lody,igloo,płatek śniegu' },
+  big = { yes = 'słoń,żyrafa,wieloryb,hipopotam,nosorożec,niedźwiedź', no = 'mrówka,biedronka,mysz,chomik,ślimak,motyl' },
+  small = { yes = 'mrówka,biedronka,mysz,chomik,ślimak,motyl', no = 'słoń,żyrafa,wieloryb,hipopotam,nosorożec,niedźwiedź' },
+  tree = { yes = 'gruszka,śliwka,wiśnia,brzoskwinia,pomarańcza,cytryna,mandarynka,żołądź,kasztan,szyszka', no = 'ogórek,cebula,czosnek,kalafior,sałata,kapusta,rzodkiewka,brokuł,pomidor,kukurydza' },
+  sweet = { yes = 'czekolada,cukierek,lizak,lody,babeczka,pączek,truskawka,banan,malina', no = 'cebula,czosnek,ser,kiełbaska,ogórek,frytki' },
+  eat = { yes = 'banan,gruszka,ser,kanapka,pizza,naleśnik,jogurt,bułka,pomidor,ryż', no = 'krzesło,ołówek,młotek,lalka,mydło,klej,buty,poduszka' },
+  wear = { yes = 'koszulka,sweter,kurtka,sukienka,spódnica,dżinsy,czapka,szalik,buty,kalosze,piżama', no = 'krzesło,talerz,młotek,piłka,gitara,lodówka,rower,żarówka' },
+  music = { yes = 'bęben,gitara,skrzypce,pianino,trąbka,flet,harfa,saksofon,akordeon,tamburyn,marakasy', no = 'młotek,piła,miotła,lupa,grabie,łyżka,parasol' },
+  wheels = { yes = 'samochód,autobus,rower,traktor,tramwaj,pociąg,hulajnoga,karetka,taksówka,ciężarówka,motocykl', no = 'statek,żaglówka,kajak,balon na ogrzane powietrze,łódź podwodna,sanie,sterowiec' },
+  kitchen = { yes = 'patelnia,czajnik,talerz,łyżka,widelec,chochla,toster,mikser,kuchenka,piekarnik', no = 'grabie,piła,narty,rower,latawiec,łyżwy,namiot' },
+  wash = { yes = 'mydło,ręcznik,szczoteczka,pasta do zębów,grzebień,wanna,prysznic,umywalka,gąbka', no = 'patelnia,młotek,kredka,latawiec,telewizor,traktor' },
+  school = { yes = 'ołówek,kredka,długopis,gumka,temperówka,linijka,nożyczki,klej,zeszyt,piórnik,flamaster', no = 'patelnia,poduszka,kalosze,banan,rower,czajnik,wanna' },
+  tools = { yes = 'młotek,gwóźdź,śrubokręt,śruba,klucz płaski,piła,wiertarka,kombinerki,miarka,poziomica', no = 'lalka,sukienka,banan,gitara,poduszka,kredka,lizak' },
+  garden = { yes = 'grabie,konewka,wąż ogrodowy,kosiarka,taczka', no = 'telewizor,piżama,łyżwy,mikroskop,toster,pianino' },
+  air = { yes = 'samolot,helikopter,rakieta,balon na ogrzane powietrze,sterowiec', no = 'samochód,autobus,statek,pociąg,rower,traktor,tramwaj' },
+  boat = { yes = 'statek,żaglówka,kajak,łódź podwodna,prom', no = 'samochód,autobus,rower,samolot,traktor,tramwaj,pociąg' },
+  heal = { yes = 'lekarz,pielęgniarka,dentysta,weterynarz', no = 'malarz,muzyk,listonosz,astronauta,fryzjer,piekarz,kucharz' },
+  siren = { yes = 'wóz strażacki,karetka,radiowóz', no = 'autobus,traktor,taksówka,rower,śmieciarka,koparka' },
+  light = { yes = 'słońce,żarówka,latarka,latarnia morska,gwiazda,błyskawica', no = 'poduszka,kubek,krzesło,ręcznik,koc,piłka,buty' },
+  round = { yes = 'piłka,słońce,pomarańcza,globus,piłka plażowa,guzik', no = 'ołówek,linijka,banan,młotek,szafa,krawat,ławka' },
+  power = { yes = 'telewizor,komputer,lodówka,pralka,odkurzacz,toster,mikser,wentylator,radio,telefon', no = 'miotła,szufelka,krzesło,koc,piłka,skakanka,rower,grabie' },
+  winter = { yes = 'sanki,narty,łyżwy,szalik,rękawiczki,bałwan,snowboard,czapka', no = 'strój kąpielowy,okulary przeciwsłoneczne,deska surfingowa,sandały,piłka plażowa,płetwy' },
+  beach = { yes = 'strój kąpielowy,okulary przeciwsłoneczne,piłka plażowa,deska surfingowa,sandały,płetwy,zamek z piasku,koło ratunkowe', no = 'sanki,narty,łyżwy,szalik,rękawiczki,bałwan' },
+  wet = { yes = 'rzeka,jezioro,morze,wodospad,kałuża,fala,basen', no = 'góra,łąka,jaskinia,wulkan,park' },
+  sport = { yes = 'piłka nożna,rakieta tenisowa,łyżwy,narty,kij hokejowy,hantel,deska surfingowa,kij golfowy,piłka do koszykówki', no = 'patelnia,poduszka,kredka,szczoteczka,telewizor,krawat,czajnik' },
+  toys = { yes = 'piłka,lalka,miś,klocki,puzzle,bączek,jojo,latawiec,skakanka,robot,samochodzik', no = 'młotek,patelnia,odkurzacz,szczoteczka,widelec,śrubokręt' },
+  sleep = { yes = 'poduszka,koc,piżama,kołyska', no = 'młotek,rower,piłka,widelec,grabie,trąbka' },
+  night = { yes = 'księżyc,gwiazda,kometa,sowa', no = 'słońce,tęcza,motyl,biedronka' },
+  face = { yes = 'oko,nos,usta,brew,rzęsy,czoło,policzek,broda,wargi', no = 'kolano,stopa,pięta,łokieć,brzuch,plecy,pępek,nadgarstek' },
+  rain = { yes = 'parasol,kalosze,płaszcz przeciwdeszczowy', no = 'okulary przeciwsłoneczne,strój kąpielowy,sandały,szorty,piłka plażowa' },
+  fruit = { yes = 'banan,gruszka,śliwka,wiśnia,truskawka,malina,borówka,winogrono,pomarańcza,cytryna,ananas,kiwi', no = 'ogórek,cebula,czosnek,brokuł,kapusta,kalafior,sałata,rzodkiewka,groszek' },
+  veg = { yes = 'ogórek,cebula,czosnek,brokuł,kapusta,kalafior,sałata,rzodkiewka,groszek,papryka,kukurydza', no = 'banan,gruszka,śliwka,wiśnia,truskawka,malina,winogrono,ananas,kiwi' },
+  write = { yes = 'ołówek,kredka,długopis,flamaster,kreda,pędzel', no = 'widelec,grzebień,łyżka,młotek,szczoteczka,klucz płaski' },
+  park = { yes = 'huśtawka,zjeżdżalnia,piaskownica,ławka w parku,fontanna', no = 'wanna,lodówka,pralka,kanapa,zmywarka' },
+  soft = { yes = 'poduszka,koc,miś,ręcznik,sweter,szalik,kapcie', no = 'młotek,gwóźdź,krzesło,patelnia,klucz płaski,kostka do gry' },
+  forest = { yes = 'jeż,wiewiórka,sowa,jeleń,niedźwiedź,mrówka', no = 'wieloryb,rekin,pingwin,kangur,flaming,krab' },
+  bird = { yes = 'sowa,orzeł,łabędź,kaczka,gęś,indyk,paw,flaming,bocian,pingwin', no = 'motyl,biedronka,mysz,jeż,foka,krokodyl,mrówka' },
+  insect = { yes = 'motyl,biedronka,mrówka', no = 'ślimak,mysz,jeż,krab,ośmiornica,kaczka' },
+  clean = { yes = 'miotła,szufelka,odkurzacz,mop,gąbka,zmywarka,pralka', no = 'lalka,gitara,latawiec,ser,kredka,piłka' },
+  build = { yes = 'koparka,dźwig,betoniarka,spychacz,kielnia,taczka', no = 'wanna,lalka,flaming,kanapa,lizak,skrzypce' },
+  hand = { yes = 'palec,kciuk,paznokieć,nadgarstek,łokieć', no = 'nos,ucho,kolano,pięta,stopa,oko' },
+  cook = { yes = 'kucharz,piekarz,rolnik', no = 'dentysta,astronauta,listonosz,fryzjer,policjant,malarz' },
+  africa = { yes = 'słoń,żyrafa,lew,zebra,hipopotam,nosorożec,małpa,krokodyl', no = 'pingwin,foka,niedźwiedź,jeż,wiewiórka,kangur,koala,jeleń' },
+  ice = { yes = 'pingwin,foka', no = 'lew,zebra,żyrafa,małpa,krokodyl,kangur,flaming' },
+  egg = { yes = 'kaczka,gęś,sowa,orzeł,bocian,pingwin,krokodyl,indyk,paw', no = 'słoń,małpa,mysz,kangur,foka,niedźwiedź,żyrafa,koala' },
+  hibernate = { yes = 'niedźwiedź,jeż', no = 'wiewiórka,foka,pingwin,sowa,jeleń,lew,zebra' },
+  rescue = { yes = 'strażak,policjant,lekarz,pielęgniarka', no = 'malarz,muzyk,fryzjer,piekarz,listonosz,sprzedawca' },
+  sharp = { yes = 'nożyczki,piła,gwóźdź,pinezka,widelec', no = 'poduszka,piłka,koc,miś,ręcznik,balon' },
+  danger = { yes = 'gniazdko,kuchenka,piekarnik,piła,wulkan,błyskawica', no = 'miś,poduszka,banan,kubek,koc' },
+  shell = { yes = 'ślimak,krab', no = 'mysz,jeż,lew,kaczka,motyl,foka' },
+  stripes = { yes = 'zebra,tygrys', no = 'lew,słoń,hipopotam,żyrafa,małpa,foka' },
 }
-local function rel_words2(X, s) -- multi-word keys: split by the lexicon itself
+local function rel_words2(X, s)
   local t = {}
-  for _, w in ipairs(X.lex) do if (' ' .. s .. ' '):find(' ' .. w.pl .. ' ', 1, true) then t[#t + 1] = w end end
+  for w in s:gmatch('[^,]+') do t[#t + 1] = assert(X.lex.by[w], w) end
   return t
 end
+-- the relations a level asks about: the plainest first, all of them from level 5
+local REL_LV = { 'water fly sky cold hot big small toys sleep night face rain', 'tree sweet eat wear music wheels fruit veg write park soft', 'kitchen wash school tools garden wet forest bird insect clean build hand cook',
+  'air boat heal siren light round power winter beach sport africa ice egg hibernate rescue sharp danger shell stripes' }
 function G.nature(r, lv, X)
   local L = X.L
-  local keys = ({ { 'water', 'fly' }, { 'tree', 'sky' }, { 'cold', 'sweet' }, { 'wheels', 'music' }, { 'water', 'fly', 'tree', 'sky', 'cold', 'sweet', 'wheels', 'music' } })[math.min(lv, 5)]
+  local keys = {}
+  for l = 1, math.min(lv, 4) do -- (a level's own relations and, less often, the earlier ones)
+    for k in REL_LV[l]:gmatch('%S+') do keys[#keys + 1] = k if l == lv or lv >= 5 then keys[#keys + 1] = k end end
+  end
   if lv == 3 and r.int(1, 2) == 1 or lv == 6 and r.int(1, 2) == 1 then -- seasons and weather
     local q = r.int(1, 4)
     local a, k = three(r, q, function() return r.int(1, 4) end)
     local ans = {}
     for i, v in ipairs(a) do ans[i] = { p = { 'time', 4 + v } } end
-    return { q = L.season_q[q], scene = 'meadow', show = { kind = 'none' }, ans = ans, right = k }
+    return { q = r.pick(L.season[q]), scene = 'meadow', show = { kind = 'none' }, ans = ans, right = k }
   end
   local key = r.pick(keys)
   local yes, no = rel_words2(X, REL[key].yes), rel_words2(X, REL[key].no)
@@ -776,6 +844,9 @@ local SIT_EMO = { 1, 2, 3, 4, 1, 6, 1, 3 } -- present joy, lost toy sad, fallen 
 local SIT_ALSO = { { 5 }, { 3, 4 }, { 2 }, { 5 }, { 5 }, { 7 }, { 5 }, { 2 } }
 -- opposites (feeling -> its opposite) and the wrong answers that cannot be argued for: the same side
 local OPP = { [1] = { 2, 1, 5 }, [2] = { 1, 2, 6 }, [3] = { 7, 3, 8 }, [4] = { 7, 4, 2 } }
+-- the feeling of each told scene and the feelings too near it to be wrong (owner 2026-12-18)
+local SCENE_BASIC = { { 1, 5 }, { 2, 3 }, { 3, 2 }, { 4, 5 }, { 5, 1, 4 }, { 6, 1 }, { 7, 1, 6 }, { 8, 4, 5 }, { 2, 4 }, { 1, 5 }, { 4, 5 }, { 3, 2, 4, 5 }, { 6, 7 }, { 5, 1, 4, 8 } }
+local SCENE_SUBTLE = { { 1 }, { 1 }, { 1, 7 }, { 4, 9 }, { 4, 9 }, { 4, 9, 6 }, { 3, 6 }, { 5, 6, 9 }, { 6, 5 }, { 6, 5 }, { 7 }, { 7 }, { 2 }, { 2 }, { 8 }, { 8 }, { 9, 5, 6, 4 }, { 10 } }
 function G.feelings(r, lv, X)
   local L = X.L
   local e = r.int(1, 8)
@@ -783,7 +854,25 @@ function G.feelings(r, lv, X)
   local function names(a) local t = {} for i, v in ipairs(a) do t[i] = { t = L.emotion[v] } end return t end
   local closed = { [1] = true, [6] = true, [7] = true } -- joy, tired, calm: eyes closed, alike
   local other = function() local v = r.int(1, 8) if not (closed[v] and closed[e]) then return v end end
-  if lv == 1 or lv == 4 then
+  -- a scene told in words: its feeling (basic on level 4, subtler on 5 and 6), or what to do (6)
+  local function told(list, data, names_)
+    local s = r.int(1, #list)
+    local near = {}
+    for j = 2, #data[s] do near[data[s][j]] = true end
+    local a, k = three(r, data[s][1], function() local v = r.int(1, #names_) if not near[v] then return v end end)
+    local t = {}
+    for i, v in ipairs(a) do t[i] = { t = names_[v] } end
+    return { q = list[s], q3 = L.feel_tell, board = 'purple', show = { kind = 'none' }, ans = t, right = k, words = true }
+  end
+  local pick = r.int(1, 3)
+  if lv == 4 then return told(L.scene_basic, SCENE_BASIC, L.emotion) end
+  if lv == 5 and pick == 1 or lv == 6 and pick == 2 then return told(L.scene_subtle, SCENE_SUBTLE, L.emotion2) end
+  if lv == 6 and pick == 3 then
+    local d = r.pick(L.scene_do)
+    local a, k = three(r, 3, function() return r.int(4, 5) end)
+    return { q = d[1], q3 = d[2], board = 'purple', show = { kind = 'none' }, ans = texts({ d[a[1]], d[a[2]], d[a[3]] }), right = k, words = true }
+  end
+  if lv == 1 then
     local a, k = three(r, e, other)
     return { q = L.feels, board = 'purple', show = { kind = 'pics', pic = { 'emo', e }, n = 1, big = true }, ans = names(a), right = k, words = true }
   elseif lv == 2 or lv == 5 then
@@ -846,9 +935,19 @@ function M.round(a, g, lv, X)
   for i, id in ipairs(M.GAMES) do if id == g then gi = i end end
   local r = rng(a.seed * 7919 % 1000003 + gi * 104729 % 1000003 + lv * 1299709 % 1000003 + n * 7907)
   for _ = 1, 3 + n % 7 do r.next() end
+  -- never the same task twice in a round (owner 2026-12-18: the same questions again): a few redraws
+  local seen = {}
+  local function key(v) if type(v) ~= 'table' then return tostring(v) end local t = {} for k, x in pairs(v) do t[#t + 1] = tostring(k) .. '=' .. key(x) end table.sort(t) return '{' .. table.concat(t, ',') .. '}' end
   for t = 1, M.TASKS do
-    local ok, task = pcall(G[g], r, lv, X)
-    tasks[t] = ok and task or G.count(r, 1, X)
+    local ok, task, k
+    for _ = 1, 12 do
+      ok, task = pcall(G[g], r, lv, X)
+      if not ok then task = G.count(r, 1, X) end -- (a generator fault: the tests catch it, the band never stops)
+      k = tostring(task.q) .. key(task.show) .. key(task.board or task.scene)
+      if not seen[k] then break end
+    end
+    seen[k] = true
+    tasks[t] = task
   end
   return tasks
 end

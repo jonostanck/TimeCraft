@@ -23,8 +23,11 @@ function M.check(a)
 end
 
 -- ---- WAGONIK ----------------------------------------------------------------------------------------
+-- three stages (owner 2026-12-18): from 100 m and from 250 m faster, the obstacles closer
+M.CART_STAGE_AT = { 0, 100 * 40, 250 * 40 }
+local SPEED, SPACE = { 4, 5.5, 7 }, { { 260, 400 }, { 210, 330 }, { 170, 270 } }
 function M.cart(seed)
-  return { r = rng(seed), x = 0, v = 4, y = 0, vy = 0, act = nil, act_t = 0, hearts = 3, hurt = 0, coins = 0,
+  return { r = rng(seed), stage = 1, x = 0, v = 4, y = 0, vy = 0, act = nil, act_t = 0, hearts = 3, hurt = 0, coins = 0,
     mobs = 0, gaps = {}, obs = {}, gold = {}, next = 420 }
 end
 
@@ -39,7 +42,8 @@ local function spawn(s)
     s.obs[#s.obs + 1] = { kind = kind, x = at }
     s.gold[#s.gold + 1] = { x = at - 100, h = 18 }
   end
-  s.next = at + r.int(260, 400) - math.min(100, math.floor(s.x) // 200)
+  local sp = SPACE[s.stage]
+  s.next = at + r.int(sp[1], sp[2])
 end
 
 local function hit(s, ev)
@@ -55,7 +59,8 @@ function M.cart_step(s, act)
   if act == 'jump' and s.y == 0 then s.vy = 13
   elseif act == 'duck' or act == 'sword' then s.act, s.act_t = act, act == 'duck' and 12 or 6 end
   s.x = s.x + s.v
-  s.v = math.min(8, 4 + s.x / 4000)
+  if s.stage < 3 and s.x >= M.CART_STAGE_AT[s.stage + 1] then s.stage = s.stage + 1 end
+  s.v = math.min(SPEED[s.stage], s.v + 0.05) -- (the speed climbs to the stage's)
   if s.y > 0 or s.vy > 0 then
     s.vy = s.vy - 1.3
     s.y = s.y + s.vy
@@ -94,17 +99,22 @@ end
 function M.metres(s) return math.floor(s.x) // 40 end
 
 -- ---- RÓWNOWAGA --------------------------------------------------------------------------------------
-function M.balance(seed) return { r = rng(seed), a = 0, p = 0, v = 0, t = 0, wind = 0, push = 0 } end
+-- three stages, each its own gem and its own wobble (owner 2026-12-18: too easy, steeper higher):
+-- from the start, after 20 s, after 50 s
+M.STAGE_AT = { 0, 20 * M.SECOND, 50 * M.SECOND }
+local GUST, GAIN = { 0.2, 0.32, 0.45 }, { 0.008, 0.011, 0.014 }
+function M.balance(seed) return { r = rng(seed), a = 0, p = 0, v = 0, t = 0, wind = 0, push = 0, stage = 1 } end
 
 --- one frame; lean: the wrist's lean -1..1 (right side down: positive), nil without a reading. Over: s.over.
 function M.balance_step(s, lean)
   if s.over then return end
   s.t = s.t + 1
-  local gust = math.min(0.45, 0.12 + s.t / 2000) -- the wind grows with time
-  s.wind = math.max(-gust, math.min(gust, s.wind + (s.r.int(0, 20) - 10) / 200))
+  if s.stage < 3 and s.t >= M.STAGE_AT[s.stage + 1] then s.stage = s.stage + 1 end
+  local g = GUST[s.stage] -- the wind: stronger and quicker on each stage
+  s.wind = math.max(-g, math.min(g, s.wind + (s.r.int(0, 20) - 10) * s.stage / 200))
   s.push = s.push * 0.85
   s.a = math.max(-1, math.min(1, (lean or 0) + s.push + s.wind))
-  s.v = (s.v + s.a * 0.006) * 0.97
+  s.v = (s.v + s.a * GAIN[s.stage]) * 0.97
   s.p = s.p + s.v
   if math.abs(s.p) > 1 then s.over = true end
 end

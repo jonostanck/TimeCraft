@@ -588,6 +588,10 @@ function M.new(ctx)
     elseif t.mode == 'path' then self:ask(up(t.q), nil, 145)
     else
       self:ask(up(t.q), t.q2 and up(t.q2))
+      if t.q3 then -- a scene told in words, then its question in gold (owner 2026-12-18)
+        o.qg:set(up(t.q3))
+        P.guard(function() o.qg.holder:set({ y = 205 - F18G.cap[1] - F18G.cap[2] // 2 }) end)
+      end
       if t.scene then ay = 312 elseif mirror then ay = 318 end -- (boards pl:nature, pl:riddles; the mirror)
     end
     for i = 1, 3 do P.guard(function() o.tiles[i].box:set({ x = TILE_X[i], y = ay, w = 48 }) end) end
@@ -610,6 +614,7 @@ function M.new(ctx)
   function self:ask(q, above, y, gold)
     local o = parts
     o.qg:set(gold and above or '')
+    P.guard(function() o.qg.holder:set({ y = 160 - F18G.cap[1] - F18G.cap[2] // 2 }) end)
     if gold then above = nil end
     if not above and F22:width(q) > (y and t_wide or 156) then
       local best

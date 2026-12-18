@@ -53,6 +53,7 @@ function M.new(ctx, back)
     o.coins = K.label(scr, 40, 143, '', 'left', F19)
     o.gem = zimg(scr, 86, 130, 'a_emerald')
     o.gems = K.label(scr, 112, 143, '', 'left', F19)
+    o.cstage = K.label(scr, 200, 143, '', 'right', F18G) -- (the stage, owner 2026-12-18)
     o.rails = {}
     for i = 1, 6 do
       local c = { rail = zimg(scr, 0, RAIL_Y, 'a_rail'), post = zimg(scr, 0, RAIL_Y + 14, 'a_support') }
@@ -64,7 +65,7 @@ function M.new(ctx, back)
     zimg(o.beam, 36, 0, 'a_support')
     zimg(o.beam, 0, 72, 'a_beam')
     o.mob_clip, o.mob = cut(scr, 0, RAIL_Y - 52, 'a_mob_zombie', 22, 26, 0)
-    o.cart_clip, o.cart = cut(scr, 17, 236, 'a_cart_actions', 36, 32, 0)
+    o.cart_clip, o.cart = cut(scr, 17, 236, 'a_cart_actions', 44, 32, 0)
     button(14, 372, true, 'a_arrow', 0, L.jump, function() s.inp = 'jump' end)
     button(78, 372, true, 'a_arrow', 2, L.duck, function() s.inp = 'duck' end)
     button(142, 372, true, 'a_sword_action', nil, L.sword, function() s.inp = 'sword' end)
@@ -73,6 +74,7 @@ function M.new(ctx, back)
     local sx = math.floor(s.x)
     for i, h in ipairs(o.hearts) do P.visible(h, i <= s.hearts) end
     o.metres:set(string.format(L.metres, Arcade.metres(s)))
+    o.cstage:set(string.format(L.stage, s.stage))
     local all = state.arcade.coins + s.coins
     o.coins:set(string.format(L.coins, all % 10))
     o.gems:set(tostring(all // 10))
@@ -100,8 +102,11 @@ function M.new(ctx, back)
       P.guard(function() o.mob_clip:set({ x = mob.x - sx }) end)
       P.move(o.mob, -((sx // 24) % 3) * 44, 0)
     end
-    local f = s.act == 'duck' and 2 or s.act == 'sword' and 3 or s.y > 0 and 1 or (sx // 32) % 2
-    P.move(o.cart, -f * 72, 0)
+    -- the frames: ride 0-1, duck 2-3 (down, under, up), the sword 4-6 (raised, swung, the cut)
+    local t = s.act_t
+    local f = s.act == 'duck' and (t > 9 and 2 or t > 3 and 3 or 2) or s.act == 'sword' and (t > 4 and 4 or t > 2 and 5 or 6)
+      or s.y > 0 and 1 or (sx // 32) % 2
+    P.move(o.cart, -f * 88, 0)
     P.guard(function() o.cart_clip:set({ y = 236 - math.floor(s.y) }) end)
     P.opa(o.cart, s.hurt % 4 < 2 and 255 or 90) -- (hit: it flickers)
   end
@@ -112,6 +117,7 @@ function M.new(ctx, back)
     zimg(scr, 74, 290, 'a_fulcrum')
     o.plank_clip, o.plank = cut(scr, 20, 262, 'a_plank', 86, 30, 4)
     o.crystal = zimg(scr, 68, 208, 'a_crystal')
+    o.stage = K.label(scr, W // 2, 156, '', 'center', F18G) -- (the stage: POZIOM 1-3, a gem each)
     button(34, 370, false, 'a_arrow', 3, nil, function() Arcade.balance_tap(s, -1) end)
     button(130, 370, false, 'a_arrow', 1, nil, function() Arcade.balance_tap(s, 1) end)
   end
@@ -121,6 +127,11 @@ function M.new(ctx, back)
     local r = math.rad(k * 3)
     local cx, cy = 106 + s.p * 80 * math.cos(r), 291 + s.p * 80 * math.sin(r) - 8
     P.move(o.crystal, math.floor(cx - 38), math.floor(cy - 66))
+    if o.gem_at ~= s.stage then
+      o.gem_at = s.stage
+      P.src(o.crystal, ({ 'a_crystal', 'a_crystal_green', 'a_crystal_red' })[s.stage])
+      o.stage:set(L.stage:format(s.stage))
+    end
   end
 
   -- ---- KOMPAS (board pl:compass) ----------------------------------------------------------------------
@@ -154,7 +165,7 @@ function M.new(ctx, back)
   -- ---- the end (board pl:game_end) --------------------------------------------------------------------
   local function build_end()
     local e = { box = P.box(scr, 0, 92, W, 340), rows = {} }
-    if self.g == 'cart' then cut(e.box, 70, 34, 'a_cart_actions', 36, 32, 0)
+    if self.g == 'cart' then cut(e.box, 70, 34, 'a_cart_actions', 44, 32, 0)
     else cut(e.box, 70, 36, 'a_icon', 24, 22, Index.game[self.g] or 0, 3) end
     K.label(e.box, W // 2, 140, L.well, 'center', F27G)
     for i, pic in ipairs({ { 'a_emerald', 6, 4, 2 }, { 'a_flag', 6, 6, 1 }, { 'mini_trophies', 5, 3, 1 } }) do
@@ -200,7 +211,7 @@ function M.new(ctx, back)
     local seed = state.arcade.seed or 1
     state.arcade.seed = seed % 999983 + 7919
     s = self.g == 'cart' and Arcade.cart(seed) or self.g == 'balance' and Arcade.balance(seed) or Arcade.compass(seed)
-    s.frame = 0
+    s.frame, o.gem_at = 0, nil
     P.visible(o.play, true) P.visible(o.done.box, false)
     o.title:set(LA.game[self.g])
     if self.g ~= 'cart' then
