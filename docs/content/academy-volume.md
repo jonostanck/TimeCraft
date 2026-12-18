@@ -327,3 +327,8 @@ banks ride inside the bundle as lazily-called modules (the simulator has no `io`
 5. **Size:** a separate ~140 KB data allowance for the banks, and room for ~34 KB more code (the code
    allowance is nearly full); a band probe for reading packaged files with `io.open`.
 6. **Second-language WORDS** game on by default from band B, or off until the parent turns it on.
+- **Production package v6 accepted (owner 2026-12-18)** (`tmp/TimeCraft_Akademia_Production_v6`, 797 PNG, 285 KB):
+  UCZUCIA's eighth face is **disgust (wstręt)** instead of pride. **Age bands** (WIEK DZIECKA) set the starting
+  levels, never lock: 4–5 → levels 1–2 without reading, 6 → 1–3, 7–8 → 1–5, 9–10 → all.
+- **Items, animals and armour package** ordered from GPT the same day (`art/prompts/gpt_items_package.md`):
+  until it arrives the Academy shows lexicon pictures where it needs game things.
