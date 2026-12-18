@@ -53,7 +53,7 @@ index['clue'] = CLUES
 TILES = ['grass', 'stone', 'path', 'water', 'hero_up', 'hero_right', 'hero_down', 'hero_left']
 strip('a_ltile', [src / 'logic' / f'{t}.png' for t in TILES])
 index['ltile'] = TILES
-strip('a_arrow', [src / 'ui' / f'arrow_{d}.png' for d in ('up', 'right', 'down', 'left')])
+strip('a_arrow', [src / 'ui' / f'{d}.png' for d in ('arrow_up', 'arrow_right', 'arrow_down', 'arrow_left', 'play')]) # (play: the path game's GO)
 strip('a_day', [src / 'time' / f'day_{i}.png' for i in range(4)])
 
 # the lexicon: one strip a category (500 pictures, 14 strips)

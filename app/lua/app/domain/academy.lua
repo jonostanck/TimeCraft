@@ -641,18 +641,19 @@ function G.logic(r, lv, X)
   -- a start and a flag far enough apart, and a free way between them (checked by search)
   local start, goal
   local function free_way()
-    local seen, q = { [start] = true }, { start }
+    local seen, q = { [start] = 0 }, { start }
     while #q > 0 do
       local c = table.remove(q, 1)
-      if c == goal then return true end
+      if c == goal then return seen[c] end
       local x, y = (c - 1) % 4, (c - 1) // 4
       for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
         local nx, ny = x + d[1], y + d[2]
         local n = ny * 4 + nx + 1
-        if nx >= 0 and nx < 4 and ny >= 0 and ny < 4 and not seen[n] and grid[n] == 'grass' then seen[n] = true q[#q + 1] = n end
+        if nx >= 0 and nx < 4 and ny >= 0 and ny < 4 and not seen[n] and grid[n] == 'grass' then seen[n] = seen[c] + 1 q[#q + 1] = n end
       end
     end
   end
+  local best
   repeat
     for i = 1, 16 do grid[i] = 'grass' end
     start, goal = r.int(13, 16), r.int(1, 4)
@@ -661,8 +662,10 @@ function G.logic(r, lv, X)
       local b = r.int(1, 16)
       if b ~= start and b ~= goal then grid[b] = (lv == 6 and r.int(1, 2) == 1) and 'water' or 'stone' end
     end
-  until free_way()
-  return { q = L.to_flag, scene = 'meadow', mode = 'path', show = { kind = 'grid', grid = grid, start = start, goal = goal } }
+    best = free_way()
+  until best
+  -- (owner 2026-12-18) the whole way is laid out first, then played: only the shortest one wins
+  return { q = L.to_flag, scene = 'meadow', mode = 'path', show = { kind = 'grid', grid = grid, start = start, goal = goal, best = best } }
 end
 
 -- relations over the lexicon (language-free: Polish keys of the lexicon)

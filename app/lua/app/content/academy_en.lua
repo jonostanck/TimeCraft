@@ -51,7 +51,7 @@ return {
     { 6, 'PINK' }, { 12, 'BROWN' }, { 0, 'WHITE' }, { 15, 'BLACK' }, { 8, 'GREY' } },
   mixes = { { 4, 11, 13 }, { 14, 4, 1 }, { 14, 11, 10 }, { 14, 0, 6 }, { 15, 0, 7 }, { 11, 0, 3 } },
   remember = 'REMEMBER!', missing_pic = 'WHAT IS MISSING?', pairs = 'FIND THE PAIRS',
-  odd_out = 'WHAT DOES NOT FIT?', to_flag = 'GET TO THE FLAG', path = 'MAKE THE PATH',
+  odd_out = 'WHAT DOES NOT FIT?', to_flag = 'GET TO THE FLAG', path = 'MAKE THE PATH', shorter = 'SHORTER!',
   rel_q = { water = 'WHO LIVES IN WATER?', fly = 'WHO CAN FLY?', tree = 'WHAT GROWS ON A TREE?', cold = 'WHAT IS COLD?',
     sky = 'WHAT IS IN THE SKY?', sweet = 'WHAT IS SWEET?', music = 'WHAT DO WE PLAY?', wheels = 'WHAT HAS WHEELS?' },
   rel_tf = { water = 'DOES IT LIVE IN WATER?', fly = 'CAN IT FLY?', tree = 'DOES IT GROW ON A TREE?', cold = 'IS IT COLD?',

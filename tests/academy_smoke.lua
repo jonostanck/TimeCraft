@@ -55,7 +55,11 @@ for _, id in ipairs(Academy.GAMES) do
         end
         local way, c = {}, goal
         while c ~= t.show.start do table.insert(way, 1, prev[c][2]) c = prev[c][1] end
+        ac:answer(way[1] % 4 + 1) ac:answer(5) lvgl.tick(40) -- (a wrong way first: played, missed, cleared)
+        assert(#ac.way == 0 and not ac.wait, id .. lv .. ' a wrong way should clear')
         for _, i in ipairs(way) do ac:answer(i) end
+        ac:answer(5)
+        lvgl.tick(3 * #way + 3) -- (the way walked)
       else
         if t.ans and #t.ans > 2 and n == 2 then ac:answer(t.right % #t.ans + 1) end
         ac:answer(t.right)

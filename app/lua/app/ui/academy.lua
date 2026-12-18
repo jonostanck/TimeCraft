@@ -62,7 +62,7 @@ function M.new(ctx)
     s.cur = z
     function s.put(p, cx, cy)
       local name, fw, i = frame(p)
-      local zz = fw > 24 and z > 2 and z - 1 or z -- (the faces, 34 px: x2 as on the boards, never x3)
+      local zz = fw > 24 and math.max(1, z - 1) or z -- (the faces, 34 px: x2 big, x1 in a tile, whole, owner 2026-12-18)
       if zz ~= s.cur then s.cur = zz P.guard(function() s.img:set({ zoom = 256 * zz }) end) end
       local w = fw * zz
       P.guard(function() s.clip:set({ x = cx - w // 2, y = cy - w // 2, w = w, h = w }) end)
@@ -216,6 +216,12 @@ function M.new(ctx)
     o.path = K.label(o.show, W // 2, 409, L.path, 'center', F19)
     o.flag = zimg(o.grid, 0, 0, 'a_flag')
     o.hero_clip, o.hero = cut(o.grid, 0, 0, 'a_ltile', 20, 20, 6)
+    -- the way laid out, then played (owner 2026-12-18): its steps as small arrows under the arrows, GO
+    o.steps = {}
+    for j = 1, 10 do
+      local c = P.box(o.show, 0, 392, 16, 16)
+      o.steps[j] = { clip = c, img = P.image(c, 0, 0, 'a_arrow', 1) }
+    end
     -- memory cards
     o.cards = {}
     for i = 1, 8 do
@@ -265,6 +271,10 @@ function M.new(ctx)
       P.on(r.box, 'clicked', function() self:answer(i) end)
       o.wrows[i] = r
     end
+    o.play = { box = P.box(o.task, 166, 340, 38, 44) }
+    tile(o.play.box, 0, 0, 'a_green_19x22')
+    cut(o.play.box, 3, 6, 'a_arrow', 16, 16, 4)
+    P.on(o.play.box, 'clicked', function() self:answer(5) end)
     o.ctiles = {}
     for i = 1, 3 do
       local c = { box = P.box(o.task, 14 + (i - 1) * 64, 318, 56, 48), coins = {} }
@@ -398,7 +408,8 @@ function M.new(ctx)
     for _, l in ipairs(o.lines) do l:set('') end
     for _, l in ipairs(o.tags) do l:set('') end
     o.used = {}
-    P.visible(o.path.holder, false)
+    P.visible(o.path.holder, false) P.visible(o.play.box, false)
+    for _, st in ipairs(o.steps) do P.visible(st.clip, false) end
     for _, k in ipairs({ 'clock', 'card', 'pizza', 'plate', 'wbox', 'scale', 'gap', 'mark', 'grid', 'split', 'price' }) do P.visible(o[k], false) end
     o.price_n:set('')
     for i = 1, 3 do P.visible(o.ctiles[i].box, false) end
@@ -579,7 +590,7 @@ function M.new(ctx)
       self:ask(up(t.q), t.q2 and up(t.q2))
       if t.scene then ay = 312 elseif mirror then ay = 318 end -- (boards pl:nature, pl:riddles; the mirror)
     end
-    for i = 1, 3 do P.guard(function() o.tiles[i].box:set({ x = TILE_X[i], y = ay }) end) end
+    for i = 1, 3 do P.guard(function() o.tiles[i].box:set({ x = TILE_X[i], y = ay, w = 48 }) end) end
     self.ay = ay
     o.hint:set('')
     draw(t)
@@ -628,9 +639,10 @@ function M.new(ctx)
       self.hand = 0
       return
     elseif t.mode == 'path' then
-      self.at = t.show.start
+      self.at, self.way, self.walk = t.show.start, {}, nil
       hero_at(self.at)
       self:arrows()
+      self:paint_way()
       return
     end
     for i, a in ipairs(t.ans or {}) do
@@ -677,10 +689,26 @@ function M.new(ctx)
     for i = 1, 4 do
       local b = o.tiles[i]
       P.visible(b.box, true) fset(b.frame, 'a_tile_24x22') b.label:set('') b.small:set('') b.pic.hide()
+      fset(b.frame, 'a_tile_19x22')
       P.visible(b.ar_clip, true) P.visible(b.check, false)
       P.move(b.ar, -DIRS[i][1] * 16 * Z, 0)
-      P.guard(function() b.box:set({ x = 4 + (i - 1) * 52, y = 340 }) end) -- (board pl:logic: arrows y340)
+      P.guard(function() b.box:set({ x = 6 + (i - 1) * 40, y = 340, w = 38 }) b.ar_clip:set({ x = 3 }) end) -- (arrows y340, GO the fifth)
     end
+    P.visible(o.play.box, true)
+  end
+  -- the way laid out so far: small arrows in a row (y392); none: UŁÓŻ TRASĘ
+  function self:paint_way()
+    local self_ = self
+    local o, n = parts, #self_.way
+    for j, st in ipairs(o.steps) do
+      local v = self_.way[j]
+      P.visible(st.clip, v ~= nil)
+      if v then
+        P.guard(function() st.clip:set({ x = W // 2 - n * 9 + (j - 1) * 18 }) end)
+        P.move(st.img, -DIRS[v][1] * 16, 0)
+      end
+    end
+    P.visible(o.path.holder, n == 0)
   end
 
   local function correct(self_)
@@ -705,16 +733,14 @@ function M.new(ctx)
         else self.tries = self.tries + 1 fset(parts.tiles[3].frame, 'a_red_24x22') end
       end
       return
-    elseif t.mode == 'path' then
-      local d = DIRS[i][2]
-      local n = self.at + d
-      if n < 1 or n > 16 or (d == 1 or d == -1) and (n - 1) // 4 ~= (self.at - 1) // 4 or t.show.grid[n] ~= 'grass' then
-        self.tries = self.tries + 1
-        return
+    elseif t.mode == 'path' then -- an arrow adds a step; GO walks the whole way
+      if self.walk then return end
+      if i <= 4 then
+        if #self.way < #parts.steps then self.way[#self.way + 1] = i self:paint_way() end
+      elseif #self.way > 0 then
+        self.at = t.show.start hero_at(self.at)
+        self.walk = { k = 0, t = 3 }
       end
-      self.at = n
-      hero_at(n)
-      if n == t.show.goal then correct(self) end
       return
     end
     if i == t.right then
@@ -768,6 +794,39 @@ function M.new(ctx)
     end
   end
 
+  -- the way played: a step each 0.3 s; a stone, the edge, a way too long or ending short: try again
+  function self:step()
+    local t, w, o = self.task, self.walk, parts
+    w.t = w.t - 1
+    if w.t > 0 then return end
+    w.t = 3
+    if w.again then -- after a miss: back to the start, the way cleared
+      self.walk, self.way, self.at = nil, {}, t.show.start
+      hero_at(self.at) self:paint_way() o.hint:set('') P.src(o.prof, 'a_teacher_point')
+      return
+    end
+    local function miss(msg)
+      self.tries = self.tries + 1
+      w.again, w.t = true, 10
+      for _, st in ipairs(o.steps) do P.visible(st.clip, false) end
+      P.src(o.prof, 'a_teacher_think')
+      o.hint.str = nil
+      P.guard(function() o.hint.holder:set({ y = 400 - F18G.cap[1] - F18G.cap[2] // 2 }) end)
+      o.hint:set(msg)
+    end
+    w.k = w.k + 1
+    local d = DIRS[self.way[w.k]][2]
+    local n = self.at + d
+    if n < 1 or n > 16 or (d == 1 or d == -1) and (n - 1) // 4 ~= (self.at - 1) // 4 or t.show.grid[n] ~= 'grass' then
+      return miss(L.try_again)
+    end
+    self.at = n
+    hero_at(n)
+    if n == t.show.goal then
+      if w.k == t.show.best then self.walk = nil correct(self) else miss(L.shorter) end
+    elseif w.k == #self.way then miss(L.try_again) end
+  end
+
   function self:tick()
     local t = self.task
     if self.gone then
@@ -790,6 +849,7 @@ function M.new(ctx)
       end
       return
     end
+    if self.walk then self:step() return end
     if not self.wait then return end
     self.wait = self.wait - 1
     if self.wait > 0 then return end

@@ -55,7 +55,7 @@ return {
     { 10, 'FIOLETOWY' }, { 6, 'RÓŻOWY' }, { 12, 'BRĄZOWY' }, { 0, 'BIAŁY' }, { 15, 'CZARNY' }, { 8, 'SZARY' } },
   mixes = { { 4, 11, 13 }, { 14, 4, 1 }, { 14, 11, 10 }, { 14, 0, 6 }, { 15, 0, 7 }, { 11, 0, 3 } },
   remember = 'ZAPAMIĘTAJ!', missing_pic = 'CZEGO BRAKUJE?', pairs = 'ZNAJDŹ PARY',
-  odd_out = 'CO NIE PASUJE?', to_flag = 'DOTRZYJ DO FLAGI', path = 'UŁÓŻ TRASĘ',
+  odd_out = 'CO NIE PASUJE?', to_flag = 'DOTRZYJ DO FLAGI', path = 'UŁÓŻ TRASĘ', shorter = 'KRÓCEJ!',
   rel_q = { water = 'KTO ŻYJE W WODZIE?', fly = 'KTO LATA?', tree = 'CO ROŚNIE NA DRZEWIE?', cold = 'CO JEST ZIMNE?',
     sky = 'CO JEST NA NIEBIE?', sweet = 'CO JEST SŁODKIE?', music = 'NA CZYM GRAMY?', wheels = 'CO MA KOŁA?' },
   rel_tf = { water = 'CZY TO ŻYJE W WODZIE?', fly = 'CZY TO LATA?', tree = 'CZY TO ROŚNIE NA DRZEWIE?', cold = 'CZY TO JEST ZIMNE?',

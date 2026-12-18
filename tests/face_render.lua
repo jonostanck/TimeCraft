@@ -113,6 +113,11 @@ elseif hub and hub ~= '-' then
     local what, lv, n = hub:match('^ac_(%a+)_?(%d*)_?(%d*)$')
     if what == 'levels' then ac:levels_of('count')
     elseif what == 'done' then ac.game, ac.level, ac.right = 'math', 1, 5 ac:finish()
+    elseif what == 'way' then -- the path game with three steps laid out (owner 2026-12-18)
+      g.state.parent.age = 4
+      ac.game = 'logic'
+      ac:start(2)
+      for _, i in ipairs({ 2, 2, 4 }) do g.lastHit = nil ac:answer(i) end
     elseif what == 'wrong' or what == 'right' then -- a counting task answered (boards hint, correct)
       g.state.parent.age = 4
       ac.game = 'count'
