@@ -12,6 +12,8 @@ Wklej w nowej rozmowie z GPT i dołącz pliki z folderu `tmp/gpt_przedmioty`:
 - `30_wzorzec_24x22/` i `31_wzorzec_powiekszony_8x.png`: **ikony menu głównego, wzorzec jakości**;
 - `32_bohater_piesek_4x.png` i `33_ekrany_gry/`: bohater, piesek i ekrany z gry, wzorzec jakości figur;
 - `34_porownanie_stare_vs_v6_8x.png`: po lewej ikona z gry (tak ma być), dalej obrazki Akademii v6 (tak nie).
+- `35_akademia_poprawiona/`: zaakceptowane, poprawione grafiki Akademii (słownik, moby, twarze).
+  Ten sam styl obowiązuje tutaj, a figury mobów są już gotowe.
 
 ---
 
@@ -31,12 +33,12 @@ Każda rzecz z tego pakietu, położona obok ikony menu albo obok bohatera, ma w
   Żadnych płaskich plam jednego koloru.
 - **Wypełnienie:** obiekt wypełnia pole ikony, co najmniej 20 z 22 px w szerokości albo wysokości.
 - **Paleta:** nasycona i ciepła jak w ikonach menu. W całym zestawie ten sam kontur i te same odcienie cienia.
-- **Figury** (zwierzęta, moby): proporcje, kontur, cieniowanie i skala piksela jak bohater i piesek.
+- **Figury zwierząt:** proporcje, kontur, cieniowanie i skala piksela jak bohater i piesek.
 - **Bajty:** nie oszczędzaj ich kosztem wyglądu. Pakowanie robi build gry (bezstratnie).
 
 **Najpierw próbka:**
 - 12 ikon: 3 narzędzia, 2 zbroje, 2 bloki, 2 jedzenie, 1 kwiat, 1 skarb, 1 ryba;
-- do tego 2 zwierzęta (stojące i śpiące) i 2 moby.
+- do tego 2 zwierzęta (stojące i śpiące) i 2 ikony mobów.
 
 Pokaż je na jednej planszy obok ikon z `30_wzorzec_24x22` i bohatera: w powiększeniu 8× i w skali ekranu (×2).
 Cały pakiet dopiero po akceptacji próbki.
@@ -57,12 +59,9 @@ Cały pakiet dopiero po akceptacji próbki.
      i Akademii;
    - **jajko** odmiany (§9: jajka wykluwają się od razu, ale skrzynia pokazuje jajko): 22 × 22.
    Ryby (11) jako figury pływające zamiast śpiących.
-3. **Moby (§11), wszystkie 11:**
-   - **figury narysowane od nowa** w jakości bohatera, z klatkami jak w Akademii v6 (`watchface_mobs`):
-     dwa kroki i trafienie;
-   - te same pomysły postaci i nazwy, te same rozmiary klatek i punkty podparcia, żeby podmiana nie
-     wymagała zmian w kodzie;
-   - do tego ikona 22 × 22 każdego moba do encyklopedii.
+3. **Moby (§11):** tylko ikona 22 × 22 każdego z 11 mobów do encyklopedii.
+   Figury mobów rysuje poprawiona paczka Akademii (`35_akademia_poprawiona/`): ikony mają pokazywać te
+   same postacie, w tej samej jakości. Figur mobów nie rysuj od nowa.
 
 ## Format
 
@@ -71,8 +70,8 @@ Cały pakiet dopiero po akceptacji próbki.
 - **Wszystkie obrazki:** przezroczystość binarna, bez wygładzania i półprzezroczystych krawędzi.
   Cieniowanie rysowane pikselami, tak jak w ikonach menu.
   Limit kolorów: ≤ 32 na ikonę.
-- **Figury zwierząt i mobów:** w natywnej skali piksela psa i bohatera, ≤ 48 kolorów.
-  Jedna figura = jeden PNG (moby: pasek klatek), bez pustych marginesów.
+- **Figury zwierząt:** w natywnej skali piksela psa i bohatera, ≤ 48 kolorów.
+  Jedna figura = jeden PNG, bez pustych marginesów.
 - Nazwy plików = id z `01_items.md` (zwierzęta: `<rodzina>_<odmiana>` jak w §9, np. `cat_calico`,
   `cat_calico_sleep`, `cat_calico_icon`, `cat_calico_egg`).
 - Arkusze podglądu po kategoriach (jak `22_slownik_przyklad.png`): numer, id, nazwa PL i EN pod każdą
