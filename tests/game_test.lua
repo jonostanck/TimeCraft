@@ -344,13 +344,11 @@ do
   s.xp = 735 -- level 7
   assert(G.set_world(s, 'lush')) eq(G.look(s).biome, 'lush')
   assert(G.set_world(s, 'plains')) eq(s.world, nil, 'the plains are stored as nil (old saves)')
-  -- armour tiers in the look; same_look decides the watchface refresh
-  local a = G.look(s)
+  -- armour tiers in the look
   s.armor.diamond_helmet = true
   assert(G.equip(s, 'helmet', 'diamond_helmet'))
   local b = G.look(s)
   eq(b.armor.helmet, C.armor.diamond_helmet.tier, 'helmet tier') eq(b.armor.boots, 0, 'no boots')
-  assert(not G.same_look(a, b) and G.same_look(b, G.look(s)), 'same_look')
   -- a saved world that is locked (or unknown) falls back to the plains
   s.world, s.xp = 'never', 0
   local v = G.validate((Save.decode(Save.encode(G.snapshot(s), 1))))

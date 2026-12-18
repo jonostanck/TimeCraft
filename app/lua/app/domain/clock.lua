@@ -101,10 +101,4 @@ function M.group(n)
   return tostring(math.max(0, math.floor(n or 0)))
 end
 
---- Parallax offset for a layer: smooth ping-pong between 0 and -range over `period` ticks.
-function M.pingpong(tick, period, range)
-  local a = (tick % period) / period * 2 * math.pi
-  return -math.floor((1 - math.cos(a)) / 2 * range + 0.5)
-end
-
 return M

@@ -61,9 +61,6 @@ eq(clock.weekday(2000, 1, 1), 7, 'Sat 1 Jan 2000')
 eq(clock.group(6482), '6482')
 eq(clock.group(12345), '12345')
 eq(clock.group(-3), '0')
-eq(clock.pingpong(0, 100, 80), 0)
-eq(clock.pingpong(50, 100, 80), -80)
-eq(clock.pingpong(100, 100, 80), 0)
 for _, loc in ipairs({ pl, en }) do
   assert(#loc.weekday_short == 7 and #loc.month_short == 12 and #loc.weekday == 7 and #loc.month == 12, loc.id .. ' tables complete')
 end

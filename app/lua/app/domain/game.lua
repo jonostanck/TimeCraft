@@ -194,12 +194,6 @@ function M.look(s)
   return { biome = s.world or 'plains', armor = armor, pet = s.pet, emeralds = s.wallet, place = s.place,
     sleep = s.parent and s.parent.quiet and s.parent.sleep or false } -- (false, not nil: it clears the face's hours)
 end
---- Same look? (decides whether the watchface must be rebuilt after playing)
-function M.same_look(a, b)
-  if not a or not b or a.biome ~= b.biome or a.pet ~= b.pet then return false end
-  for _, slot in ipairs(C.slots) do if (a.armor or {})[slot] ~= (b.armor or {})[slot] then return false end end
-  return true
-end
 
 --- The tool the hero carries for a kind (nil when none is carried).
 function M.active(s, kind)
