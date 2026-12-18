@@ -72,10 +72,23 @@ function M.arc(f, cx, rx, horizon, peak)
   return math.floor(cx + rx * math.cos(a) + 0.5), math.floor(horizon - (horizon - peak) * math.sin(a) + 0.5)
 end
 
---- Four digits of HH:MM (24 h, leading zero).
-function M.digits(hour, minute)
+--- Four digits of HH:MM (24 h, leading zero; h12: 1-12, the first digit nil when 0).
+function M.digits(hour, minute, h12)
+  if h12 then
+    hour = (hour + 11) % 12 + 1
+    return hour >= 10 and 1 or nil, hour % 10, minute // 10, minute % 10
+  end
   return hour // 10, hour % 10, minute // 10, minute % 10
 end
+
+-- FORMAT GODZINY (owner board time_format, 2026-12-18): the parent's 12 or 24; unset (AUTOMATYCZNIE) the
+-- band's own setting, which no known device API gives: the city's region then (12 h in these countries)
+M.H12 = {}
+for id in ('washington new_york chicago denver phoenix los_angeles anchorage honolulu ottawa halifax winnipeg '
+  .. 'calgary vancouver canberra adelaide brisbane darwin perth wellington delhi islamabad dhaka manila '
+  .. 'kuala_lumpur riyadh cairo'):gmatch('%S+') do M.H12[id] = true end
+--- true for the 12-hour clock
+function M.h12(fmt, place) if fmt then return fmt == 12 end return M.H12[place] == true end
 
 --- Localized short date, e.g. "CZW 11 GRU" / "THU 11 DEC".
 --- @param loc table locale with weekday_short[1..7] (1 = Sunday, like os.date wday) and month_short[1..12]

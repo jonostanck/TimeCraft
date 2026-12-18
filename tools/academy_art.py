@@ -117,7 +117,7 @@ for p in cells: p.unlink()
 # pizza and empty sectors come whole (a plate of n parts); the code shows k of them by turning? no: by n
 # 9-slice frames (insets 4 art px) at the sizes the screens use, in art pixels
 FRAMES = {'tile': 'ui/tile', 'green': 'ui/green', 'red': 'ui/red', 'gold': 'ui/gold', 'locked': 'ui/locked'}
-SIZES = [(24, 22), (76, 20), (32, 24), (76, 26), (24, 30), (30, 26), (46, 22), (78, 24), (37, 25), (28, 24), (23, 20), (46, 20), (92, 17)] # (78x24 the list rows, 37x25 the levels)
+SIZES = [(24, 22), (76, 20), (32, 24), (76, 26), (24, 30), (30, 26), (46, 22), (78, 24), (37, 25), (28, 24), (23, 20), (46, 20), (92, 17), (94, 30), (94, 34)] # (78x24 the list rows, 37x25 the levels)
 for k, f in FRAMES.items():
     for w, h in SIZES:
         p = src / (f + '.png')

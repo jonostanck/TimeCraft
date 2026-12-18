@@ -27,6 +27,7 @@ function M.check(p)
   -- AKADEMIA (owner 2026-12-18): the child's age band (1-4: 4-5, 6, 7-8, 9-10 years; unset: 6) and the games off
   if math.type(p.age) ~= 'integer' or p.age < 1 or p.age > 4 then p.age = nil end
   if type(p.aoff) ~= 'table' then p.aoff = nil end
+  if p.hfmt ~= 12 and p.hfmt ~= 24 then p.hfmt = nil end -- FORMAT GODZINY: 12, 24 or unset (automatic)
   if type(p.sleep) ~= 'table' or math.type(p.sleep[1]) ~= 'integer' or math.type(p.sleep[2]) ~= 'integer' then p.sleep = { 1200, 420 } end
   return p
 end

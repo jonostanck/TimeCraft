@@ -344,9 +344,10 @@ function M.new(P, L, assets, text, loc, opts)
     for k, v in pairs(d) do self.data[k] = v end
     local t = self.data
     if t.hour and t.min then
-      local digits = { clock.digits(t.hour, t.min) }
-      for i, img in ipairs(self.digits) do P.move(img, -digits[i] * DW) end
-      local place = Places[self.look.place or clock.guess(Places.list, P.std_zone(), loc.place)] or Places[loc.place]
+      local pid = self.look.place or clock.guess(Places.list, P.std_zone(), loc.place)
+      local digits = { clock.digits(t.hour, t.min, clock.h12(self.look.hfmt or nil, pid)) }
+      for i, img in ipairs(self.digits) do P.visible(img, digits[i] ~= nil) P.move(img, -(digits[i] or 0) * DW) end
+      local place = Places[pid] or Places[loc.place]
       local zone = P.zone(P.now())
       local day = string.format('%s %s %s %s %s', t.year, t.month, t.day, place[1], zone)
       if self.sunDay ~= day then -- the real sunrise and sunset, once a day (and when the zone changes)

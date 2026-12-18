@@ -13,6 +13,7 @@ return {
   ages = { '4-5 YEARS', '6 YEARS', '7-8 YEARS', '9-10 YEARS' }, age_note = 'DIFFICULTY SET FOR THE CHILD\'S AGE',
   age_levels = 'E.G. LEVELS 1-%d',
   clock_format = 'TIME FORMAT', formats = { 'AUTOMATIC', '24 HOURS', '12 HOURS' }, auto_sub = 'BY THE WATCH',
+  fallback = { 'WITHOUT A SETTING', 'BY THE CITY\'S REGION' }, hours = '%d H', -- (board time_format)
   now = 'NOW: %s', preferences = 'PREFERENCES',
   how_many = 'HOW MANY?', more = 'WHICH IS MORE?', after = 'WHAT COMES NEXT?', before = 'WHAT COMES BEFORE?',
   compare = 'MORE OR LESS?', bigger = 'HOW MANY IN THE BIGGER GROUP?', together = 'HOW MANY IN ALL?', result = 'WHAT IS IT?', missing = 'WHICH NUMBER?',

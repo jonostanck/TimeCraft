@@ -14,6 +14,7 @@ return {
   ages = { '4-5 LAT', '6 LAT', '7-8 LAT', '9-10 LAT' }, age_note = 'TRUDNOŚĆ DOPASOWANA DO WIEKU DZIECKA',
   age_levels = 'NP. POZIOMY 1-%d',
   clock_format = 'FORMAT GODZINY', formats = { 'AUTOMATYCZNIE', '24 GODZINY', '12 GODZIN' }, auto_sub = 'WG ZEGARKA',
+  fallback = { 'GDY BRAK USTAWIENIA', 'WG REGIONU MIASTA' }, hours = '%d H', -- (board time_format)
   now = 'TERAZ: %s', preferences = 'PREFERENCJE',
   -- the games' questions
   how_many = 'ILE?', bigger = 'ILE JEST W WIĘKSZEJ GRUPIE?', after = 'CO JEST PO?', before = 'CO JEST PRZED?', compare = 'WIĘCEJ CZY MNIEJ?',

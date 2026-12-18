@@ -418,7 +418,8 @@ function M.new(ctx)
     ctx.persist()
     self:account()
   end)
-  local reset = arow(4, L.reset, function()
+  local hfmt = arow(4, A.clock_format, function() self:timefmt() end)
+  local reset = arow(5, L.reset, function()
     again = again + 1
     if again < 3 then self:account() return end
     local fresh = Game.new_state(P.now())
@@ -434,11 +435,49 @@ function M.new(ctx)
     local c, pl = city_of(city or Clock.guess(Places, P.std_zone(), loc.place))
     if pl then acCity.sub:set(place_name(pl)) cont = c end
     age.sub:set(A.ages[p.age or 2])
+    hfmt.sub:set(A.formats[p.hfmt == 24 and 2 or p.hfmt == 12 and 3 or 1])
     reset.sub:set(again > 0 and string.format(L.again, 3 - again) or '')
     again = again % 3
   end
   end
   function self:account() go('account') end
+  -- FORMAT GODZINY (owner board time_format, 2026-12-18): automatic (the band's setting is not readable:
+  -- the city's region), 24 or 12 hours; the watchface follows it
+  function B.timefmt()
+  local tf = K.screen()
+  K.header(tf, 'p_time_h', A.clock_format)
+  K.plaque(tf, 440, loc.back, function() self:account() end)
+  local Text = require('app.ui.pixeltext')
+  local function font(n) return Text.new(P, require('app.content.' .. n), n) end
+  local F16, F19, F22 = font('a_font16'), font('a_font19'), font('a_font22')
+  label(tf, W // 2, 112, A.preferences, 'center', F22)
+  local rows = {}
+  for i, v in ipairs({ false, 24, 12 }) do
+    local b = P.box(tf, 12, 132 + (i - 1) * 67, 188, 60)
+    local r = { box = b, frame = P.image(b, 0, 0, 'a_tile_94x30', 2) }
+    label(b, 12, 18, A.formats[i], 'left', F22)
+    r.sub = label(b, 12, 40, i == 1 and A.auto_sub or i == 2 and '13:45' or '1:45 PM', 'left', F19)
+    r.ok = P.image(b, 160, 18, 'a_check', 2)
+    P.on(b, 'clicked', function() p.hfmt = v or nil ctx.persist() self:timefmt() end)
+    rows[i] = r
+  end
+  local info = P.box(tf, 12, 344, 188, 68)
+  P.image(info, 0, 0, 'a_tile_94x34', 2)
+  local now = label(info, 94, 17, '', 'center', F22)
+  label(info, 94, 38, A.fallback[1], 'center', F16)
+  label(info, 94, 56, A.fallback[2], 'center', F16):opa(MUTED)
+  return tf, function()
+    local on = p.hfmt == 24 and 2 or p.hfmt == 12 and 3 or 1
+    for i, r in ipairs(rows) do
+      P.src(r.frame, i == on and 'a_green_94x30' or 'a_tile_94x30')
+      r.sub:opa(i == on and 255 or MUTED)
+      P.visible(r.ok, i == on)
+    end
+    local place = state.place or Clock.guess(Places, P.std_zone(), loc.place)
+    now:set(string.format(A.now, string.format(A.hours, Clock.h12(p.hfmt, place) and 12 or 24)))
+  end
+  end
+  function self:timefmt() go('timefmt') end
   -- MIASTO in two steps (owner 2026-12-17): the continent, then its countries' capitals (Warsaw first), 5 a page; names in the game's language
   function B.continents()
   local cn = screen('p_account_h', L.city, function() again = 0 self:account() end)

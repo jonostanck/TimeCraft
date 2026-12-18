@@ -196,7 +196,8 @@ function M.look(s)
     armor[slot] = id and C.armor[id].tier or 0
   end
   return { biome = s.world or 'plains', armor = armor, pet = s.pet, emeralds = s.wallet, place = s.place,
-    sleep = s.parent and s.parent.quiet and s.parent.sleep or false } -- (false, not nil: it clears the face's hours)
+    sleep = s.parent and s.parent.quiet and s.parent.sleep or false, -- (false, not nil: it clears the face's hours)
+    hfmt = s.parent and s.parent.hfmt or false }
 end
 
 --- The tool the hero carries for a kind (nil when none is carried).
