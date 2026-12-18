@@ -386,7 +386,7 @@ function M.new(ctx)
   end)
   return ac, function()
     city = state.place
-    local c, pl = city_of(city or loc.place)
+    local c, pl = city_of(city or Clock.guess(Places, P.std_zone(), loc.place))
     if pl then acCity.sub:set(place_name(pl)) cont = c end
     reset.sub:set(again > 0 and string.format(L.again, 3 - again) or '')
     again = again % 3
@@ -421,7 +421,7 @@ function M.new(ctx)
   end
   local cpg = K.pager(cs, 384, function(pg) cityPage = pg self:cities() end)
   return cs, function()
-    local cur, l = state.place or loc.place, list()
+    local cur, l = state.place or Clock.guess(Places, P.std_zone(), loc.place), list()
     title:set(Places[cont][loc.id == 'en' and 3 or 2])
     if not cityPage then -- the chosen city's page, else the first
       cityPage = 1

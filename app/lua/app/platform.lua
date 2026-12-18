@@ -218,6 +218,20 @@ function P.subscribe(parent, names, fn)
   return true
 end
 
+--- The band's UTC offset in hours at time t, summer time included: os.date('%z') ("+0100"), verified
+--- on the band 2026-12-17 (docs/research/band10-platform.md). nil where it is not given.
+function P.zone(t)
+  local ok, z = pcall(os.date, '%z', t)
+  local sg, h, m = (ok and type(z) == 'string' and z or ''):match('^([+-])(%d%d)(%d%d)$')
+  if sg then return (sg == '-' and -1 or 1) * (tonumber(h) + tonumber(m) / 60) end
+end
+--- Its standard offset (no summer time): the smaller of mid-January's and mid-July's
+function P.std_zone()
+  local y = P.year()
+  local a, b = P.zone(os.time({ year = y, month = 1, day = 15, hour = 12 })), P.zone(os.time({ year = y, month = 7, day = 15, hour = 12 }))
+  return a and b and math.min(a, b)
+end
+
 function P.year()
   local ok, t = pcall(os.date, '*t')
   return ok and t.year or 2026

@@ -92,7 +92,9 @@ Quotes are the owner's words (Polish), with the date.
   PIN, ZACZNIJ OD NOWA, no IMIĘ row; counters up to 7 digits on the name line; "ZBROJA I NARZĘDZIA" (12-17).
 - **Cities:** 222 places on 6 continents: each capital, one city per time zone in multi-zone countries,
   Kosovo and Taiwan included, Poland = Warsaw only in every language (12-17). The clock uses the band's own
-  time zone; the city gives only the position for sunrise and sunset; the temporary "TZ …" line on KONTO was
+  time zone; the city gives only the position for sunrise and sunset; done 12-18: the sun's hours use the
+  band's zone (summer time included, no per-city rules); no city picked: the first in the list with the band's
+  standard zone (UTC+1: Warsaw); the temporary "TZ …" line on KONTO was
   removed on 12-18 (its band result is in docs/research/band10-platform.md).
 - **Item names:** in Polish "zbroja" (chestplate) and "spodnie" (leggings), so every name fits a workshop row
   in the normal font (12-17).

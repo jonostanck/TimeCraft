@@ -8,20 +8,26 @@ local function eq(a, b, msg) assert(a == b, (msg or '') .. ': expected ' .. tost
 -- real sunrise and sunset (NOAA equations; checked against timeanddate.com, within ~5 minutes)
 local P = {}
 for _, c in ipairs(require('app.content.places')) do for _, p in ipairs(c[4]) do P[p[1]] = p end end
-P.sydney = { 'sydney', '', '', -33.87, 151.21, 10, 'south' } -- (the formula's reference cities; the picker has capitals)
-P.new_york = { 'new_york', '', '', 40.71, -74.01, -5, 'us' }
+P.sydney = { 'sydney', '', '', -33.87, 151.21, 10 } -- (the formula's reference cities; the picker has capitals)
+P.new_york = { 'new_york', '', '', 40.71, -74.01, -5 }
 local function near(v, h, m, what) assert(math.abs(v - (h + m / 60)) < 6 / 60, what .. ': ' .. v) end
 local rise, set = clock.sun(2026, 12, 11, P.warsaw)
 near(rise, 7, 35, 'Warsaw sunrise 11 Dec') near(set, 15, 23, 'Warsaw sunset 11 Dec')
-rise, set = clock.sun(2026, 6, 21, P.warsaw)
+rise, set = clock.sun(2026, 6, 21, P.warsaw, 2) -- (the band's zone in summer)
 near(rise, 4, 14, 'Warsaw sunrise 21 Jun (summer time)') near(set, 21, 1, 'Warsaw sunset 21 Jun')
 rise, set = clock.sun(2026, 6, 21, P.sydney)
 near(rise, 7, 0, 'Sydney sunrise 21 Jun (its winter)') near(set, 16, 54, 'Sydney sunset 21 Jun')
-rise, set = clock.sun(2026, 12, 21, P.sydney)
+rise, set = clock.sun(2026, 12, 21, P.sydney, 11)
 near(rise, 5, 41, 'Sydney sunrise 21 Dec (summer time)') near(set, 20, 5, 'Sydney sunset 21 Dec')
-rise, set = clock.sun(2026, 7, 1, P.new_york)
+rise, set = clock.sun(2026, 7, 1, P.new_york, -4)
 near(rise, 5, 29, 'New York sunrise 1 Jul') near(set, 20, 31, 'New York sunset 1 Jul')
-local north = { 'x', '', '', 78.2, 15.6, 1, 'eu' } -- Svalbard
+local north = { 'x', '', '', 78.2, 15.6, 1 } -- Svalbard
+-- no city picked: the first in the band's standard zone (owner 2026-12-18)
+local places = require('app.content.places')
+eq(clock.guess(places, 1, 'london'), 'warsaw', 'UTC+1: Warsaw') eq(clock.guess(places, 5.5, 'x'), 'colombo', 'UTC+5:30: the first in the list')
+eq(clock.guess(places, nil, 'london'), 'london', 'zone unknown: the language default')
+-- the band in London, the city Warsaw: Warsaw's sun in London's hours
+rise = clock.sun(2026, 12, 11, P.warsaw, 0) near(rise, 6, 35, 'Warsaw sunrise in UTC')
 rise, set = clock.sun(2026, 6, 21, north) eq(rise, 0) eq(set, 24, 'midnight sun')
 rise, set = clock.sun(2026, 12, 21, north) eq(rise, 12) eq(set, 12, 'polar night')
 eq(clock.night_level(12, 0, 0, 24), 0, 'midnight sun: always day') eq(clock.night_level(12, 0, 12, 12), 1, 'polar night')

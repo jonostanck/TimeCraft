@@ -6,7 +6,8 @@
 -- A tap on the lower scene opens the game. Layout: app/lua/app/content/layout_classic.lua.
 local clock = require('app.domain.clock')
 local Places = {}
-for _, c in ipairs(require('app.content.places')) do for _, p in ipairs(c[4]) do Places[p[1]] = p end end
+Places.list = require('app.content.places')
+for _, c in ipairs(Places.list) do for _, p in ipairs(c[4]) do Places[p[1]] = p end end
 local appearance = require('app.domain.appearance')
 local Figure = require('app.ui.hero_figure')
 local SPARKLE = { 0, 1, 0, 2 } -- sun frame per step of its sparkle (the ring of dots)
@@ -326,10 +327,11 @@ function M.new(P, L, assets, text, loc, opts)
     if t.hour and t.min then
       local digits = { clock.digits(t.hour, t.min) }
       for i, img in ipairs(self.digits) do P.move(img, -digits[i] * DW) end
-      local place = Places[self.look.place or loc.place] or Places[loc.place]
-      local day = string.format('%s %s %s %s', t.year, t.month, t.day, place[1])
-      if self.sunDay ~= day then -- the real sunrise and sunset, once a day
-        self.sunDay, self.rise, self.set = day, clock.sun(t.year or P.year(), t.month or 6, t.day or 15, place)
+      local place = Places[self.look.place or clock.guess(Places.list, P.std_zone(), loc.place)] or Places[loc.place]
+      local zone = P.zone(P.now())
+      local day = string.format('%s %s %s %s %s', t.year, t.month, t.day, place[1], zone)
+      if self.sunDay ~= day then -- the real sunrise and sunset, once a day (and when the zone changes)
+        self.sunDay, self.rise, self.set = day, clock.sun(t.year or P.year(), t.month or 6, t.day or 15, place, zone)
       end
       local sl = self.look.sleep
       if sl then self.sleepNow = clock.within(t.hour * 60 + t.min, sl[1], sl[2]) else self.sleepNow = nil end

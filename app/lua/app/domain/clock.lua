@@ -2,27 +2,11 @@
 -- No LVGL, no device access: tested on the host with lua5.4.
 local M = {}
 
--- Summer time rules: first and last day (month, which Sunday: 1 = first, -1 = last; day counts from it)
-local DST = { eu = { 3, -1, 10, -1 }, us = { 3, 2, 11, 1 }, south = { 10, 1, 4, 1 } }
-
-local function sunday(year, month, n) -- the day of the n-th (-1: last) Sunday of a month
-  local last = ({ 31, (year % 4 == 0 and (year % 100 ~= 0 or year % 400 == 0)) and 29 or 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 })[month]
-  if n > 0 then return (8 - M.weekday(year, month, 1)) % 7 + 1 + 7 * (n - 1) end
-  return last - (M.weekday(year, month, last) - 1)
-end
-
-local function summer(rule, year, month, day)
-  local r = DST[rule]
-  if not r then return false end
-  local now, a, b = month * 100 + day, r[1] * 100 + sunday(year, r[1], r[2]), r[3] * 100 + sunday(year, r[3], r[4])
-  if a < b then return now >= a and now < b end
-  return now >= a or now < b -- southern summer runs over the new year
-end
-
 --- Real local sunrise and sunset (decimal hours) for a date and a place from content/places
---- ({ id, pl, en, lat, lon, utc offset, summer rule }), by the NOAA solar equations: no internet.
---- Midnight sun: 0, 24; polar night: 12, 12.
-function M.sun(year, month, day, place)
+--- ({ id, pl, en, lat, lon, standard utc offset }), by the NOAA solar equations: no internet. zone: the
+--- band's UTC offset that day in hours, summer time included (owner 2026-12-17: the clock is the band's;
+--- the city gives only where); without it the place's standard offset. Midnight sun: 0, 24; polar night: 12, 12.
+function M.sun(year, month, day, place, zone)
   local doy = day + ({ 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334 })[month]
   local g = 2 * math.pi / 365 * (doy - 1)
   local decl = 0.006918 - 0.399912 * math.cos(g) + 0.070257 * math.sin(g) - 0.006758 * math.cos(2 * g)
@@ -34,9 +18,16 @@ function M.sun(year, month, day, place)
   if c >= 1 then return 12, 12 end
   if c <= -1 then return 0, 24 end
   local ha = math.deg(math.acos(c))
-  local zone = place[6] + (summer(place[7], year, month, day) and 1 or 0)
+  zone = zone or place[6]
   local noon = (720 - 4 * place[5] - eqt) / 60 + zone
   return noon - ha / 15, noon + ha / 15
+end
+
+--- The city for the sun when the parent picked none (owner 2026-12-18): the first in the list (content/
+--- places: Warsaw first) whose standard offset is the band's (std); none known: the id given
+function M.guess(places, std, id)
+  for _, c in ipairs(places) do for _, p in ipairs(c[4]) do if p[6] == std then return p[1] end end end
+  return id
 end
 
 --- Is minute m of the day (0-1439) in the span from a to b (minutes; it may cross midnight)?
