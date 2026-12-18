@@ -34,7 +34,8 @@ fi
 if [ "$ASSET_FORMAT" = png ] && [ "$PREVIEW_MODE" = small ]; then
   NAME=TimeCraft_PNG_Compact; ID=726310998; TITLE='TC PNG COMPACT'
 fi
-echo "return { image_extension = '.$ASSET_FORMAT', save_prefix = '$SAVE_PREFIX' }" > "$GEN/build_variant.lua"
+MEMLOG=${TC_MEMLOG:+true} # memory test build: free memory on every screen (app/lua/app/ui/memlog.lua)
+echo "return { image_extension = '.$ASSET_FORMAT', save_prefix = '$SAVE_PREFIX', memlog = ${MEMLOG:-false} }" > "$GEN/build_variant.lua"
 cp app/placeholders/swing.lua "$GEN/"
 python3 -I tools/placeholders.py app/placeholders/assets.lua "$PNG"
 # date: only the characters it can show (the PL and EN short weekday and month names, digits, ", ")
@@ -101,7 +102,7 @@ lua5.4 tools/bundle.lua $OUT/main.lua app/lua/main.lua \
   app.ui.pixeltext=$M/ui/pixeltext.lua app.ui.watchface=$M/ui/watchface.lua \
   app.content.mine_blocks=$M/content/mine_blocks.lua app.domain.mine=$M/domain/mine.lua app.domain.gate=$M/domain/gate.lua \
   app.domain.save=$M/domain/save.lua app.domain.game=$M/domain/game.lua app.domain.workshop=$M/domain/workshop.lua app.ui.widgets=$M/ui/widgets.lua app.ui.workshop=$M/ui/workshop.lua \
-  app.ui.hero=$M/ui/hero.lua app.ui.hero_figure=$M/ui/hero_figure.lua app.ui.worlds=$M/ui/worlds.lua app.ui.parent=$M/ui/parent.lua app.domain.parent=$M/domain/parent.lua app.ui.game=$M/ui/game.lua
+  app.ui.hero=$M/ui/hero.lua app.ui.hero_figure=$M/ui/hero_figure.lua app.ui.worlds=$M/ui/worlds.lua app.ui.parent=$M/ui/parent.lua app.domain.parent=$M/domain/parent.lua app.ui.game=$M/ui/game.lua ${MEMLOG:+app.ui.memlog=$M/ui/memlog.lua}
 # the package carries only what it must (ADR 0008): comments and indentation out of the bundle
 # (tests, renders and the simulator run this stripped bundle), and no image the code never names
 python3 -I tools/strip_lua.py $OUT/main.lua
