@@ -8,7 +8,7 @@ local M = {}
 
 local Z = 2 -- the package's art pixel on screen
 local RAIL_Y = 300 -- the rails' top (board pl:cart)
-local MOBS = { 'zombie', 'skeleton', 'creepy', 'szroniak', 'utopek' } -- (22 x 26 frames)
+local MOBS = { 'zombie', 'creepy', 'szroniak', 'utopek' } -- (22 x 26 frames; the skeleton: the archer)
 
 function M.new(ctx, back)
   local K, P, state, game = ctx.K, ctx.P, ctx.state, ctx.game
@@ -56,7 +56,8 @@ function M.new(ctx, back)
     o.cstage = K.label(scr, 200, 143, '', 'right', F18G) -- (the stage, owner 2026-12-18)
     o.rails = {}
     for i = 1, 6 do
-      local c = { rail = zimg(scr, 0, RAIL_Y, 'a_rail'), post = zimg(scr, 0, RAIL_Y + 14, 'a_support') }
+      local c = { post = zimg(scr, 0, RAIL_Y + 14, 'a_support'), post2 = zimg(scr, 0, RAIL_Y + 14, 'a_support'),
+        rail = zimg(scr, 0, RAIL_Y, 'a_rail'), up = zimg(scr, 0, RAIL_Y, 'a_rail_up'), down = zimg(scr, 0, RAIL_Y, 'a_rail_down') }
       o.rails[i] = c
     end
     o.gold = {}
@@ -64,7 +65,13 @@ function M.new(ctx, back)
     o.beam = P.box(scr, 0, 158, 84, 88)
     zimg(o.beam, 36, 0, 'a_support')
     zimg(o.beam, 0, 72, 'a_beam')
-    o.mob_clip, o.mob = cut(scr, 0, RAIL_Y - 52, 'a_mob_zombie', 22, 26, 0)
+    o.mobs, o.shots, o.look = {}, {}, setmetatable({}, { __mode = 'k' }) -- (up to three mobs, three arrows)
+    for i = 1, 3 do
+      local m = {}
+      m.clip, m.img = cut(scr, 0, RAIL_Y - 52, 'a_mob_zombie', 22, 26, 0)
+      o.mobs[i] = m
+      o.shots[i] = zimg(scr, 0, 0, 'a_arrow_shot')
+    end
     o.cart_clip, o.cart = cut(scr, 17, 236, 'a_cart_actions', 44, 32, 0)
     button(14, 372, true, 'a_arrow', 0, L.jump, function() s.inp = 'jump' end)
     button(78, 372, true, 'a_arrow', 2, L.duck, function() s.inp = 'duck' end)
@@ -80,34 +87,51 @@ function M.new(ctx, back)
     o.gems:set(tostring(all // 10))
     if ev.coin and all % 10 == 0 then s.blink = 12 end -- ten coins: an emerald (it blinks)
     if s.blink then s.blink = s.blink - 1 P.visible(o.gem, s.blink % 4 < 2) if s.blink <= 0 then s.blink = nil end end
+    -- the rails: flat, up, down, each tile at its height; posts under them (two on a hill)
     local c0 = sx // Arcade.CELL
     for i, c in ipairs(o.rails) do
       local k = c0 + i - 1
       local x = k * Arcade.CELL - sx
-      P.visible(c.rail, not s.gaps[k]) P.visible(c.post, not s.gaps[k] and k % 2 == 0)
-      P.move(c.rail, x, RAIL_Y) P.move(c.post, x + 13, RAIL_Y + 14)
+      local sl, l = s.slope[k], s.lvl[k] or 0
+      local top = RAIL_Y - (sl == -1 and l + 1 or l) * Arcade.RISE
+      local h = (sl and math.min(l, l - sl) or l) * Arcade.RISE
+      P.visible(c.rail, not s.gaps[k] and not sl) P.visible(c.up, sl == 1) P.visible(c.down, sl == -1)
+      P.visible(c.post, not s.gaps[k] and k % 2 == 0) P.visible(c.post2, not s.gaps[k] and k % 2 == 0 and h > 0)
+      P.move(sl == 1 and c.up or sl == -1 and c.down or c.rail, x, top)
+      P.move(c.post, x + 13, RAIL_Y + 14 - h) P.move(c.post2, x + 13, RAIL_Y + 14)
     end
     for i, img in ipairs(o.gold) do
       local g = s.gold[i]
       P.visible(img, g ~= nil and g.x - sx < W)
       if g then P.move(img, g.x - sx - 10, RAIL_Y - g.h - 10) end
     end
-    local beam, mob
-    for _, ob in ipairs(s.obs) do if ob.kind == 'beam' then beam = beam or ob else mob = mob or ob end end
+    local beam, foes = nil, {}
+    for _, ob in ipairs(s.obs) do
+      if ob.kind == 'beam' then beam = beam or ob elseif #foes < 3 then foes[#foes + 1] = ob end
+    end
     P.visible(o.beam, beam ~= nil and beam.x - sx < W)
     if beam then P.guard(function() o.beam:set({ x = beam.x - sx }) end) end
-    P.visible(o.mob_clip, mob ~= nil and mob.x - sx < W)
-    if mob then
-      if mob ~= s.mob_seen then s.mob_seen = mob P.src(o.mob, 'a_mob_' .. MOBS[s.r.int(1, #MOBS)]) end
-      P.guard(function() o.mob_clip:set({ x = mob.x - sx }) end)
-      P.move(o.mob, -((sx // 24) % 3) * 44, 0)
+    for i, m in ipairs(o.mobs) do
+      local ob = foes[i]
+      P.visible(m.clip, ob ~= nil and ob.x - sx < W)
+      if ob then
+        o.look[ob] = o.look[ob] or (ob.kind == 'shooter' and 'skeleton' or MOBS[(math.floor(ob.x) // 7) % #MOBS + 1])
+        P.src(m.img, 'a_mob_' .. o.look[ob])
+        P.guard(function() m.clip:set({ x = math.floor(ob.x) - sx, y = RAIL_Y - 52 - ob.g }) end)
+        P.move(m.img, -((sx // 24) % 3) * 44, 0)
+      end
+    end
+    for i, img in ipairs(o.shots) do
+      local a = s.shots[i]
+      P.visible(img, a ~= nil and a.x - sx < W)
+      if a then P.move(img, math.floor(a.x) - sx, RAIL_Y - math.floor(a.z) - 5) end
     end
     -- the frames: ride 0-1, duck 2-3 (down, under, up), the sword 4-6 (raised, swung, the cut)
     local t = s.act_t
     local f = s.act == 'duck' and (t > 9 and 2 or t > 3 and 3 or 2) or s.act == 'sword' and (t > 4 and 4 or t > 2 and 5 or 6)
       or s.y > 0 and 1 or (sx // 32) % 2
     P.move(o.cart, -f * 88, 0)
-    P.guard(function() o.cart_clip:set({ y = 236 - math.floor(s.y) }) end)
+    P.guard(function() o.cart_clip:set({ y = 236 - math.floor(s.z) }) end)
     P.opa(o.cart, s.hurt % 4 < 2 and 255 or 90) -- (hit: it flickers)
   end
 

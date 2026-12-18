@@ -23,23 +23,43 @@ function M.check(a)
 end
 
 -- ---- WAGONIK ----------------------------------------------------------------------------------------
--- three stages (owner 2026-12-18): from 100 m and from 250 m faster, the obstacles closer
+-- three stages (owner 2026-12-18): from 100 m and from 250 m faster, the obstacles closer, more mobs, hills
+-- (the rails up, along, down), and on the third the skeletons shoot arrows: duck, jump or cut them
 M.CART_STAGE_AT = { 0, 100 * 40, 250 * 40 }
+M.RISE = 24 -- a slope's rise over one rail tile
 local SPEED, SPACE = { 4, 5.5, 7 }, { { 260, 400 }, { 210, 330 }, { 170, 270 } }
+local KINDS = { { 'gap', 'gap', 'beam', 'mob', 'hill' }, { 'gap', 'beam', 'mob', 'mob', 'hill', 'hill' },
+  { 'gap', 'beam', 'mob', 'mob', 'shooter', 'shooter', 'hill', 'hill' } }
 function M.cart(seed)
-  return { r = rng(seed), stage = 1, x = 0, v = 4, y = 0, vy = 0, act = nil, act_t = 0, hearts = 3, hurt = 0, coins = 0,
-    mobs = 0, gaps = {}, obs = {}, gold = {}, next = 420 }
+  return { r = rng(seed), stage = 1, x = 0, v = 4, y = 0, z = 0, vy = 0, act = nil, act_t = 0, hearts = 3, hurt = 0,
+    coins = 0, mobs = 0, gaps = {}, obs = {}, gold = {}, shots = {}, lvl = {}, slope = {}, next = 420 }
+end
+
+--- the rails' height at x (0 flat; M.RISE on a hill)
+function M.ground(s, x)
+  local c = x // M.CELL
+  local sl, l = s.slope[c], s.lvl[c] or 0
+  if sl then return ((l - sl) + sl * (x % M.CELL) / M.CELL) * M.RISE end
+  return l * M.RISE
 end
 
 local function spawn(s)
   local r, at = s.r, s.next
-  local kind = r.pick({ 'gap', 'gap', 'beam', 'mob' })
+  local kind = r.pick(KINDS[s.stage])
+  local c = at // M.CELL
   if kind == 'gap' then
-    local c = at // M.CELL
     s.gaps[c] = true
     s.gold[#s.gold + 1] = { x = c * M.CELL + M.CELL // 2, h = 80 } -- (one coin an obstacle: high over a gap,
+  elseif kind == 'hill' then -- up, along 3-5 tiles (coins on it; from stage 2 a mob too), down
+    local n = r.int(3, 5)
+    s.slope[c], s.lvl[c] = 1, 1
+    for k = 1, n do s.lvl[c + k] = 1 end
+    s.slope[c + n + 1], s.lvl[c + n + 1] = -1, 0
+    for k = 1, 3 do s.gold[#s.gold + 1] = { x = (c + k) * M.CELL + 24, h = M.RISE + 18 } end
+    if s.stage >= 2 and n >= 4 then s.obs[#s.obs + 1] = { kind = 'mob', x = (c + n) * M.CELL, g = M.RISE } end
+    at = (c + n + 2) * M.CELL
   else -- low before a beam or a mob; about 3 emeralds a long ride)
-    s.obs[#s.obs + 1] = { kind = kind, x = at }
+    s.obs[#s.obs + 1] = { kind = kind, x = at, g = 0, t = 3 }
     s.gold[#s.gold + 1] = { x = at - 100, h = 18 }
   end
   local sp = SPACE[s.stage]
@@ -52,47 +72,68 @@ local function hit(s, ev)
   ev.hurt = true
 end
 
---- one frame; act: 'jump' | 'duck' | 'sword' | nil. Returns the frame's events { coin, hurt, mob }.
+--- one frame; act: 'jump' | 'duck' | 'sword' | nil. Returns the frame's events { coin, hurt, mob, shot }.
 function M.cart_step(s, act)
   local ev = {}
   if s.hearts <= 0 then return ev end
   if act == 'jump' and s.y == 0 then s.vy = 13
   elseif act == 'duck' or act == 'sword' then s.act, s.act_t = act, act == 'duck' and 12 or 6 end
-  s.x = s.x + s.v
   if s.stage < 3 and s.x >= M.CART_STAGE_AT[s.stage + 1] then s.stage = s.stage + 1 end
   s.v = math.min(SPEED[s.stage], s.v + 0.05) -- (the speed climbs to the stage's)
-  if s.y > 0 or s.vy > 0 then
+  s.x = s.x + s.v
+  local left, right = s.x + M.CART_X, s.x + M.CART_X + M.CART_W
+  local mid = left + M.CART_W // 2
+  -- on the rails the cart follows them, up and down; in the air it falls to them
+  local g = M.ground(s, mid)
+  if s.vy ~= 0 or s.z > g then
     s.vy = s.vy - 1.3
-    s.y = s.y + s.vy
-    if s.y <= 0 then s.y, s.vy = 0, 0 end
-  end
+    s.z = s.z + s.vy
+    if s.z <= g then s.z, s.vy = g, 0 end
+  else s.z = g end
+  s.y = s.z - g
   if s.act_t > 0 then s.act_t = s.act_t - 1 if s.act_t == 0 then s.act = nil end end
   if s.hurt > 0 then s.hurt = s.hurt - 1 end
-  local left, right = s.x + M.CART_X, s.x + M.CART_X + M.CART_W
   -- a gap under the wheels: a heart, and the cart rolls on over it
-  local c = (s.x + M.CART_X + M.CART_W // 2) // M.CELL
+  local c = mid // M.CELL
   if s.y == 0 and s.gaps[c] then s.gaps[c] = nil hit(s, ev) end
-  -- a beam over the cart's middle: ducked under or a heart; a mob: the sword before it, a jump over it
-  local mid = left + M.CART_W // 2
+  -- a beam over the cart's middle: ducked under or a heart; a mob: the sword before it, a jump over it;
+  -- a skeleton shoots as soon as it is in sight (130 px ahead), then every 2 s; the arrow is slow: time to act
   for i = #s.obs, 1, -1 do
     local o = s.obs[i]
     if o.kind == 'mob' then o.x = o.x - 1 end
-    if o.kind == 'mob' and s.act == 'sword' and o.x < right + 30 and o.x + 44 > left then
+    local foe = o.kind == 'mob' or o.kind == 'shooter'
+    if o.kind == 'shooter' and o.x - right < 130 and o.x > right + 20 then
+      o.t = o.t - 1
+      if o.t <= 0 then o.t = 30 s.shots[#s.shots + 1] = { x = o.x, z = o.g + 26 } ev.shot = true end
+    end
+    if foe and s.act == 'sword' and o.x < right + 30 and o.x + 44 > left then
       table.remove(s.obs, i) s.mobs = s.mobs + 1 ev.mob = true
     elseif o.kind == 'beam' and not o.passed and o.x <= mid then
       o.passed = true
       if s.act ~= 'duck' then hit(s, ev) end
-    elseif o.kind == 'mob' and not o.passed and o.x < right - 8 and o.x + 44 > left + 8 and s.y <= 40 then
+    elseif foe and not o.passed and o.x < right - 8 and o.x + 44 > left + 8 and s.z - o.g <= 40 then
       o.passed = true hit(s, ev)
     elseif o.x + 84 < s.x then table.remove(s.obs, i) end
   end
+  -- the arrows fly at the cart's height: under them ducked, over them jumped, the sword breaks them
+  for i = #s.shots, 1, -1 do
+    local a = s.shots[i]
+    a.x = a.x - 2
+    if s.act == 'sword' and a.x < right + 30 and a.x > left then table.remove(s.shots, i) ev.mob = true
+    elseif a.x < right - 4 and a.x + 24 > left then
+      local top = s.z + (s.act == 'duck' and 14 or 40)
+      if a.z > s.z and a.z < top then hit(s, ev) end
+      table.remove(s.shots, i)
+    elseif a.x + 24 < s.x then table.remove(s.shots, i) end
+  end
   for i = #s.gold, 1, -1 do
-    local g = s.gold[i]
-    if g.x + 10 > left and g.x - 10 < right and g.h > s.y - 10 and g.h < s.y + 60 then
+    local gd = s.gold[i]
+    if gd.x + 10 > left and gd.x - 10 < right and gd.h > s.z - 10 and gd.h < s.z + 60 then
       table.remove(s.gold, i) s.coins = s.coins + 1 ev.coin = true
-    elseif g.x + 10 < s.x then table.remove(s.gold, i) end
+    elseif gd.x + 10 < s.x then table.remove(s.gold, i) end
   end
   for k in pairs(s.gaps) do if (k + 1) * M.CELL < s.x then s.gaps[k] = nil end end
+  for k in pairs(s.lvl) do if (k + 1) * M.CELL < s.x then s.lvl[k], s.slope[k] = nil, nil end end
   if s.x + 212 + M.CELL > s.next then spawn(s) end
   return ev
 end

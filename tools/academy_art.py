@@ -77,7 +77,7 @@ for d, names in {
              'scale_base', 'scale_beam', 'scale_pan', 'weight_18', 'weight_22'],
     'memory': ['card_back', 'card_empty'],
     'logic': ['flag'],
-    'arcade': ['beam', 'cave_ceiling', 'cave_depth_tile', 'cave_floor', 'crystal', 'crystal_green', 'crystal_red', 'fulcrum', 'gap_marker',
+    'arcade': ['beam', 'cave_ceiling', 'cave_depth_tile', 'cave_floor', 'arrow_shot', 'rail_up', 'rail_down', 'crystal', 'crystal_green', 'crystal_red', 'fulcrum', 'gap_marker',
                'plank', 'rail', 'ramp', 'support'],
     'animation': ['card_flip', 'cart_actions', 'lantern', 'spark', 'walk_down', 'walk_left', 'walk_right', 'walk_up'],
 }.items():

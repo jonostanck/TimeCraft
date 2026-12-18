@@ -191,12 +191,14 @@ do
       for k in pairs(s.gaps) do local d = k * Arcade.CELL - mid if d > 0 and d <= s.v * 3 then act = 'jump' end end
       for _, o in ipairs(s.obs) do
         if o.kind == 'beam' and o.x - mid > 0 and o.x - mid <= s.v * 4 then act = 'duck' end
-        if o.kind == 'mob' and o.x - right > 0 and o.x - right < 24 then act = 'sword' end
+        if (o.kind == 'mob' or o.kind == 'shooter') and o.x - right > 0 and o.x - right < 24 then act = 'sword' end
       end
+      for _, a in ipairs(s.shots) do if a.x - right > 0 and a.x - right < 6 + (2 + s.v) * 3 then act = act or 'duck' end end
       Arcade.cart_step(s, act)
     end
     assert(s.hearts == 3, 'cart autopilot lost a heart, seed ' .. seed)
     assert(s.coins > 15 and s.mobs > 0 and Arcade.metres(s) > 300, 'cart ride too short, seed ' .. seed)
+    assert(s.stage == 3, 'the ride never reached the third stage, seed ' .. seed)
     local t = Arcade.cart(seed)
     for _ = 1, 5000 do Arcade.cart_step(t) end
     assert(t.hearts == 0, 'an idle cart keeps its hearts')
