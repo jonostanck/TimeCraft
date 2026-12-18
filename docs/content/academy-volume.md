@@ -332,3 +332,11 @@ banks ride inside the bundle as lazily-called modules (the simulator has no `io`
   levels, never lock: 4–5 → levels 1–2 without reading, 6 → 1–3, 7–8 → 1–5, 9–10 → all.
 - **Items, animals and armour package** ordered from GPT the same day (`art/prompts/gpt_items_package.md`):
   until it arrives the Academy shows lexicon pictures where it needs game things.
+
+## 11. Final art order (owner 2026-12-18)
+
+The v6 boards stay the design. They were composed from GPT's concept drawings at non-integer scales; the delivered
+sprites (lexicon 22 px, shapes, clues, mobs) are simplified and look worse in the game. The final order
+(`art/prompts/gpt_academy_final.md`): every picture once at 24 x 24 art px with the boards' concept-art detail,
+shown x4 (96 px) as the board's big picture and x2 in answers; integer zoom only; proof = every board recomposed
+from the delivered files beside the accepted one. The code moves to 24 px pictures and the x4 big picture on import.
