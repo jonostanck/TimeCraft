@@ -87,6 +87,16 @@ See [LINKS.md](../LINKS.md) for sources.
   Academy's pictures in small strips (lexicon ten a strip, the clock hands an hour a strip: no strip over ~100 KB
   decoded), the Academy built lazily, and the world's scene deleted while the game's screens cover the face
   (`face:unload`, rebuilt by `set_look` on the way back).
+- **Other Band 10 projects (read 2026-12-18).** RedBand-GB (a Game Boy emulator face) reports from firmware 3.1.33:
+  LVGL 9.1 decodes images into **its own 6 MB image-cache heap** (LRU, keyed by source), separate from the system
+  heap; the face's Lua has no limit of its own and shares the user heap (`Umem` in `/proc/meminfo`, readable); a
+  hardware watchdog restarts the band if the system stops responding; they keep the UI thread under 80 % busy and
+  keep 4 MB free; precompiled Lua **5.4.0** bytecode (`luaL_loadfilex` mode "bt") loads ~10x faster with ~20 % less
+  memory; a black box line every 10 s in `/data` says after a crash whether it was memory or the CPU.
+  luavgl issues #90-#93 (fixed upstream 2026-10, the band's copy unknown): a `Timer` with `repeat_count`, an `Anim`
+  without `exec_cb` and `get_parent()` on a screen crash the process; TimeCraft uses none of them.
+  TimeCraft's black box: `timecraft_box.txt` in `/data` (where, free KB, largest block, Lua KB), its last lines on
+  the face for 20 s after a start.
 - Unverified: whether the `os.time()` wall clock stays correct after a reboot before the phone syncs. GameGate never shortens a break when the clock goes backwards.
 
 

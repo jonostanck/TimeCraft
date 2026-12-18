@@ -55,6 +55,7 @@ function M.new(ctx)
   -- the screens' builders: B[name]() -> screen, paint(...)
   local B, cur, scr, paint = {}, nil, nil, nil
   local function go(name, ...)
+    P.note('rodzic ' .. name)
     if cur ~= name then
       if scr then game:drop(scr) end
       cur = name

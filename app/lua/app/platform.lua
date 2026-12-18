@@ -238,6 +238,48 @@ function P.compass_read(s)
 end
 P.compass_close = P.tilt_close
 
+--- The black box (owner 2026-12-18: band restarts in the Academy). Free memory from NuttX /proc/meminfo: the
+--- watchface's Lua shares the user heap "Umem" (as RedBand-GB reads it: a header row naming the columns, then a
+--- row a heap); KB free and the largest free block, or nil.
+function P.meminfo()
+  local txt = P.read_file('/proc/meminfo')
+  if not txt then return nil end
+  local head, best
+  for line in txt:gmatch('[^\n]+') do
+    local words = {}
+    for w in line:gmatch('%S+') do words[#words + 1] = w end
+    if not head and line:find('free') and not line:find('%d') then head = words
+    elseif head then
+      local nums, name = {}, nil
+      for _, w in ipairs(words) do local n = tonumber(w) if n then nums[#nums + 1] = n else name = w:gsub(':', '') end end
+      if #nums >= 3 then
+        local row = { name = name }
+        for i, h in ipairs(head) do row[h] = nums[i] end
+        if row.free and (name == 'Umem' or (not best and name ~= 'Kmem')) then best = row end
+      end
+    end
+  end
+  if not best then return nil end
+  return best.free // 1024, (best.maxfree or best.largest or best.free) // 1024
+end
+--- P.note(where): a line (time, where, W free KB, N largest free block KB, L Lua heap KB) into a small file in
+--- /data, the last six kept, so the line before a restart survives it; P.note() adds one where it is
+P.where = 'TARCZA'
+P.BOX = P.SAVE_DIR .. 'timecraft_box.txt'
+local box = {}
+function P.note(where)
+  if where then
+    where = where:upper()
+    if where == P.where then return end
+    P.where = where
+  end
+  local free, big = P.meminfo()
+  local ok, lua = pcall(collectgarbage, 'count')
+  box[#box + 1] = string.format('%s %s W%s N%s L%d', os.date('%H:%M:%S'), P.where, free or '?', big or '?', ok and math.floor(lua) or 0)
+  if #box > 6 then table.remove(box, 1) end
+  pcall(function() local f = io.open(P.BOX, 'wb') if f then f:write(table.concat(box, '\n')) f:close() end end)
+end
+
 --- Subscribe to dataman sources; fn(name, value) with the x256 scaling removed.
 --- Falls back to os.date for time/date when dataman is missing (desktop runs).
 function P.subscribe(parent, names, fn)

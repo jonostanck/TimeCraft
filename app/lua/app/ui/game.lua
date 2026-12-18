@@ -334,6 +334,7 @@ function M.new(P, assets, text, big, loc, opts)
   end
 
   function self:show_hub()
+    P.note('menu')
     local lv, page = Game.level(state.xp), self.hubPage
     P.visible(self.locked.box, false)
     self.hubPager.set(page, (#Rules.menu + 5) // 6)
@@ -601,6 +602,7 @@ function M.new(P, assets, text, big, loc, opts)
 
   --- back to the face: the panel slides down out of view (now: at once, e.g. the screen went off)
   function self:hide(now)
+    P.note('tarcza')
     P.pause(self.fx)
     if now then K.show(nil) else K.slide(true, function() K.show(nil) end) end
     self.current = nil
@@ -640,6 +642,7 @@ function M.new(P, assets, text, big, loc, opts)
   self.fx = P.timer(66, function()
     self.tick = self.tick + 1
     local k = self.tick
+    if k % 150 == 0 then P.note() end -- (the black box: every 10 s in the game)
     drop_now()
     for n = #self.flashes, 1, -1 do
       local f = self.flashes[n]

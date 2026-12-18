@@ -8,6 +8,7 @@ local loc = require('app.content.locale_pl')
 local Text = require('app.ui.pixeltext')
 local Face = require('app.ui.watchface')
 local GameUI = require('app.ui.game')
+local lastRun = P.read_file(P.BOX) -- (the black box: the previous run's lines, before this run writes its own)
 
 local text = Text.new(P, font, 'font', 1) -- letters 1 px apart everywhere: easier to read (owner 2026-12-18)
 local layout = require('app.content.layout')
@@ -61,7 +62,30 @@ if not subscribed then
   face:update({ hour = t.hour, min = t.min, day = t.day, month = t.month, year = t.year, steps = 0, batt = 100 })
 end
 
-anim = P.timer(66, function() face:step() end)
+-- the black box (owner 2026-12-18: band restarts): the previous run's last two lines on the face for 20 s, each
+-- in two rows (the time and where; the memory)
+local boxFrames
+if lastRun and lastRun ~= '' then
+  local rows = {}
+  for l in lastRun:gmatch('[^\n]+') do rows[#rows + 1] = l end
+  local b = P.box(face.root, 4, 104, 204, 86, 0x000000, 85, 6)
+  for i = 1, 2 do
+    local l = rows[#rows - 2 + i]
+    if l then
+      local where, mem = l:match('^(.-) (W.*)$')
+      for j, t in ipairs({ where or l, mem or '' }) do text:text(b, 4, 4 + ((i - 1) * 2 + j - 1) * 20, t, 'left', 196):set(t) end
+    end
+  end
+  boxFrames = { b = b, n = 300 }
+end
+P.note()
+anim = P.timer(66, function()
+  face:step()
+  if boxFrames then
+    boxFrames.n = boxFrames.n - 1
+    if boxFrames.n <= 0 then P.visible(boxFrames.b, false) boxFrames = nil end
+  end
+end)
 
 pageOnPause = function() game:suspend() P.pause(anim) face:tilt_off() end
 pageOnResume = function() face:tilt_on() P.resume(anim) end

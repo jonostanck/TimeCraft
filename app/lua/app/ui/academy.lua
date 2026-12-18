@@ -103,6 +103,7 @@ function M.new(ctx)
 
   -- ---- the screen ---------------------------------------------------------------------------------
   local scr, parts
+  local ticker
   local function build()
     scr = K.screen()
     local o = {}
@@ -180,8 +181,10 @@ function M.new(ctx)
     P.on(go, 'clicked', function() self:levels_of(self.game) end)
     K.plaque(scr, 440, ctx.loc.back, function() self:back() end)
     o.window = K.locked(scr, ctx.loc) -- last: over everything (a padlock always says why)
-    o.timer = P.timer(100, function() self:tick() end)
-    P.pause(o.timer)
+    -- one timer for good (a new one each opening stayed behind: LVGL keeps a timer until it is deleted)
+    ticker = ticker or P.timer(100, function() if scr then self:tick() end end)
+    P.pause(ticker)
+    o.timer = ticker
   end
 
   -- a task's parts: made on the first task, not on entering the Academy (owner 2026-12-18: entering took
@@ -430,6 +433,7 @@ function M.new(ctx)
 
   -- ---- a round --------------------------------------------------------------------------------------
   function self:start(lv)
+    P.note(self.game .. " " .. lv)
     if game:debounced() then return end
     if not Academy.open(state.academy, self.game, lv) then -- a padlock always says why
       local good = state.academy.good[self.game .. (lv - 1)] or 0
@@ -1067,6 +1071,7 @@ function M.new(ctx)
   end
 
   function self:open()
+    P.note('akademia')
     if not scr then build() end
     self.mode, self.task = 'list', nil
     P.resume(parts.timer)

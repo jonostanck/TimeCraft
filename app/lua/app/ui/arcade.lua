@@ -266,6 +266,7 @@ function M.new(ctx, back)
   end
 
   function self:start()
+    P.note(self.g)
     local seed = state.arcade.seed or 1
     state.arcade.seed = seed % 999983 + 7919
     s = self.g == 'cart' and Arcade.cart(seed) or self.g == 'balance' and Arcade.balance(seed) or Arcade.compass(seed)
