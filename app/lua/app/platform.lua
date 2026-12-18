@@ -209,6 +209,35 @@ function P.tilt_close(s)
   if s then s.dead = true end
 end
 
+--- The band's own compass (owner 2026-12-18: the KOMPAS game is the real directions, not a tilt): the uORB
+--- device MB10-SensorTest reads as "Compass", the heading in degrees as the second float after the 8-byte
+--- timestamp. UNVERIFIED on the owner's band; read like the accelerometer (a file from a timer). The browser
+--- simulator sets SIM_HEADING (function returning degrees).
+local COMPASS = '/dev/uorb/algo_compass0'
+function P.compass_open()
+  local sim = rawget(_G, 'SIM_HEADING')
+  if type(sim) == 'function' then return { sim = sim } end
+  local ok, f = pcall(function() return io.open(COMPASS, 'rb') end)
+  if not ok or not f then return nil end
+  return { f = f, bad = 0 }
+end
+--- The heading 0..360 (0 north, 90 east) or nil
+function P.compass_read(s)
+  if not s or s.dead then return nil end
+  if s.sim then local ok, d = pcall(s.sim) return ok and tonumber(d) or nil end
+  local ok, data = pcall(s.f.read, s.f, 'a')
+  if not ok then
+    s.bad = s.bad + 1
+    if s.bad >= 3 then s.dead = true pcall(s.f.close, s.f) end
+    return nil
+  end
+  if not data or #data < 16 then return nil end
+  local ok2, d = pcall(string.unpack, '<f', data, 13)
+  if not ok2 or d ~= d or d < 0 or d > 360 then return nil end
+  return d
+end
+P.compass_close = P.tilt_close
+
 --- Subscribe to dataman sources; fn(name, value) with the x256 scaling removed.
 --- Falls back to os.date for time/date when dataman is missing (desktop runs).
 function P.subscribe(parent, names, fn)

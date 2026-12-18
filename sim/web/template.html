@@ -40,6 +40,8 @@
   <label>Przechylenie ręki: <span class="val" id="tiltVal"></span></label>
   <input type="range" id="tilt" min="-60" max="60" step="1" value="0">
   <div class="note">Jak na opasce: tarcza reaguje na zmianę przechylenia, a nieruchoma ręka po kilku sekundach wraca na środek.</div>
+  <label>Kierunek (kompas): <span class="val" id="headVal"></span></label>
+  <input type="range" id="head" min="0" max="359" step="1" value="0">
   <label>Świat (biom)</label>
   <select id="biome"><option value="plains" selected>równiny</option><option value="snow">śnieżna tajga</option><option value="jungle">dżungla</option><option value="desert">pustynia</option><option value="ocean">ocean</option><option value="cherry">wiśniowy gaj</option><option value="never">ognista jaskinia</option><option value="endless">gwiezdne wyspy</option><option value="mine">kopalnia</option><option value="lush">bujna jaskinia</option><option value="forest">las</option></select>
   <label>Powiększenie</label>
@@ -154,6 +156,8 @@ function syncControls() {
   $('tiltVal').textContent = (deg > 0 ? 'w prawo ' : deg < 0 ? 'w lewo ' : '') + Math.abs(deg) + '°';
   // right side down = negative x (as on MB10-SensorTest); the face uses only sideways tilt
   call('SIM_set_tilt', -9.81 * Math.sin(deg * Math.PI / 180), 0);
+  $('headVal').textContent = $('head').value + '°';
+  call('SIM_set_heading', +$('head').value);
 }
 
 function pos(ev) {
@@ -162,7 +166,7 @@ function pos(ev) {
 }
 canvas.addEventListener('pointerdown', ev => { if (screenOn) call('SIM_down', ...pos(ev)); });
 canvas.addEventListener('pointerup', ev => { if (screenOn) call('SIM_up', ...pos(ev)); });
-for (const id of ['time', 'steps', 'batt', 'charge', 'realtime', 'tilt']) $(id).addEventListener('input', syncControls);
+for (const id of ['time', 'steps', 'batt', 'charge', 'realtime', 'tilt', 'head']) $(id).addEventListener('input', syncControls);
 $('zoom').addEventListener('change', () => {
   const z = +$('zoom').value;
   canvas.style.width = W * z + 'px'; canvas.style.height = H * z + 'px';

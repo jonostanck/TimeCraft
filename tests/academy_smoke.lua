@@ -212,17 +212,17 @@ do
     for _ = 1, 5000 do Arcade.cart_step(t) end
     assert(t.hearts == 0, 'an idle cart keeps its hearts')
   end
-  local b = Arcade.balance(3) -- (one minute; nothing falls: idle, it lies at an end and scores little)
-  for _ = 1, Arcade.BALANCE_T do Arcade.balance_step(b, nil) end
-  assert(b.over and math.abs(b.p) <= 1 and Arcade.seconds(b) < 30, 'the idle balance should end low, never fall')
+  local b = Arcade.balance(3) -- (idle: the crystal rolls off and falls before the minute is out; owner 2026-12-18)
+  local n = 0
+  while not b.over and n < Arcade.BALANCE_T + Arcade.FALL_T do Arcade.balance_step(b, nil) n = n + 1 end
+  assert(b.over and b.fall and b.t < Arcade.BALANCE_T, 'the idle balance should fall and end early')
   b = Arcade.balance(3)
   for _ = 1, Arcade.BALANCE_T do Arcade.balance_step(b, math.max(-1, math.min(1, -(b.wind + b.p * 2 + b.v * 30)))) end
   assert(b.over and Arcade.seconds(b) >= 50, 'a steady hand keeps the crystal in the middle')
   local c = Arcade.compass(4)
   for _ = 1, 120 * Arcade.SECOND do
     if c.over then break end
-    local d = (c.goal - Arcade.heading(c.h)) % Arcade.DIRS
-    Arcade.compass_step(c, d == 0 and 0 or d <= 8 and 1 or -1)
+    Arcade.compass_step(c, c.goal * 22.5) -- (the child turns to the goal: the band's heading in degrees)
   end
   assert(c.over and c.found == Arcade.GOALS, 'the compass round never ends')
   local a = Arcade.check()

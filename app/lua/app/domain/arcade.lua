@@ -182,8 +182,9 @@ function M.metres(s) return math.floor(s.x) // 40 end
 -- three stages, each its own gem and its own wobble (owner 2026-12-18: too easy, steeper higher):
 -- from the start, after 20 s, after 50 s
 M.STAGE_AT = { 0, 20 * M.SECOND, 40 * M.SECOND }
--- (GDD: nothing falls) a game is one minute; the crystal stops at the plank's end; the score: the seconds
--- it stayed in the plank's middle half
+-- a game is one minute, or until the crystal rolls off the plank's end and falls (owner 2026-12-18: it must be
+-- possible to lose); the score: the seconds it stayed in the plank's middle half
+M.FALL_T = 18 -- frames the crystal falls before the game ends
 M.BALANCE_T = 60 * M.SECOND
 local GUST, GAIN = { 0.2, 0.32, 0.45 }, { 0.008, 0.011, 0.014 }
 function M.balance(seed) return { r = rng(seed), a = 0, p = 0, v = 0, t = 0, held = 0, wind = 0, push = 0, stage = 1 } end
@@ -191,6 +192,11 @@ function M.balance(seed) return { r = rng(seed), a = 0, p = 0, v = 0, t = 0, hel
 --- one frame; lean: the wrist's lean -1..1 (right side down: positive), nil without a reading. Over: s.over.
 function M.balance_step(s, lean)
   if s.over then return end
+  if s.fall then -- off the plank: it falls, then the game is over
+    s.fall = s.fall + 1
+    if s.fall >= M.FALL_T then s.over = true end
+    return
+  end
   s.t = s.t + 1
   if s.stage < 3 and s.t >= M.STAGE_AT[s.stage + 1] then s.stage = s.stage + 1 end
   local g = GUST[s.stage] -- the wind: stronger and quicker on each stage
@@ -199,7 +205,7 @@ function M.balance_step(s, lean)
   s.a = math.max(-1, math.min(1, (lean or 0) + s.push + s.wind))
   s.v = (s.v + s.a * GAIN[s.stage]) * 0.97
   s.p = s.p + s.v
-  if math.abs(s.p) > 1 then s.p, s.v = s.p > 0 and 1 or -1, 0 end -- (at the end it stops: it never falls)
+  if math.abs(s.p) > 1.05 then s.fall = 0 return end -- (past the end: it falls)
   if math.abs(s.p) < 0.5 then s.held = s.held + 1 end
   if s.t >= M.BALANCE_T then s.over = true end
 end
@@ -218,11 +224,15 @@ end
 local function rnd(h) return math.floor(h + 0.5) % M.DIRS end
 M.heading = rnd
 
---- one frame; turn -1..1 (the lean). Returns true when the direction was found.
-function M.compass_step(s, turn)
+--- one frame; heading: the band's compass in degrees, nil without a reading (the real directions, no tilt:
+--- the tilt is RÓWNOWAGA's; owner 2026-12-18; the arrows turn it too). Returns true when the direction was found.
+function M.compass_step(s, heading)
   if s.over then return end
   s.t = s.t + 1
-  if turn and math.abs(turn) > 0.15 then s.h = (s.h + turn * 0.3) % M.DIRS end
+  if heading then -- the rose follows the compass, smoothed the short way round
+    local d = (heading / 360 * M.DIRS - s.h + M.DIRS / 2) % M.DIRS - M.DIRS / 2
+    s.h = (s.h + d * 0.4) % M.DIRS
+  end
   if rnd(s.h) == s.goal then
     s.hold = s.hold + 1
     if s.hold >= 8 then

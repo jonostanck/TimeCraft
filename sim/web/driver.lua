@@ -11,6 +11,10 @@ local started = false
 local tiltX, tiltY = 0, 0
 SIM_TILT = function() return tiltX, tiltY end
 function SIM_set_tilt(x, y) tiltX, tiltY = x, y or 0 end
+-- the band's compass heading for the KOMPAS game (platform.compass_open uses SIM_HEADING)
+local heading = 0
+SIM_HEADING = function() return heading end
+function SIM_set_heading(d) heading = d end
 
 function SIM_start(hour, min, day, month, steps, batt)
   dm.values.timeHourHigh, dm.values.timeHourLow = hour // 10, hour % 10

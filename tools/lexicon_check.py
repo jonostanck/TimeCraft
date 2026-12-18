@@ -19,11 +19,11 @@ for z in (1, 2, 3, 4):
     cx0, cy0, cx1, cy1 = map(int, r[5:9]); zoom = int(r[9]) if len(r) > 9 else 1
     small = name.startswith('a_ls')
     fw = 22 if small else 44
-    ok_name = name == f"{'a_ls' if small else 'a_lex'}{cat[i]:02d}" and small == (z == 1)
+    ok_name = name == (f"a_ls{i // 50 + 1:02d}" if small else f"a_lex{i // 10 + 1:02d}") and small == (z == 1)
     ok_zoom = zoom == (2 if z >= 4 else 1)
     w = cx1 - cx0
     c0 = (cx0 - x) / zoom; r0 = (cy0 - y) / zoom
-    first = sum(1 for k in range(i) if cat[k] == cat[i])
+    first = i % 50 if small else i % 10
     ok_win = w == fw * zoom and cy1 - cy0 == fw * zoom and c0 == first * fw and r0 == 0
     shown = strip(name)[:, int(c0):int(c0) + fw]
     src = np.array(Image.open(f"art/source/academy/{want[i]}.png").convert('RGBA')).astype(int)

@@ -409,6 +409,7 @@ return {
   -- the skill games (boards pl:cart, pl:balance, pl:compass, pl:game_end)
   arcade = { jump = 'SKOK', duck = 'SCHYL', sword = 'MIECZ', metres = '%d M', secs = '%d S', stage = 'POZIOM %d', hold = 'UTRZYMAJ KRYSZTAŁ',
     turn = 'OBRÓĆ SIĘ', to = { [0] = 'NA PÓŁNOC', [4] = 'NA WSCHÓD', [8] = 'NA POŁUDNIE', [12] = 'NA ZACHÓD' },
+    calib = 'STOI? SZYBKO RĘKĄ ÓSEMKA',
     rose = { 'PN', 'WSCH', 'PD', 'ZACH' }, -- (Polish marks, not N E S W: owner 2026-12-18)
     heading = { 'PÓŁNOC', 'PÓŁNOCNY-WSCHÓD', 'WSCHÓD', 'POŁUDNIOWY-WSCHÓD', 'POŁUDNIE', 'POŁUDNIOWY-ZACHÓD', 'ZACHÓD', 'PÓŁNOCNY-ZACHÓD' },
     over = 'KONIEC GRY', well = 'DOBRA ROBOTA!', emeralds = 'SZMARAGDY', score = 'WYNIK', best = 'REKORD',

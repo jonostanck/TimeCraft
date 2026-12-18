@@ -392,6 +392,7 @@ return {
   -- the skill games (boards pl:cart, pl:balance, pl:compass, pl:game_end)
   arcade = { jump = 'JUMP', duck = 'DUCK', sword = 'SWORD', metres = '%d M', secs = '%d S', stage = 'LEVEL %d', hold = 'KEEP THE CRYSTAL',
     turn = 'TURN TO THE', to = { [0] = 'NORTH', [4] = 'EAST', [8] = 'SOUTH', [12] = 'WEST' },
+    calib = 'STUCK? WAVE A QUICK 8',
     rose = { 'N', 'E', 'S', 'W' }, heading = { 'NORTH', 'NORTH-EAST', 'EAST', 'SOUTH-EAST', 'SOUTH', 'SOUTH-WEST', 'WEST', 'NORTH-WEST' },
     over = 'GAME OVER', well = 'WELL DONE!', emeralds = 'EMERALDS', score = 'SCORE', best = 'BEST',
     again = 'PLAY AGAIN', coins = '%d/10' },

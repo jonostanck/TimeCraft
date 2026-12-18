@@ -57,18 +57,23 @@ index['ltile'] = TILES
 strip('a_arrow', [src / 'ui' / f'{d}.png' for d in ('arrow_up', 'arrow_right', 'arrow_down', 'arrow_left', 'play')]) # (play: the path game's GO)
 strip('a_day', [src / 'time' / f'day_{i}.png' for i in range(4)])
 
-# the lexicon: one strip a category (500 pictures, 14 strips); 44 x 44 each, cut whole from the owner's sheets
-# (lexicon/owner/category_NN.png, nearest-neighbour; owner 2026-12-18), 64 colours a strip (cleaner than more)
+# the lexicon: 500 pictures, 44 x 44 each, cut whole from the owner's sheets (lexicon/owner/category_NN.png,
+# nearest-neighbour; owner 2026-12-18), in strips of ten (the band decodes a whole strip to 4 bytes a pixel and
+# keeps it: a category's strip was up to 450 KB, ten pictures are 77 KB), 64 colours a strip
 lex = json.load(open(src / 'lexicon.json', encoding='utf-8'))
-words, cats = [], []
+words, cats, files = [], [], []
 for c in lex:
-    files = [src / (e['asset'] + '.png') for e in c['entries']]
-    n = len(cats) + 1
-    strip(f'a_lex{n:02d}', files, colours=64)
-    # and at 22 x 22 for the counted groups (every second pixel: the band zooms by whole factors only)
-    m(str(out / f'a_lex{n:02d}.png'), '-sample', '50%', 'PNG32:' + str(out / f'a_ls{n:02d}.png'))
-    cats.append(len(files))
+    files += [src / (e['asset'] + '.png') for e in c['entries']]
+    cats.append(len(c['entries']))
     for e in c['entries']: words.append(f"{e['pl']}|{e['en']}")
+LEX_STRIP = 10
+for n in range(1, (len(files) + LEX_STRIP - 1) // LEX_STRIP + 1):
+    strip(f'a_lex{n:02d}', files[(n - 1) * LEX_STRIP:n * LEX_STRIP], colours=64)
+# and at 22 x 22 for the counted groups (every second pixel: the band zooms by whole factors only), fifty a strip
+# (97 KB decoded)
+for n in range(1, (len(files) + 49) // 50 + 1):
+    m(*[str(out / f'a_lex{k:02d}.png') for k in range((n - 1) * 5 + 1, min(n * 5, (len(files) + 9) // 10) + 1)], '+append', '+repage',
+      '-sample', '50%', '-dither', 'None', '-colors', '255', 'PNG32:' + str(out / f'a_ls{n:02d}.png')) # (indexed: 255 colours)
 index['lex'] = cats
 
 # single pictures, named a_<file>
@@ -106,7 +111,11 @@ for hand in ('hour_hand', 'minute_hand'):
           f'+{fw // 2 - hw // 2}+{fh // 2 - hh + 1}', '-composite', '-filter', 'point', '-interpolate', 'nearest',
           '-distort', 'SRT', f'{fw / 2 - 0.5},{fh / 2 - 0.5} 1 {k * 6}', 'PNG32:' + str(p))
         cells.append(p)
-    strip('a_' + hand, cells)
+    # (decoded whole on the band: 60 cells were 576 KB a hand) the minute hand at its 12 five-minute places; the
+    # hour hand in a strip an hour, its 5 places within the hour
+    if hand == 'minute_hand': strip('a_minute_hand', cells[::5])
+    else:
+        for h in range(12): strip(f'a_hh{h:02d}', cells[h * 5:h * 5 + 5])
     for p in cells: p.unlink()
 # the compass needle: 16 directions on a face-sized canvas
 cw_, ch_ = size(src / 'time' / 'compass_face.png')

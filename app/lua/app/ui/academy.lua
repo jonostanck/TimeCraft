@@ -29,7 +29,7 @@ function M.new(ctx)
   local K, P, state, game = ctx.K, ctx.P, ctx.state, ctx.game
   local L = require('app.content.academy_' .. (ctx.loc.id or 'pl'))
   local self = {}
-  local X -- the generators' context (made on the first open: the lexicon is parsed then)
+  local X -- the generators' context (made on the first task: the lexicon is parsed then)
   local W = K.W
   -- Jersey 20 at the boards' sizes (manifest text sizes 16-28): labels, questions and answers, titles
   local Text = require('app.ui.pixeltext')
@@ -45,14 +45,11 @@ function M.new(ctx)
 
   -- ---- pictures: a strip's frame in a clip window ---------------------------------------------------
   -- p: { 'lex', i } | { 'shape', s, c } | { 'wool', i (0-15) } | { 'emo' | 'sit' | 'time' | 'clue', i }
-  local lexstart = {}
-  do local n = 0 for c, k in ipairs(Index.lex) do lexstart[c] = n n = n + k end end
   local function frame(p, z)
     local k = p[1]
     if k == 'lex' then -- (44 px; the counted groups' small ones 22 px)
-      for c = #lexstart, 1, -1 do
-        if p[2] > lexstart[c] then return string.format(z == 1 and 'a_ls%02d' or 'a_lex%02d', c), z == 1 and 22 or 44, p[2] - lexstart[c] - 1 end
-      end
+      if z == 1 then return string.format('a_ls%02d', (p[2] - 1) // 50 + 1), 22, (p[2] - 1) % 50 end -- (strips of fifty)
+      return string.format('a_lex%02d', (p[2] - 1) // 10 + 1), 44, (p[2] - 1) % 10 -- (strips of ten)
     elseif k == 'shape' then return 'a_shape', 22, (p[2] - 1) * 8 + p[3] - 1
     elseif k == 'wool' then return 'a_wool', 22, p[2]
     elseif k == 'emo' then return 'a_emo', 34, p[2] - 1 end
@@ -168,8 +165,31 @@ function M.new(ctx)
       o.lv[i] = t
     end
 
-    -- a task: the question, what the board shows, the answers
+    -- a task: its box here (under the round's end, the plaque and the window); its parts on the first task
     o.task = P.box(scr, 0, 0, W, 520)
+    -- the round's end: SUPER!, the XP won, the bar to the next level, DALEJ
+    o.done = P.box(scr, 0, 0, W, 520)
+    K.label(o.done, W // 2, 170, L.super, 'center', K.big)
+    o.won = K.label(o.done, W // 2, 208, '', 'center', K.big)
+    zimg(o.done, 26, 232, 'a_xp_bar')
+    o.fill = P.box(o.done, 28, 234, 0, 10, 0x55D224)
+    o.xp = K.label(o.done, W // 2, 258, '')
+    local go = P.box(o.done, 30, 284, 152, 40)
+    zimg(go, 0, 0, 'a_green_76x20')
+    K.label(go, 76, 20, L.go_on, 'center', K.big)
+    P.on(go, 'clicked', function() self:levels_of(self.game) end)
+    K.plaque(scr, 440, ctx.loc.back, function() self:back() end)
+    o.window = K.locked(scr, ctx.loc) -- last: over everything (a padlock always says why)
+    o.timer = P.timer(100, function() self:tick() end)
+    P.pause(o.timer)
+  end
+
+  -- a task's parts: made on the first task, not on entering the Academy (owner 2026-12-18: entering took
+  -- long and once reset the band: ~700 objects the list does not need)
+  local function build_task()
+    local o = parts
+    if o.q then return end
+    -- a task: the question, what the board shows, the answers
     o.q2 = K.label(o.task, W // 2, 163, '', 'center', F22)
     o.qg = K.label(o.task, W // 2, 160, '', 'center', F18G) -- (board pl:clock: the part of the day, gold)
     o.hint = K.label(o.task, W // 2, 263, '', 'center', F18G) -- (board pl:hint: after a wrong answer, gold, 15 above the tiles)
@@ -185,16 +205,7 @@ function M.new(ctx)
     o.lines = {}
     for i = 1, 4 do o.lines[i] = K.label(o.show, W // 2, 0, '') end
     o.tags, o.used = {}, {} -- small numbers (prices, coins, cards)
-    -- the clock: its face, the hour and minute hands (60 positions each), the pivot
-    o.clock = P.box(o.show, 57, 172, 98, 98)
-    zimg(o.clock, 0, 0, 'a_clock_face')
-    for h = 1, 12 do -- (owner 2026-12-18: all twelve hours, dark and clear; the face without its ticks)
-      local a = h * math.pi / 6
-      K.label(o.clock, 49 + math.floor(math.sin(a) * 33 + 0.5), 49 - math.floor(math.cos(a) * 33 + 0.5), tostring(h), 'center', FCLK)
-    end
-    o.hh_clip, o.hh = cut(o.clock, 0, 0, 'a_hour_hand', 49, 49, 0)
-    o.mh_clip, o.mh = cut(o.clock, 0, 0, 'a_minute_hand', 49, 49, 0)
-    zimg(o.clock, 44, 44, 'a_pivot')
+    o.cards, o.ctiles, o.steps = {}, {}, {} -- (the clock, the market, the path, the cards: made when first needed)
     -- the calendar card (board pl:calendar): TYDZIEŃ, the days' short names, their dots (the day asked
     -- about yellow, the weekend pink); a month: ROK and its name
     o.card = P.box(o.show, 30, 194, 152, 52)
@@ -204,16 +215,6 @@ function M.new(ctx)
     o.wd = {}
     for i = 1, 7 do
       o.wd[i] = { n = K.label(o.card, 13 + 21 * (i - 1), 28, L.days_short[i], 'center', F16), dot = zimg(o.card, 7 + 21 * (i - 1), 37, 'a_day_0') }
-    end
-    -- the market (board pl:coins): the thing, its price in a gold frame
-    o.price = zimg(o.show, 0, 231, 'a_gold_32x24')
-    o.price_n = K.label(o.show, 0, 0, '', 'center', F22)
-    o.have = P.box(o.show, 0, 278, W, 22) -- (can I buy it: MASZ and the money, owner 2026-12-18)
-    o.have_t = K.label(o.have, 0, 11, '', 'left', F22)
-    o.have_c = {}
-    for j = 1, 4 do
-      local b = P.box(o.have, 0, 1, 20, 20)
-      o.have_c[j] = { box = b, img = zimg(b, 0, 0, 'a_coin_10'), n = K.label(b, 10, 10, '', 'center', F19B), nn = K.label(b, 10, 10, '', 'center', F16) }
     end
     o.plate = zimg(o.show, 52, 172, 'a_plate') -- (board pl:fractions: the plate, the piece left on it)
     o.pizza = zimg(o.show, 52, 172, 'a_pizza_2')
@@ -227,21 +228,6 @@ function M.new(ctx)
     o.gap = P.box(o.show, 0, 0, 22, 22, 0x14101E, 100, 3)
     o.split = P.box(o.show, 105, 186, 2, 76, 0x77698D) -- between the two groups to compare
     o.mark = P.image(o.show, 0, 0, 'a_gold_24x22')
-    -- the path game: a 4 x 4 meadow, the hero, the flag
-    o.grid = P.box(o.show, 22, 162, 166, 166)
-    o.cells = {}
-    for i = 1, 16 do
-      o.cells[i] = select(2, cut(o.grid, ((i - 1) % 4) * 42, ((i - 1) // 4) * 42, 'a_ltile', 20, 20, 0))
-    end
-    o.path = K.label(o.show, W // 2, 409, L.path, 'center', F19)
-    o.flag = zimg(o.grid, 0, 0, 'a_flag')
-    o.hero_clip, o.hero = cut(o.grid, 0, 0, 'a_ltile', 20, 20, 6)
-    -- the way laid out, then played (owner 2026-12-18): its steps as small arrows under the arrows, GO
-    o.steps = {}
-    for j = 1, 10 do
-      local c = P.box(o.show, 0, 392, 16, 16)
-      o.steps[j] = { clip = c, img = P.image(c, 0, 0, 'a_arrow', 1) }
-    end
     -- the analogy's arrows (logic)
     o.an = { (cut(o.show, 90, 190, 'a_arrow', 16, 16, 1)), (cut(o.show, 90, 246, 'a_arrow', 16, 16, 1)) }
     -- POMIŃ: after two misses the task may be left (owner plan: no task is a wall)
@@ -250,17 +236,6 @@ function M.new(ctx)
     K.label(o.skip, 46, 22, L.skip, 'center', F19)
     P.on(o.skip, 'clicked', function() self:skip() end)
     P.visible(o.skip, false)
-    -- memory cards
-    o.cards = {}
-    for i = 1, 12 do -- (six pairs at level 3, owner plan)
-      local c = { box = P.box(o.show, 10 + ((i - 1) % 4) * 48, 168 + ((i - 1) // 4) * 64, 48, 60) }
-      c.back = zimg(c.box, 0, 0, 'a_card_back')
-      K.label(c.back, 24, 30, '?', 'center', F27) -- (board pl:memory: a '?' on the back, a gold frame face up)
-      c.face = zimg(c.box, 0, 0, 'a_gold_24x30')
-      c.pic = slot(c.box, 2)
-      P.on(c.box, 'clicked', function() self:flip(i) end)
-      o.cards[i] = c
-    end
     -- the odd-one taps (a row of pictures)
     -- the odd colour out (board pl:colors): four blocks in tiles, x26 + 40 each, y205
     o.wbox, o.wools = P.box(o.show, 0, 0, W, 520), {}
@@ -299,11 +274,30 @@ function M.new(ctx)
       P.on(r.box, 'clicked', function() self:answer(i) end)
       o.wrows[i] = r
     end
-    o.play = { box = P.box(o.task, 166, 340, 38, 44) }
-    tile(o.play.box, 0, 0, 'a_green_19x22')
-    cut(o.play.box, 3, 6, 'a_arrow', 16, 16, 4)
-    P.on(o.play.box, 'clicked', function() self:answer(5) end)
-    o.ctiles = {}
+  end
+  local function clock_parts(o) -- the clock
+    -- the clock: its face, the hour and minute hands (60 positions each), the pivot
+    o.clock = P.box(o.show, 57, 172, 98, 98)
+    zimg(o.clock, 0, 0, 'a_clock_face')
+    for h = 1, 12 do -- (owner 2026-12-18: all twelve hours, dark and clear; the face without its ticks)
+      local a = h * math.pi / 6
+      K.label(o.clock, 49 + math.floor(math.sin(a) * 33 + 0.5), 49 - math.floor(math.cos(a) * 33 + 0.5), tostring(h), 'center', FCLK)
+    end
+    o.hh_clip, o.hh = cut(o.clock, 0, 0, 'a_hh00', 49, 49, 0)
+    o.mh_clip, o.mh = cut(o.clock, 0, 0, 'a_minute_hand', 49, 49, 0)
+    zimg(o.clock, 44, 44, 'a_pivot')
+  end
+  local function market_parts(o) -- the market: the price, MASZ / PŁACISZ, the coin tiles
+    -- the market (board pl:coins): the thing, its price in a gold frame
+    o.price = zimg(o.show, 0, 231, 'a_gold_32x24')
+    o.price_n = K.label(o.show, 0, 0, '', 'center', F22)
+    o.have = P.box(o.show, 0, 278, W, 22) -- (can I buy it: MASZ and the money, owner 2026-12-18)
+    o.have_t = K.label(o.have, 0, 11, '', 'left', F22)
+    o.have_c = {}
+    for j = 1, 4 do
+      local b = P.box(o.have, 0, 1, 20, 20)
+      o.have_c[j] = { box = b, img = zimg(b, 0, 0, 'a_coin_10'), n = K.label(b, 10, 10, '', 'center', F19B), nn = K.label(b, 10, 10, '', 'center', F16) }
+    end
     for i = 1, 3 do
       local c = { box = P.box(o.task, 14 + (i - 1) * 64, 318, 56, 48), coins = {} }
       c.frame = tile(c.box, 0, 0, 'a_tile_28x24')
@@ -315,23 +309,46 @@ function M.new(ctx)
       P.on(c.box, 'clicked', function() self:answer(i) end)
       o.ctiles[i] = c
     end
-    -- the round's end: SUPER!, the XP won, the bar to the next level, DALEJ
-    o.done = P.box(scr, 0, 0, W, 520)
-    K.label(o.done, W // 2, 170, L.super, 'center', K.big)
-    o.won = K.label(o.done, W // 2, 208, '', 'center', K.big)
-    zimg(o.done, 26, 232, 'a_xp_bar')
-    o.fill = P.box(o.done, 28, 234, 0, 10, 0x55D224)
-    o.xp = K.label(o.done, W // 2, 258, '')
-    local go = P.box(o.done, 30, 284, 152, 40)
-    zimg(go, 0, 0, 'a_green_76x20')
-    K.label(go, 76, 20, L.go_on, 'center', K.big)
-    P.on(go, 'clicked', function() self:levels_of(self.game) end)
-    K.plaque(scr, 440, ctx.loc.back, function() self:back() end)
-    o.window = K.locked(scr, ctx.loc) -- last: over everything (a padlock always says why)
-    o.timer = P.timer(100, function() self:tick() end)
-    P.pause(o.timer)
   end
-
+  local function path_parts(o) -- the path game: the meadow, its steps, GO
+    -- the path game: a 4 x 4 meadow, the hero, the flag
+    o.grid = P.box(o.show, 22, 162, 166, 166)
+    o.cells = {}
+    for i = 1, 16 do
+      o.cells[i] = select(2, cut(o.grid, ((i - 1) % 4) * 42, ((i - 1) // 4) * 42, 'a_ltile', 20, 20, 0))
+    end
+    o.path = K.label(o.show, W // 2, 409, L.path, 'center', F19)
+    o.flag = zimg(o.grid, 0, 0, 'a_flag')
+    o.hero_clip, o.hero = cut(o.grid, 0, 0, 'a_ltile', 20, 20, 6)
+    -- the way laid out, then played (owner 2026-12-18): its steps as small arrows under the arrows, GO
+    for j = 1, 10 do
+      local c = P.box(o.show, 0, 392, 16, 16)
+      o.steps[j] = { clip = c, img = P.image(c, 0, 0, 'a_arrow', 1) }
+    end
+    o.play = { box = P.box(o.task, 166, 340, 38, 44) }
+    tile(o.play.box, 0, 0, 'a_green_19x22')
+    cut(o.play.box, 3, 6, 'a_arrow', 16, 16, 4)
+    P.on(o.play.box, 'clicked', function() self:answer(5) end)
+  end
+  local function cards_parts(o) -- the memory cards
+    -- memory cards
+    for i = 1, 12 do -- (six pairs at level 3, owner plan)
+      local c = { box = P.box(o.show, 10 + ((i - 1) % 4) * 48, 168 + ((i - 1) // 4) * 64, 48, 60) }
+      c.back = zimg(c.box, 0, 0, 'a_card_back')
+      K.label(c.back, 24, 30, '?', 'center', F27) -- (board pl:memory: a '?' on the back, a gold frame face up)
+      c.face = zimg(c.box, 0, 0, 'a_gold_24x30')
+      c.pic = slot(c.box, 2)
+      P.on(c.box, 'clicked', function() self:flip(i) end)
+      o.cards[i] = c
+    end
+  end
+  local function need(t) -- (owner 2026-12-18: entering the Academy and the first task made far less)
+    local o, k = parts, t.show and t.show.kind
+    if (k == 'clock' or t.mode == 'clock') and not o.clock then clock_parts(o) end
+    if t.scene == 'market' and not o.price then market_parts(o) end
+    if t.mode == 'path' and not o.grid then path_parts(o) end
+    if k == 'cards' and not o.cards[1] then cards_parts(o) end
+  end
   local function only(which)
     for _, k in ipairs({ 'list', 'levels', 'task', 'done' }) do P.visible(parts[k], k == which) end
   end
@@ -420,6 +437,12 @@ function M.new(ctx)
         string.format(L.lv_locked[3], good, Academy.PER_LEVEL))
       return
     end
+    if not X then -- (the lexicon parsed on the first task too, not on entering)
+      X = { L = L, lang = ctx.loc.id or 'pl', index = Index, up = up, fits = function(s_, w) return F22:width(s_) <= (w or 140) end,
+        lex = Academy.lexicon(require('app.content.academy_words'), Index) }
+      self.X = X -- (tests: the generators' context)
+    end
+    build_task()
     self.level, self.mode = lv, 'task'
     self.tasks = Academy.round(state.academy, self.game, lv, X)
     self.n, self.right = 0, 0
@@ -437,12 +460,12 @@ function M.new(ctx)
     for _, l in ipairs(o.lines) do l:set('') end
     for _, l in ipairs(o.tags) do l:set('') end
     o.used = {}
-    P.visible(o.path.holder, false) P.visible(o.play.box, false)
+    if o.grid then P.visible(o.path.holder, false) P.visible(o.play.box, false) end
     for _, a in ipairs(o.an) do P.visible(a, false) end
     for _, st in ipairs(o.steps) do P.visible(st.clip, false) end
-    for _, k in ipairs({ 'clock', 'card', 'pizza', 'plate', 'wbox', 'scale', 'gap', 'mark', 'grid', 'split', 'price', 'have' }) do P.visible(o[k], false) end
-    o.price_n:set('')
-    for i = 1, 3 do P.visible(o.ctiles[i].box, false) end
+    for _, k in ipairs({ 'clock', 'card', 'pizza', 'plate', 'wbox', 'scale', 'gap', 'mark', 'grid', 'split', 'price', 'have' }) do if o[k] then P.visible(o[k], false) end end
+    if o.price then o.price_n:set('') end
+    for _, c in ipairs(o.ctiles) do P.visible(c.box, false) end
     for _, c in ipairs(o.cards) do P.visible(c.box, false) end
     for _, t in ipairs(o.taps) do P.visible(t, false) end
     for i = 1, 3 do P.visible(o.wrows[i].box, false) end
@@ -497,12 +520,14 @@ function M.new(ctx)
   end
   local function set_clock(h, m)
     local o = parts
-    P.move(o.hh, -((h % 12) * 5 + m // 12) * 49 * Z, 0)
-    P.move(o.mh, -m * 49 * Z, 0)
+    P.src(o.hh, string.format('a_hh%02d', h % 12)) -- (a strip an hour, its five places; the minutes by five)
+    P.move(o.hh, -(m // 12) * 49 * Z, 0)
+    P.move(o.mh, -(m // 5) * 49 * Z, 0)
   end
 
   local function draw(t)
     local o, s = parts, t.show
+    need(t)
     hide_show()
     local k = s.kind
     if k == 'pics' then
@@ -1040,11 +1065,6 @@ function M.new(ctx)
   end
 
   function self:open()
-    if not X then
-      X = { L = L, lang = ctx.loc.id or 'pl', index = Index, up = up, fits = function(s_, w) return F22:width(s_) <= (w or 140) end,
-        lex = Academy.lexicon(require('app.content.academy_words'), Index) }
-      self.X = X -- (tests: the generators' context)
-    end
     if not scr then build() end
     self.mode, self.task = 'list', nil
     P.resume(parts.timer)

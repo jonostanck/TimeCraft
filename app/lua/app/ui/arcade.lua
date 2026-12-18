@@ -178,6 +178,7 @@ function M.new(ctx, back)
     P.move(o.plank, -(k + 4) * 172, 0)
     local r = math.rad(k * 3)
     local cx, cy = 106 + s.p * 80 * math.cos(r), 291 + s.p * 80 * math.sin(r) - 8
+    if s.fall then cx, cy = cx + (s.p > 0 and 1 or -1) * s.fall * 2, cy + s.fall * s.fall end -- (falling off the end)
     P.move(o.crystal, math.floor(cx - 38), math.floor(cy - 66))
     if o.gem_at ~= s.stage then
       o.gem_at = s.stage
@@ -202,6 +203,7 @@ function M.new(ctx, back)
     cut(scr, 40, 178, 'a_needle', 66, 66, 0)
     zimg(scr, 101, 239, 'a_pivot')
     o.facing = K.label(scr, W // 2, 330, '', 'center', F22)
+    K.label(scr, W // 2, 354, L.calib, 'center', F16) -- (the band's compass wants a quick figure eight, owner 2026-12-18)
     o.dots = {}
     for i = 1, Arcade.GOALS do o.dots[i] = zimg(scr, 46 + (i - 1) * 24, 98, 'a_dot_off') end
     button(34, 370, false, 'a_arrow', 3, nil, function() Arcade.compass_tap(s, -1) end)
@@ -270,10 +272,12 @@ function M.new(ctx, back)
     s.frame, o.gem_at = 0, nil
     P.visible(o.play, true) P.visible(o.done.box, false)
     o.title:set(LA.game[self.g])
-    if self.g ~= 'cart' then
+    if self.g == 'balance' then
       P.tilt_close(self.tilt)
       self.tilt, self.base = P.tilt_open(), nil
     end
+    P.compass_close(self.comp) self.comp = nil
+    if self.g == 'compass' then self.comp = P.compass_open() end
     self:tick(true)
     P.resume(timer)
   end
@@ -301,8 +305,7 @@ function M.new(ctx, back)
       paint_balance()
       if s.over then self:finish(Arcade.seconds(s), L.secs) end
     else
-      local l = s.frame % 2 == 0 and lean() or self.lean
-      if not first then Arcade.compass_step(s, l) end
+      if not first then Arcade.compass_step(s, P.compass_read(self.comp)) end
       paint_compass()
       if s.over then self:finish(s.found, '%d/' .. Arcade.GOALS) end
     end
@@ -311,6 +314,7 @@ function M.new(ctx, back)
   function self:finish(score, fmt, coins)
     P.pause(timer)
     P.tilt_close(self.tilt) self.tilt = nil
+    P.compass_close(self.comp) self.comp = nil
     local a = state.arcade
     local xp, em, best = Arcade.finish(a, self.g, score, coins)
     Game.add_xp(state, xp)
@@ -334,6 +338,7 @@ function M.new(ctx, back)
   function self:leave()
     P.pause(timer)
     P.tilt_close(self.tilt) self.tilt = nil
+    P.compass_close(self.comp) self.comp = nil
     s = nil
     game:drop(scr)
     scr, o = nil, nil
