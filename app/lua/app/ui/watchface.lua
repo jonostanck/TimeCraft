@@ -9,6 +9,7 @@ local Places = {}
 Places.list = require('app.content.places')
 for _, c in ipairs(Places.list) do for _, p in ipairs(c[4]) do Places[p[1]] = p end end
 local appearance = require('app.domain.appearance')
+local trim = require('app.content.trim') -- scene layers cut to their ink: where each lies in its full picture
 local Figure = require('app.ui.hero_figure')
 local SPARKLE = { 0, 1, 0, 2 } -- sun frame per step of its sparkle (the ring of dots)
 local SHIMMER = { 0, 1, 2, 1 } -- moon frame per step (its ring of dots shimmers)
@@ -50,11 +51,17 @@ function M.new(P, L, assets, text, loc, opts)
   local function pic(x, y, name, parent, replaced)
     local w, h = size(name)
     local g = P.box(parent or root, x, y, w, h)
-    local day, night = P.image(g, 0, 0, name), P.image(g, 0, 0, name .. '_n')
-    if replaced then
-      lists.days[#lists.days + 1], lists.nights[#lists.nights + 1] = day, night
-    else
-      lists.shades[#lists.shades + 1] = night
+    -- a layer cut to its ink, maybe in two pieces (tools/trim_layers.py): the band decodes less
+    local t = trim[name] or { 0, 0 }
+    local day, night = P.image(g, t[1], t[2], name), P.image(g, t[1], t[2], name .. '_n')
+    local pieces = { { day, night } }
+    if t[3] then pieces[2] = { P.image(g, t[3], t[4], name .. '_b'), P.image(g, t[3], t[4], name .. '_b_n') } end
+    for _, d in ipairs(pieces) do
+      if replaced then
+        lists.days[#lists.days + 1], lists.nights[#lists.nights + 1] = d[1], d[2]
+      else
+        lists.shades[#lists.shades + 1] = d[2]
+      end
     end
     return g, day, night
   end

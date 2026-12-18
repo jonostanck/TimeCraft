@@ -34,8 +34,7 @@ fi
 if [ "$ASSET_FORMAT" = png ] && [ "$PREVIEW_MODE" = small ]; then
   NAME=TimeCraft_PNG_Compact; ID=726310998; TITLE='TC PNG COMPACT'
 fi
-MEMLOG=${TC_MEMLOG:+true} # memory test build: free memory on every screen (app/lua/app/ui/memlog.lua)
-echo "return { image_extension = '.$ASSET_FORMAT', save_prefix = '$SAVE_PREFIX', memlog = ${MEMLOG:-false} }" > "$GEN/build_variant.lua"
+echo "return { image_extension = '.$ASSET_FORMAT', save_prefix = '$SAVE_PREFIX'}" > "$GEN/build_variant.lua"
 cp app/placeholders/swing.lua "$GEN/"
 python3 -I tools/placeholders.py app/placeholders/assets.lua "$PNG"
 # date: only the characters it can show (the PL and EN short weekday and month names, digits, ", ")
@@ -57,6 +56,9 @@ python3 -I tools/ttf2sprites.py --chars="$TEXT_CHARS" art/font/ttf/Jersey10-Regu
 python3 -I tools/ttf2sprites.py --chars="$TEXT_CHARS" art/font/ttf/Jersey20-Regular.ttf 34 1 font_big "$GEN" FFF8EC 1A1410 >/dev/null
 cp "$GEN"/font{,_big}.png "$PNG/"
 python3 -I tools/compact_placeholder_strips.py "$PNG" "$GEN/compact_strips.lua" "$GEN/compact_dimensions.txt"
+LAYERS=$(lua5.4 -e "package.path='app/lua/?.lua;'..package.path for _, f in pairs(require('app.content.layout_$VARIANT').scenes) do
+  for _, l in ipairs(f().layers) do print(l[1]) if l.reflect then print(l.reflect) end end end")
+python3 -I tools/trim_layers.py "$PNG" "$GEN/trim.lua" "$GEN/compact_dimensions.txt" $LAYERS
 declare -A ORIGINAL_WIDTH ORIGINAL_HEIGHT
 while read -r n w h; do ORIGINAL_WIDTH[$n]=$w; ORIGINAL_HEIGHT[$n]=$h; done < "$GEN/compact_dimensions.txt"
 # packaged images + size table for the Lua layout
@@ -98,11 +100,11 @@ lua5.4 tools/bundle.lua $OUT/main.lua app/lua/main.lua \
   app.platform=$M/platform.lua app.domain.clock=$M/domain/clock.lua \
   app.content.locale_pl=$M/content/locale_pl.lua app.content.asset_aliases=$GEN/asset_aliases.lua app.content.compact_strips=$GEN/compact_strips.lua app.content.build_variant=$GEN/build_variant.lua \
   app.domain.appearance=$M/domain/appearance.lua app.content.assets=$GEN/assets.lua app.content.layout=$M/content/layout_$VARIANT.lua \
-  app.content.font=$GEN/font.lua app.content.font_big=$GEN/font_big.lua app.content.hero_bands=art/sprites/hero/hero_bands.lua app.content.font_date=$GEN/font_date.lua app.content.font_steps=$GEN/font_steps.lua app.content.names_pl=$GEN/names_pl.lua app.content.upper=$GEN/upper.lua app.content.rules=$M/content/rules.lua app.content.places=$M/content/places.lua app.content.wf_bands=art/sprites/hero/wf_bands.lua app.content.face_bands=art/sprites/hero/face_bands.lua app.content.swing=$GEN/swing.lua \
+  app.content.font=$GEN/font.lua app.content.font_big=$GEN/font_big.lua app.content.hero_bands=art/sprites/hero/hero_bands.lua app.content.font_date=$GEN/font_date.lua app.content.font_steps=$GEN/font_steps.lua app.content.names_pl=$GEN/names_pl.lua app.content.upper=$GEN/upper.lua app.content.trim=$GEN/trim.lua app.content.rules=$M/content/rules.lua app.content.places=$M/content/places.lua app.content.wf_bands=art/sprites/hero/wf_bands.lua app.content.face_bands=art/sprites/hero/face_bands.lua app.content.swing=$GEN/swing.lua \
   app.ui.pixeltext=$M/ui/pixeltext.lua app.ui.watchface=$M/ui/watchface.lua \
   app.content.mine_blocks=$M/content/mine_blocks.lua app.domain.mine=$M/domain/mine.lua app.domain.gate=$M/domain/gate.lua \
   app.domain.save=$M/domain/save.lua app.domain.game=$M/domain/game.lua app.domain.workshop=$M/domain/workshop.lua app.ui.widgets=$M/ui/widgets.lua app.ui.workshop=$M/ui/workshop.lua \
-  app.ui.hero=$M/ui/hero.lua app.ui.hero_figure=$M/ui/hero_figure.lua app.ui.worlds=$M/ui/worlds.lua app.ui.parent=$M/ui/parent.lua app.domain.parent=$M/domain/parent.lua app.ui.game=$M/ui/game.lua ${MEMLOG:+app.ui.memlog=$M/ui/memlog.lua}
+  app.ui.hero=$M/ui/hero.lua app.ui.hero_figure=$M/ui/hero_figure.lua app.ui.worlds=$M/ui/worlds.lua app.ui.parent=$M/ui/parent.lua app.domain.parent=$M/domain/parent.lua app.ui.game=$M/ui/game.lua
 # the package carries only what it must (ADR 0008): comments and indentation out of the bundle
 # (tests, renders and the simulator run this stripped bundle), and no image the code never names
 python3 -I tools/strip_lua.py $OUT/main.lua

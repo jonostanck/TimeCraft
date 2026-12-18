@@ -75,6 +75,12 @@ See [LINKS.md](../LINKS.md) for sources.
 - **Verified on the band (2026-12-17, owner, backup probe 0.1):** a plain text file shipped in the face package is read whole (`restore.txt`); the face can write `/data/log/tc_mark.txt` and `/tmp/tc_mark.txt`; `lvgl.fs.open_dir` lists `/data/log` (`tmp.log`, `log72.gz`..`log84.gz`: the system log's archives). `/data/quickapp/files` could not be opened and nothing could be written there; the quick app was **not installed yet**, so tests 2 and 3 are still open.
 - **Verified on the band (2026-12-17, owner):** Notify for Xiaomi installs our own `.rpk` quick app, and that app can read the face's save (`internal://files/../../../<name>.sav`). Details: `phone-backup-routes.md`.
 - **Band restart on waking (2026-12-18, owner, v0.7.0, Never world, ~10:00 after a night):** Mi logo, then HyperOS, then the face again: a full band restart, not a Lua error. A desktop night run shows no leak (objects and Lua memory flat). Changes, unverified on the band: the tilt sensor opens ~0.7 s after waking (3 s first: the parallax missed the first tilt), not during the full redraw; only the shown world's layout is kept (−~207 KB Lua).
+- **Band restart switching forest → lush (2026-12-18, owner, after a long time on the ocean world).** A memory
+  test build (free memory and largest free block on screen, logged at switches) showed nothing usable on the band
+  and was dropped. Desktop estimate of the decoded pictures shown (day / dusk): lush 3.0 / 5.9 MB, mine 2.5 / 4.9,
+  never 4.2 / 6.8 → 3.7 / 5.8 and endless 4.9 / 9.0 → 2.7 / 4.6 after `tools/trim_layers.py` (scene layers cut to
+  their ink, never_front in two pieces), against ~6.1 MB free. Suspected, **unverified**: memory, maybe
+  fragmentation after long uptime. Lush and mine need lighter art (fewer or smaller full-screen layers) if it recurs.
 - Unverified: whether the `os.time()` wall clock stays correct after a reboot before the phone syncs. GameGate never shortens a break when the clock goes backwards.
 
 

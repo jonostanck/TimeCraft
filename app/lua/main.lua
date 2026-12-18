@@ -68,5 +68,4 @@ function ScreenStateChangedCB(_, now)
   if now == 'ON' then pageOnResume() else pageOnPause() end
 end
 
-if require('app.content.build_variant').memlog then require('app.ui.memlog').new(P, text, face) end
 if rawget(_G, 'TC_TEST') then TC_APP = { face = face, game = game, anim = anim, P = P, version = VERSION } end
