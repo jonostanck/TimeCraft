@@ -51,10 +51,54 @@ Przygotuj teraz **pakiet produkcyjny** w tym samym formacie co pakiet „Światy
 3. **SŁÓWKA** tylko w wersji polskiej: na boardach EN tej gry nie ma.
 4. **KOMPAS:** jeśli opaska nie poda kierunku świata, gra będzie ćwiczeniem z wirtualną orientacją
    strzałkami; ta sama grafika ma działać w obu wariantach.
-5. **FORMAT GODZINY:** [właściciel potwierdza przed wysłaniem: zostaje albo usuń ten punkt] ekran rodzica
-   z podglądu v3, w KONCIE, trzy wiersze AUTOMATYCZNIE / 24 GODZINY / 12 GODZIN, bez nowych ilustracji.
+5. **FORMAT GODZINY** (zostaje, decyzja właściciela): ekran rodzica z podglądu v3, w KONCIE, trzy wiersze AUTOMATYCZNIE / 24 GODZINY / 12 GODZIN, bez nowych ilustracji.
 6. Ikony gier w nagłówku i na liście Akademii: jedna ikona na grę, 48 × 44 px ekranu (jak ikony działów
    menu), plus mała wersja do wierszy list i do TREŚCI, jeśli potrzebna.
+
+## Pełny zestaw grafik, nie tylko przykłady z podglądów
+
+Podglądy pokazują po jednym zadaniu na grę. Gra ma 16 gier po 5–6 poziomów i zadania losowane kodem, więc
+pakiet musi zawierać **całe zestawy** poniżej. Wszystkie małe obrazki w jednym rozmiarze: 22 × 22 px grafiki
+(44 × 44 px ekranu, jak ikony przedmiotów w grze); większe wersje (np. kot w LITERACH) zrobimy sami w
+skali ×2.
+
+**Nie rysuj tego, co gra już ma albo dostanie w pakiecie przedmiotów:** przedmioty, jedzenie, kwiaty, ryby,
+bloki, narzędzia i 22 rodziny zwierząt (krowa, kura, świnia, kot, pies itd.) mają własne ikony w osobnym
+pakiecie przedmiotów i Akademia ich używa (liczenie, przyroda, zagadki, pamięć, logika, słówka).
+
+Rysuj tylko to, czego tam nie ma:
+
+1. **Ikony gier:** AKADEMIA i 16 gier (LICZENIE, RACHUNKI, MONETY, ZEGAR, KALENDARZ, WZORY, KSZTAŁTY, LITERY,
+   CZYTANIE, KOLORY, PAMIĘĆ, LOGIKA, PRZYRODA, ZAGADKI, UCZUCIA, SŁÓWKA) oraz WAGONIK, RÓWNOWAGA, KOMPAS;
+   każda w rozmiarze nagłówka i małym do list.
+2. **Obrazki codziennych rzeczy do czytania, liter, rymów, sylab i słówek (60):** dom, okno, drzwi, stół,
+   krzesło, łóżko, lampa, kubek, łyżka, talerz, klucz, zegar, telefon, książka, ołówek, kredka, nożyczki,
+   list, prezent, piłka, lalka, miś, klocki, rower, auto, autobus, pociąg, samolot, statek, rakieta, but,
+   czapka, sukienka, koszula, parasol, rękawiczki, oko, ucho, nos, ręka, noga, ząb, słońce, chmura, deszcz,
+   śnieg, tęcza, księżyc, gwiazda, góra, rzeka, morze, drzewo, liść, banan, gruszka, cytryna, lody, tort, ser.
+3. **Kształty:** koło, kwadrat, trójkąt, prostokąt, gwiazda, serce (6) w 8 kolorach z palety gry, oraz
+   16 klocków w kolorach palety wełny (KOLORY, WZORY, KSZTAŁTY); kratka mozaiki pusta i zaznaczona.
+4. **UCZUCIA:** twarz bohatera w 8 minach (radość, smutek, złość, strach, zdziwienie, zmęczenie, spokój,
+   duma) i 8 małych scenek dla dzieci, które jeszcze nie czytają (prezent, zgubiona zabawka, przewrócona
+   wieża, ciemny pokój, nowy kolega, sen, wygrana, kłótnia).
+5. **ZEGAR i KALENDARZ:** tarcza, wskazówki i oś osobno; pory dnia (rano, południe, wieczór, noc), pory
+   roku (4), pogoda (słońce, chmury, deszcz, śnieg), pusta kartka kalendarza, znaczniki dni.
+6. **RACHUNKI i MONETY:** pusta moneta w 3 wielkościach (na 1, 2, 5), ciężarek pusty w 2 wielkościach, waga
+   (podstawa, belka, szalki), pizza: pusty talerz i kawałki ½, ⅓, ¼, ⅛ (z obrotem kodem), słupek wykresu i oś
+   (poziom 6: proste wykresy), stragan.
+7. **PAMIĘĆ:** rewers karty, pusta karta, 3 klatki odwracania.
+8. **LOGIKA:** pola siatki (trawa, kamień, ścieżka, woda), bohater z góry w 4 kierunkach, flaga, strzałki.
+9. **ZAGADKI i PRZYRODA — symbole wskazówek (12):** dźwięk, dom (gdzie mieszka), talerz (co je), kropla
+   (co daje), ogon, łapa, skrzydło, płetwa, kolor, rozmiar, „prawda” i „fałsz”.
+10. **Nauczyciel:** spoczynek, wskazuje, cieszy się, myśli (pełne klatki tej samej wielkości).
+11. **WAGONIK:** wszystkie 11 mobów (zombie, pająk, szkielet, gluciak, szroniak, creepy, piaskun, utopek,
+    zefir, żarek, wanderman — wygląd i nazwy wg naszej listy, bez smoka), każdy 2 klatki ruchu i 1 trafienia;
+    bohater w wagoniku: jazda, skok, schylanie, miecz; wszystkie kawałki trasy; tło jaskini jako warstwy.
+12. **Wspólne:** iskra (3–4 klatki), ptaszek, krzyżyk, gwiazdki pełna i pusta (dwa rozmiary), kłódka,
+    segmenty postępu, pasek XP, przyciski i ramki z listy v3.
+
+Jeśli w trakcie pracy zobaczysz, że jakaś gra potrzebuje czegoś spoza tej listy, dorysuj to i dopisz w
+README z uzasadnieniem.
 
 ## Na koniec
 
