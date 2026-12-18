@@ -23,6 +23,9 @@ return {
   },
   -- AKADEMIA (owner 2026-12-18): a round of 5 tasks gives round_xp, the first finish of a level level_xp more
   academy = { round_xp = 10, level_xp = 20 },
+  -- the skill games (WAGONIK, RÓWNOWAGA, KOMPAS): xp a finished game; the cart's gold coins, this many an
+  -- emerald (owner 2026-12-18), the rest kept for the next ride
+  arcade = { xp = 5, coins = 10 },
   mob_after = 1, -- a world's mob opens this many levels after its world
   -- the main menu's tiles in order (6 a page) and the level that opens each (GAME_RULES 3)
   menu = {

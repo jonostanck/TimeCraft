@@ -119,6 +119,13 @@ elseif hub and hub ~= '-' then
       ac:start(tonumber(lv))
       for _ = 2, tonumber(n) or 1 do ac.wait = nil ac:next_task() end
     end
+  elseif hub:match('^ar_') then -- the skill games: ar_<game>[_<frames played>], ar_<game>_end (its end)
+    local what, n = hub:match('^ar_(%a+)_?(%w*)$')
+    g.academy:open()
+    g.academy:play(what)
+    local A = g.academy.arcade
+    if n == 'end' then A:finish(what == 'cart' and 148 or 42, '%d ' .. (what == 'cart' and 'M' or 'S'), 23)
+    else for _ = 1, tonumber(n) or 0 do A:tick() end end
   elseif hub:match('^worlds') then -- level 4 (the board's): the plains home, the forest open; worlds2: page 2, a locked world's window
     require('app.domain.game').ALL_WORLDS_OPEN = false
     g.state.xp, g.state.world = 250, 'plains'

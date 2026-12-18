@@ -69,7 +69,7 @@ for d, names in {
     'scene': ['wall_tile', 'library_left', 'library_window', 'library_right', 'meadow', 'market', 'cave', 'balance', 'teacher_point'],
     'ui': ['check', 'cross', 'dot_on', 'dot_off', 'star_5_full', 'star_5_empty', 'star_7_full', 'star_7_empty',
            'xp_bar', 'xp_fill_column', 'padlock', 'sword_action', 'bubble_tail', 'f_key', 'f_key_on', 'heart'],
-    'time': ['clock_face', 'compass_face', 'pivot', 'calendar_card'],
+    'time': ['clock_face', 'compass_face', 'pivot', 'calendar_card', 'day_0', 'day_1', 'day_3'],
     'math': ['coin_10', 'coin_15', 'coin_22', 'plate', 'pizza_2', 'pizza_3', 'pizza_4', 'pizza_8',
              'empty_sector_2', 'empty_sector_3', 'empty_sector_4', 'empty_sector_8', 'graph_axis', 'graph_bar',
              'scale_base', 'scale_beam', 'scale_pan', 'weight_18', 'weight_22'],
@@ -117,7 +117,7 @@ for p in cells: p.unlink()
 # pizza and empty sectors come whole (a plate of n parts); the code shows k of them by turning? no: by n
 # 9-slice frames (insets 4 art px) at the sizes the screens use, in art pixels
 FRAMES = {'tile': 'ui/tile', 'green': 'ui/green', 'red': 'ui/red', 'gold': 'ui/gold', 'locked': 'ui/locked'}
-SIZES = [(24, 22), (76, 20), (32, 24), (76, 26), (24, 30), (30, 26), (46, 22), (78, 24), (37, 25)] # (78x24 the list rows, 37x25 the levels)
+SIZES = [(24, 22), (76, 20), (32, 24), (76, 26), (24, 30), (30, 26), (46, 22), (78, 24), (37, 25), (28, 24), (23, 20), (46, 20), (92, 17)] # (78x24 the list rows, 37x25 the levels)
 for k, f in FRAMES.items():
     for w, h in SIZES:
         p = src / (f + '.png')
@@ -158,6 +158,27 @@ for kind, H in (('green', 114), ('purple', 114), ('purple', 133), ('purple', 131
       *part('board_bottom_edge', W - 26, 20), '-geometry', f'+13+{H - 20}', '-composite',
       *part('board_bottom_right_corner', 13, 20), '-geometry', f'+{W - 13}+{H - 20}', '-composite',
       'PNG32:' + str(out / (f'a_board_{kind}.png' if H == 114 else f'a_board_{kind}_{H}.png')))
+# the skill games: the plank at 9 slopes (-12..12 degrees, nearest neighbour, the needle's way); the
+# emerald of the cart's coins and the game's end (the package has none: 11 x 13, outline and 5 tones)
+pw, ph = size(src / 'arcade' / 'plank.png')
+cells = []
+for k in range(9):
+    p = out / f'_p{k}.png'
+    m('-size', f'{pw}x30', 'xc:none', str(src / 'arcade' / 'plank.png'), '-geometry', f'+0+{15 - ph // 2}',
+      '-composite', '-filter', 'point', '-interpolate', 'nearest', '-distort', 'SRT',
+      f'{pw / 2 - 0.5},14.5 1 {(k - 4) * 3}', 'PNG32:' + str(p))
+    cells.append(p)
+strip('a_plank', cells)
+for p in cells: p.unlink()
+GEM = ['...OOOOO...', '..OWHLLBO..', '.OHHLLLBBO.', 'OHLLLLLBBBO', 'OLLLLLLBBBO', 'OLLLLLBBBSO', 'OLLLLBBBBSO',
+       'OLLLBBBBSSO', 'OLLBBBBBSSO', '.OLBBBBSSO.', '..OBBBSSO..', '...OSSSO...', '....OOO....']
+TONE = {'O': '#0E3B22', 'W': '#E6FFF0', 'H': '#8CF0A8', 'L': '#3FCF6A', 'B': '#20A84C', 'S': '#137A36'}
+draw = []
+for y, row in enumerate(GEM):
+    for x, c in enumerate(row):
+        if c in TONE: draw += ['-fill', TONE[c], '-draw', f'point {x},{y}']
+m('-size', '11x13', 'xc:none', *draw, 'PNG32:' + str(out / 'a_emerald.png'))
+
 # the Academy's cap at twice its size: the picture of a locked level's window (the band's 48 px window slot)
 m(str(src / 'icons' / 'academy.png'), '-filter', 'point', '-resize', '200%', 'PNG32:' + str(out / 'a_cap48.png'))
 

@@ -25,6 +25,9 @@ return {
   days = { 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY' },
   months = { 'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER',
     'DECEMBER' },
+  clock_set = 'CLOCK: SET', -- (board pl:clock_set: the title)
+  which_day = { 'WHAT DAY IS', 'WHAT MONTH IS' }, after_day = 'AFTER %s?', before_day = 'BEFORE %s?',
+  week = 'WEEK', year = 'YEAR', days_short = { 'MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU' },
   after_x = 'WHAT COMES NEXT?', before_x = 'WHAT COMES BEFORE?', after_n = { 'WHAT DAY IN %d DAYS?', 'WHAT MONTH IN %d MONTHS?' },
   before_n = { 'WHAT DAY %d DAYS AGO?', 'WHAT MONTH %d MONTHS AGO?' },
   next = 'WHAT COMES NEXT?', where_shape = 'WHERE IS THE %s?', corners = 'HOW MANY CORNERS?', mirror = 'FINISH IT LIKE A MIRROR',
@@ -89,7 +92,10 @@ return {
   feels = 'HOW DOES HE FEEL?', feel_when = 'HOW DO YOU FEEL?', who_feels = 'WHO FEELS %s?', opposite = 'THE OPPOSITE OF %s?',
   emotion = { 'JOY', 'SADNESS', 'ANGER', 'FEAR', 'SURPRISE', 'TIREDNESS', 'CALM', 'DISGUST' },
   in_english = 'IN ENGLISH?', in_polish = 'IN POLISH?', en_numbers = {}, en_colours = {},
-  jump = 'JUMP', duck = 'DUCK', sword = 'SWORD', metres = '%d M', game_over = 'GAME OVER', well_done = 'WELL DONE!',
-  emeralds = 'EMERALDS', score = 'SCORE', record = 'BEST', play_again = 'PLAY AGAIN', hold_crystal = 'KEEP THE CRYSTAL UP',
-  turn_to = 'TURN TO THE %s', dirs = { 'NORTH', 'EAST', 'SOUTH', 'WEST' }, dir_letters = { 'N', 'E', 'S', 'W' },
+  -- the skill games (boards pl:cart, pl:balance, pl:compass, pl:game_end)
+  arcade = { jump = 'JUMP', duck = 'DUCK', sword = 'SWORD', metres = '%d M', secs = '%d S', hold = 'KEEP THE CRYSTAL',
+    turn = 'TURN TO THE', to = { [0] = 'NORTH', [4] = 'EAST', [8] = 'SOUTH', [12] = 'WEST' },
+    rose = { 'N', 'E', 'S', 'W' }, heading = { 'N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW' },
+    over = 'GAME OVER', well = 'WELL DONE!', emeralds = 'EMERALDS', score = 'SCORE', best = 'BEST',
+    again = 'PLAY AGAIN', coins = '%d/10' },
 }

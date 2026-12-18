@@ -26,6 +26,13 @@ return {
   days = { 'PONIEDZIAŁEK', 'WTOREK', 'ŚRODA', 'CZWARTEK', 'PIĄTEK', 'SOBOTA', 'NIEDZIELA' },
   months = { 'STYCZEŃ', 'LUTY', 'MARZEC', 'KWIECIEŃ', 'MAJ', 'CZERWIEC', 'LIPIEC', 'SIERPIEŃ', 'WRZESIEŃ', 'PAŹDZIERNIK',
     'LISTOPAD', 'GRUDZIEŃ' },
+  clock_set = 'ZEGAR: USTAW', -- (board pl:clock_set: the title)
+  which_day = { 'JAKI DZIEŃ', 'JAKI MIESIĄC' }, after_day = 'PO %s?', before_day = 'PRZED %s?',
+  forms_after = { { 'PONIEDZIAŁKU', 'WTORKU', 'ŚRODZIE', 'CZWARTKU', 'PIĄTKU', 'SOBOCIE', 'NIEDZIELI' },
+    { 'STYCZNIU', 'LUTYM', 'MARCU', 'KWIETNIU', 'MAJU', 'CZERWCU', 'LIPCU', 'SIERPNIU', 'WRZEŚNIU', 'PAŹDZIERNIKU', 'LISTOPADZIE', 'GRUDNIU' } },
+  forms_before = { { 'PONIEDZIAŁKIEM', 'WTORKIEM', 'ŚRODĄ', 'CZWARTKIEM', 'PIĄTKIEM', 'SOBOTĄ', 'NIEDZIELĄ' },
+    { 'STYCZNIEM', 'LUTYM', 'MARCEM', 'KWIETNIEM', 'MAJEM', 'CZERWCEM', 'LIPCEM', 'SIERPNIEM', 'WRZEŚNIEM', 'PAŹDZIERNIKIEM', 'LISTOPADEM', 'GRUDNIEM' } },
+  week = 'TYDZIEŃ', year = 'ROK', days_short = { 'PN', 'WT', 'ŚR', 'CZ', 'PT', 'SO', 'ND' },
   after_x = 'CO JEST PO?', before_x = 'CO JEST PRZED?', after_n = { 'JAKI DZIEŃ ZA %d DNI?', 'JAKI MIESIĄC ZA %d MIESIĄCE?' },
   before_n = { 'JAKI DZIEŃ BYŁ %d DNI TEMU?', 'JAKI BYŁ %d MIESIĄCE TEMU?' },
   next = 'CO DALEJ?', where_shape = 'GDZIE JEST %s?', corners = 'ILE ROGÓW?', mirror = 'DOKOŃCZ JAK W LUSTRZE',
@@ -94,8 +101,10 @@ return {
     { 'SZEŚĆ', 'SIX' }, { 'SIEDEM', 'SEVEN' }, { 'OSIEM', 'EIGHT' }, { 'DZIEWIĘĆ', 'NINE' }, { 'DZIESIĘĆ', 'TEN' } },
   en_colours = { { 'CZERWONY', 'RED' }, { 'ŻÓŁTY', 'YELLOW' }, { 'ZIELONY', 'GREEN' }, { 'NIEBIESKI', 'BLUE' }, { 'CZARNY', 'BLACK' },
     { 'BIAŁY', 'WHITE' }, { 'RÓŻOWY', 'PINK' }, { 'BRĄZOWY', 'BROWN' }, { 'SZARY', 'GREY' }, { 'FIOLETOWY', 'PURPLE' } },
-  -- skill games
-  jump = 'SKOK', duck = 'SCHYL', sword = 'MIECZ', metres = '%d M', game_over = 'KONIEC GRY', well_done = 'DOBRA ROBOTA!',
-  emeralds = 'SZMARAGDY', score = 'WYNIK', record = 'REKORD', play_again = 'ZAGRAJ JESZCZE', hold_crystal = 'UTRZYMAJ KRYSZTAŁ',
-  turn_to = 'OBRÓĆ SIĘ NA %s', dirs = { 'PÓŁNOC', 'WSCHÓD', 'POŁUDNIE', 'ZACHÓD' }, dir_letters = { 'N', 'E', 'S', 'W' },
+  -- the skill games (boards pl:cart, pl:balance, pl:compass, pl:game_end)
+  arcade = { jump = 'SKOK', duck = 'SCHYL', sword = 'MIECZ', metres = '%d M', secs = '%d S', hold = 'UTRZYMAJ KRYSZTAŁ',
+    turn = 'OBRÓĆ SIĘ', to = { [0] = 'NA PÓŁNOC', [4] = 'NA WSCHÓD', [8] = 'NA POŁUDNIE', [12] = 'NA ZACHÓD' },
+    rose = { 'N', 'E', 'S', 'W' }, heading = { 'N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW' },
+    over = 'KONIEC GRY', well = 'DOBRA ROBOTA!', emeralds = 'SZMARAGDY', score = 'WYNIK', best = 'REKORD',
+    again = 'ZAGRAJ JESZCZE', coins = '%d/10' },
 }

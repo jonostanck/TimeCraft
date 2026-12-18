@@ -34,6 +34,7 @@ function M.games(p, lang)
   for _, g in ipairs(M.GAMES) do
     if not (p.aoff and p.aoff[g]) and (g ~= 'words' or lang == 'pl') then list[#list + 1] = g end
   end
+  for _, g in ipairs(M.ARCADE) do if not (p.aoff and p.aoff[g]) then list[#list + 1] = g end end -- (the skill games last)
   return list
 end
 
@@ -370,9 +371,18 @@ function G.calendar(r, lv, X)
   local back = lv >= 4 and r.int(1, 3) == 1
   local j = (i - 1 + (back and -d or d)) % n + 1
   local a, k = three(r, list[j], function() return list[(j - 1 + r.pick({ -1, 1, 2 })) % n + 1] end)
-  local q = (back and L.before_x or L.after_x)
-  if d > 1 then q = (back and L.before_n or L.after_n)[list == X.L.months and 2 or 1]:format(d) end
-  return { q = q, board = 'purple', show = { kind = 'week', t = list[i], months = list == X.L.months }, ans = texts(a), right = k, words = true }
+  local mo = list == X.L.months and 2 or 1
+  -- the board: the day named in the question (JAKI DZIEŃ / PO WTORKU?) when it fits the board's line;
+  -- else, and n days on, the card's marked day is the one to count from
+  local q, q2 = back and L.before_x or L.after_x, nil
+  if d > 1 then q = (back and L.before_n or L.after_n)[mo]:format(d)
+  else
+    local named = (back and L.before_day or L.after_day):format(((back and L.forms_before or L.forms_after) or {})[mo] and
+      (back and L.forms_before or L.forms_after)[mo][i] or list[i])
+    if not X.fits or X.fits(X.up(named), 160) then q, q2 = named, L.which_day[mo] end
+  end
+  return { q = q, q2 = q2, board = 'purple', show = { kind = 'week', i = i, t = list[i], months = mo == 2 }, ans = texts(a), right = k,
+    words = true }
 end
 
 function G.patterns(r, lv, X)

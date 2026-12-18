@@ -175,3 +175,48 @@ for _, id in ipairs(Academy.GAMES) do
   end
 end
 print('academy tasks OK (' .. n .. ' checked)')
+
+-- the skill games (app.domain.arcade): an autopilot keeps its hearts and collects coins; idle, the cart
+-- loses them; the balance tips without help and holds with it; the compass finds five directions
+local Arcade = require('app.domain.arcade')
+do
+  for seed = 1, 20 do
+    local s = Arcade.cart(seed)
+    for _ = 1, 3000 do
+      local act
+      local mid, right = s.x + Arcade.CART_X + Arcade.CART_W // 2, s.x + Arcade.CART_X + Arcade.CART_W
+      for k in pairs(s.gaps) do local d = k * Arcade.CELL - mid if d > 0 and d <= s.v * 3 then act = 'jump' end end
+      for _, o in ipairs(s.obs) do
+        if o.kind == 'beam' and o.x - mid > 0 and o.x - mid <= s.v * 4 then act = 'duck' end
+        if o.kind == 'mob' and o.x - right > 0 and o.x - right < 24 then act = 'sword' end
+      end
+      Arcade.cart_step(s, act)
+    end
+    assert(s.hearts == 3, 'cart autopilot lost a heart, seed ' .. seed)
+    assert(s.coins > 15 and s.mobs > 0 and Arcade.metres(s) > 300, 'cart ride too short, seed ' .. seed)
+    local t = Arcade.cart(seed)
+    for _ = 1, 5000 do Arcade.cart_step(t) end
+    assert(t.hearts == 0, 'an idle cart keeps its hearts')
+  end
+  local b = Arcade.balance(3)
+  for _ = 1, 3000 do Arcade.balance_step(b, nil) end
+  assert(b.over, 'the crystal never falls')
+  b = Arcade.balance(3)
+  for _ = 1, 1500 do Arcade.balance_step(b, math.max(-1, math.min(1, -(b.wind + b.p * 2 + b.v * 30)))) end
+  assert(not b.over, 'a steady hand loses the crystal')
+  local c = Arcade.compass(4)
+  for _ = 1, Arcade.ROUND do
+    if c.over then break end
+    local d = (c.goal - Arcade.heading(c.h)) % Arcade.DIRS
+    Arcade.compass_step(c, d == 0 and 0 or d <= 8 and 1 or -1)
+  end
+  assert(c.over and c.found == Arcade.GOALS, 'the compass round never ends')
+  local a = Arcade.check()
+  local xp, em = Arcade.finish(a, 'cart', 148, 23)
+  assert(xp == 5 and em == 2 and a.coins == 3 and a.best.cart == 148, 'cart end')
+  xp, em = Arcade.finish(a, 'cart', 100, 7)
+  assert(em == 1 and a.coins == 0 and a.best.cart == 148, 'cart coins carried')
+  Arcade.finish(a, 'compass', 40) Arcade.finish(a, 'compass', 55)
+  assert(a.best.compass == 40, 'the compass: the fewest seconds')
+end
+print('arcade OK')

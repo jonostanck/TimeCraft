@@ -17,7 +17,8 @@ during testing. Where a number comes from is in §20. Every item, recipe, price 
 - Nothing is ever lost: no death, no wounds, no blood, no losing items, animals never die or leave.
 - **XP is never spent.** Levels unlock worlds (the strongest motivator), their mobs and animals, outfits,
   house parts and farm plots.
-- **Emeralds are the only currency.** They come from selling and from quests; they buy things in the
+- **Emeralds are the only currency.** They come from selling and from quests (and the minecart's gold
+  coins: every **10 coins = 1 emerald**, the rest kept for the next ride; owner 2026-12-18); they buy things in the
   market.
 - **One bag, no limit.** All items go to the bag (PLECAK). There are no storage chests to build or fill.
   The only chests are the Traveller Chests (§6).
@@ -123,7 +124,7 @@ round.
 |---|---:|
 | Academy round finished (3–5 tasks; mistakes and hints allowed) | **10** |
 | First time a difficulty level of an Academy game is finished | **+20** |
-| Skill game round finished (minecart, balance, other eye–hand games) | **5** |
+| Skill game round finished (WAGONIK, RÓWNOWAGA, KOMPAS: one ride or one game) | **5** |
 | Quest completed | **10** (5 for a daily quest, §14) |
 | **Trip find**: Wycieczka / Wyprawa / Wielka wyprawa (§11) | **50 / 100 / 150** |
 | House part built | 5 |
