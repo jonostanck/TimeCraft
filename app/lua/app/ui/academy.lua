@@ -47,7 +47,7 @@ function M.new(ctx)
   local function frame(p)
     local k = p[1]
     if k == 'lex' then
-      for c = #lexstart, 1, -1 do if p[2] > lexstart[c] then return string.format('a_lex%02d', c), 22, p[2] - lexstart[c] - 1 end end
+      for c = #lexstart, 1, -1 do if p[2] > lexstart[c] then return string.format('a_lex%02d', c), 44, p[2] - lexstart[c] - 1 end end
     elseif k == 'shape' then return 'a_shape', 22, (p[2] - 1) * 8 + p[3] - 1
     elseif k == 'wool' then return 'a_wool', 22, p[2]
     elseif k == 'emo' then return 'a_emo', 34, p[2] - 1 end
@@ -63,9 +63,10 @@ function M.new(ctx)
     function s.put(p, cx, cy, zb)
       zb = zb or z
       local name, fw, i = frame(p)
-      local zz = fw > 24 and math.max(1, zb - 1) or zb -- (the faces, 34 px: x2 big, x1 in a tile, whole, owner 2026-12-18)
-      if zz ~= s.cur then s.cur = zz P.guard(function() s.img:set({ zoom = 256 * zz }) end) end
-      local w = fw * zz
+      -- (the faces, 34 px: x2 big, x1 in a tile, whole; the lexicon drawn at 44: half the zoom; owner 2026-12-18)
+      local zz = fw == 44 and zb / 2 or fw > 24 and math.max(1, zb - 1) or zb
+      if zz ~= s.cur then s.cur = zz P.guard(function() s.img:set({ zoom = math.floor(256 * zz) }) end) end
+      local w = math.floor(fw * zz)
       P.guard(function() s.clip:set({ x = cx - w // 2, y = cy - w // 2, w = w, h = w }) end)
       P.src(s.img, name)
       P.opa(s.img, 255)
@@ -152,6 +153,7 @@ function M.new(ctx)
       t.frame = tile(t.box, 0, 0, 'a_tile_37x25')
       t.n = K.label(t.box, 37, 17, tostring(i), 'center', F27)
       t.star = zimg(t.box, 50, 26, 'a_check') -- (passed: a green tick; owner 2026-12-18, not a star)
+      t.lock = zimg(t.box, 31, 30, 'a_padlock')
       P.on(t.box, 'clicked', function() self:start(i) end)
       o.lv[i] = t
     end
@@ -373,15 +375,16 @@ function M.new(ctx)
   function self:levels_of(g)
     self.game, self.mode = g, 'levels'
     P.pause(parts.timer)
-    -- every level open (owner 2026-12-18: the age band never locks, a passed one is played again);
-    -- passed: a green tick; the one to play next: a gold frame; above the age band: paler
+    -- the age band's levels open, the rest one by one (owner 2026-12-18); passed: a green tick (played again
+    -- at will); the next to play: a gold frame; shut: grey with a padlock
     local a = state.academy
-    local nxt, top = Academy.next(a, g), Academy.band_top(state.parent)
+    local nxt = Academy.next(a, g)
     for i, t in ipairs(parts.lv) do
-      local done = (a.done or {})[g .. i]
-      fset(t.frame, i == nxt and not done and 'a_gold_37x25' or 'a_tile_37x25')
+      local done, open = (a.done or {})[g .. i], Academy.open(a, state.parent, g, i)
+      fset(t.frame, not open and 'a_locked_37x25' or i == nxt and not done and 'a_gold_37x25' or 'a_tile_37x25')
       P.visible(t.star, done)
-      t.n:opa(i > top and 150 or 255)
+      P.visible(t.lock, not open)
+      t.n:opa(open and 255 or 150)
     end
     head(g, L.game[g])
     backdrop('purple_133') -- (the list's board and library: nothing jumps between them, owner 2026-12-18)
@@ -392,6 +395,12 @@ function M.new(ctx)
   -- ---- a round --------------------------------------------------------------------------------------
   function self:start(lv)
     if game:debounced() then return end
+    if not Academy.open(state.academy, state.parent, self.game, lv) then -- a padlock always says why
+      local good = state.academy.good[self.game .. (lv - 1)] or 0
+      parts.window.note('a_cap48', string.format(L.lv_locked[1], lv), string.format(L.lv_locked[2], lv - 1),
+        string.format(L.lv_locked[3], good, Academy.PER_LEVEL))
+      return
+    end
     self.level, self.mode = lv, 'task'
     self.tasks = Academy.round(state.academy, self.game, lv, X)
     self.n, self.right = 0, 0

@@ -328,8 +328,13 @@ banks ride inside the bundle as lazily-called modules (the simulator has no `io`
    allowance is nearly full); a band probe for reading packaged files with `io.open`.
 6. **Second-language WORDS** game on by default from band B, or off until the parent turns it on.
 - **Production package v6 accepted (owner 2026-12-18)** (`tmp/TimeCraft_Akademia_Production_v6`, 797 PNG, 285 KB):
-  UCZUCIA's eighth face is **disgust (wstręt)** instead of pride. **Age bands** (WIEK DZIECKA) set the starting
-  levels, never lock: 4–5 → levels 1–2 without reading, 6 → 1–3, 7–8 → 1–5, 9–10 → all.
+  UCZUCIA's eighth face is **disgust (wstręt)** instead of pride. **Age bands** (WIEK DZIECKA) open the starting
+  levels: 4–5 → levels 1–2 without reading, 6 → 1–3, 7–8 → 1–5, 9–10 → all. **Each further level opens when the one
+  before is passed** (3 good rounds); a padlock's window names that level (owner 2026-12-18, correcting an "all
+  open" build). Passed levels show a green tick and can be played again; the next one has a gold frame.
+- **Lexicon pictures from the owner's sheets (owner 2026-12-18)**: the 14 transparent category sheets in
+  `art/source/academy/lexicon/owner/` replace the v6 22 px pictures: each cut whole (blobs to their grid cell),
+  nearest-neighbour to 44 x 44 (no grid recovery: the sheets are drawn smooth), 64 colours a strip at build.
 - **Items, animals and armour package** ordered from GPT the same day (`art/prompts/gpt_items_package.md`):
   until it arrives the Academy shows lexicon pictures where it needs game things.
 

@@ -13,13 +13,14 @@ def m(*a): return subprocess.run(['magick', *a], capture_output=True, check=True
 def size(p): return tuple(map(int, m(str(p), '-format', '%w %h', 'info:').split()))
 index = {}
 
-def strip(name, files, cell=None):
-    """files side by side in equal cells (cell: w, h; default the first file's size)"""
+def strip(name, files, cell=None, colours=None):
+    """files side by side in equal cells (cell: w, h; default the first file's size); colours: the strip's
+    palette cut to that many (unnoticeable on the band, then packed losslessly as indexed)"""
     cw, ch = cell or size(files[0])
     args = []
     for f in files:
         args += ['(', str(f), '-background', 'none', '-gravity', 'center', '-extent', f'{cw}x{ch}', ')']
-    m(*args, '+append', '+repage', 'PNG32:' + str(out / f'{name}.png'))
+    m(*args, '+append', '+repage', *(['-dither', 'None', '-colors', str(colours)] if colours else []), 'PNG32:' + str(out / f'{name}.png'))
 
 def copy(name, f): m(str(f), 'PNG32:' + str(out / f'{name}.png'))
 
@@ -56,13 +57,14 @@ index['ltile'] = TILES
 strip('a_arrow', [src / 'ui' / f'{d}.png' for d in ('arrow_up', 'arrow_right', 'arrow_down', 'arrow_left', 'play')]) # (play: the path game's GO)
 strip('a_day', [src / 'time' / f'day_{i}.png' for i in range(4)])
 
-# the lexicon: one strip a category (500 pictures, 14 strips)
+# the lexicon: one strip a category (500 pictures, 14 strips); 44 x 44 each, cut whole from the owner's sheets
+# (lexicon/owner/category_NN.png, nearest-neighbour; owner 2026-12-18), 64 colours a strip (cleaner than more)
 lex = json.load(open(src / 'lexicon.json', encoding='utf-8'))
 words, cats = [], []
 for c in lex:
     files = [src / (e['asset'] + '.png') for e in c['entries']]
     n = len(cats) + 1
-    strip(f'a_lex{n:02d}', files)
+    strip(f'a_lex{n:02d}', files, colours=64)
     cats.append(len(files))
     for e in c['entries']: words.append(f"{e['pl']}|{e['en']}")
 index['lex'] = cats

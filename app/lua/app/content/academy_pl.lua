@@ -173,6 +173,7 @@ return {
   },
   feels = 'JAK SIĘ CZUJE?', feel_when = 'JAK SIĘ CZUJESZ?', who_feels = 'KTO CZUJE: %s?', opposite = 'ODWROTNIE NIŻ: %s?',
   -- (owner 2026-12-18: the plan's missing tasks)
+  lv_locked = { 'POZIOM %d', 'ZALICZ POZIOM %d:', 'UDANE RUNDY %d Z %d' }, -- a locked level's window
   afford = 'MASZ %d. STAĆ CIĘ?', change = 'PŁACISZ %d. ILE RESZTY?',
   days_to = { 'ILE DNI DO SOBOTY?', 'ILE DNI DO NIEDZIELI?' }, month_days = 'ILE DNI MA TEN MIESIĄC?',
   to_december = 'ILE MIESIĘCY DO GRUDNIA?', square = 'CZEGO BRAKUJE?',

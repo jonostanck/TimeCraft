@@ -169,6 +169,7 @@ return {
   },
   feels = 'HOW DOES HE FEEL?', feel_when = 'HOW DO YOU FEEL?', who_feels = 'WHO FEELS %s?', opposite = 'THE OPPOSITE OF %s?',
   -- (owner 2026-12-18: the plan's missing tasks)
+  lv_locked = { 'LEVEL %d', 'PASS LEVEL %d:', 'GOOD ROUNDS %d OF %d' }, -- a locked level's window
   afford = 'YOU HAVE %d. CAN YOU BUY IT?', change = 'YOU PAY %d. HOW MUCH CHANGE?',
   days_to = { 'HOW MANY DAYS TO SATURDAY?', 'HOW MANY DAYS TO SUNDAY?' }, month_days = 'HOW MANY DAYS IN THIS MONTH?',
   to_december = 'HOW MANY MONTHS TO DECEMBER?', square = 'WHAT IS MISSING?',
