@@ -19,7 +19,7 @@ return {
   -- the games' questions
   how_many = 'ILE?', bigger = 'ILE JEST W WIĘKSZEJ GRUPIE?', after = 'CO JEST PO?', before = 'CO JEST PRZED?', compare = 'WIĘCEJ CZY MNIEJ?',
   together = 'ILE RAZEM?', result = 'ILE TO?', missing = 'JAKA LICZBA?', left_over = 'ILE ZOSTAŁO?', balance = 'CO ZRÓWNOWAŻY?',
-  which_coins = 'KTÓRE MONETY?', total = 'ILE RAZEM?', change = 'RESZTA Z %d?',
+  which_coins = 'KTÓRE MONETY?',
   what_time = 'KTÓRA GODZINA?', set = 'USTAW %s', later = 'KTÓRA BĘDZIE ZA %d MIN?', am = 'RANO', hour_btn = 'GODZ.', min_btn = 'MIN.', pm = 'PO POŁUDNIU', noon = 'PRZED POŁUDNIEM', eve = 'WIECZOREM',
   daypart = { 'KIEDY WSTAJEMY?', 'KIEDY JEMY OBIAD?', 'KIEDY ZACHODZI SŁOŃCE?', 'KIEDY ŚPIMY?' },
   season = { 'KIEDY ZAKWITAJĄ PIERWSZE KWIATY?', 'KIEDY JEST NAJCIEPLEJ?', 'KIEDY SPADAJĄ LIŚCIE?', 'KIEDY PADA ŚNIEG?' },
@@ -49,7 +49,7 @@ return {
     { '%s UŚMIECHA SIĘ.', '%s UŚMIECHAJĄ SIĘ.' }, { '%s JEST DO MUZYKI.', '%s SĄ DO MUZYKI.' },
     { '%s PRZYDA SIĘ NA TRENINGU.', '%s PRZYDADZĄ SIĘ NA TRENINGU.' }, { '%s TO NARZĘDZIE.', '%s TO NARZĘDZIA.' },
     { '%s ŚPI.', '%s ŚPIĄ.' } },
-  odd_one = 'KTÓRY JEST INNY?', where_colour = 'GDZIE JEST %s?', what_colour = 'JAKI TO KOLOR?', mix = 'CO WYJDZIE?',
+  odd_one = 'KTÓRY INNY?', touch_block = 'DOTKNIJ KLOCKA', where_colour = 'GDZIE JEST %s?', what_colour = 'JAKI TO KOLOR?', mix = 'CO WYJDZIE?',
   how_many_colour = 'POLICZ KOLOR: %s',
   colour_wool = { { 14, 'CZERWONY' }, { 1, 'POMARAŃCZOWY' }, { 4, 'ŻÓŁTY' }, { 13, 'ZIELONY' }, { 11, 'NIEBIESKI' },
     { 10, 'FIOLETOWY' }, { 6, 'RÓŻOWY' }, { 12, 'BRĄZOWY' }, { 0, 'BIAŁY' }, { 15, 'CZARNY' }, { 8, 'SZARY' } },

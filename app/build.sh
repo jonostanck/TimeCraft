@@ -62,17 +62,17 @@ cp "$GEN"/font{,_big}.png "$PNG/"
 for s in 19 22 27; do
   python3 -I tools/ttf2sprites.py --chars="$TEXT_CHARS" art/font/ttf/Jersey20-Regular.ttf $s 1 a_font$s "$GEN" FFF8EC 1A1410 >/dev/null
 done
-python3 -I tools/ttf2sprites.py --chars="DALEJ0123456789" art/font/ttf/Jersey20-Regular.ttf 16 1 a_font16g "$GEN" F9D985 1A1410 >/dev/null
+python3 -I tools/ttf2sprites.py --track=1 --chars="DALEJ0123456789" art/font/ttf/Jersey20-Regular.ttf 16 1 a_font16g "$GEN" F9D985 1A1410 >/dev/null
 # (small white: the calendar card, the games' counters; gold 18 / 27: the part of the day, the skill games'
 # goals and end; light green: the end's numbers;
-# brown: the coins' values, the clock's 12 3 6 9 in Jersey 10)
+# brown: the coins' values; dark brown: the clock's 1-12 in Jersey 20)
 CAPS="ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻ0123456789 +-:/!?."
-python3 -I tools/ttf2sprites.py --chars="$CAPS" art/font/ttf/Jersey20-Regular.ttf 16 1 a_font16 "$GEN" FFF8EC 1A1410 >/dev/null
-python3 -I tools/ttf2sprites.py --chars="$CAPS" art/font/ttf/Jersey20-Regular.ttf 18 1 a_font18g "$GEN" F9D985 1A1410 >/dev/null
+python3 -I tools/ttf2sprites.py --track=1 --chars="$CAPS" art/font/ttf/Jersey20-Regular.ttf 16 1 a_font16 "$GEN" FFF8EC 1A1410 >/dev/null
+python3 -I tools/ttf2sprites.py --track=1 --chars="$CAPS" art/font/ttf/Jersey20-Regular.ttf 18 1 a_font18g "$GEN" F9D985 1A1410 >/dev/null
 python3 -I tools/ttf2sprites.py --chars="$CAPS" art/font/ttf/Jersey20-Regular.ttf 27 1 a_font27g "$GEN" F9D985 1A1410 >/dev/null
 python3 -I tools/ttf2sprites.py --chars="0123456789+ MXPS" art/font/ttf/Jersey20-Regular.ttf 22 1 a_font22v "$GEN" D3EAA4 1A1410 >/dev/null
 python3 -I tools/ttf2sprites.py --chars="0123456789" art/font/ttf/Jersey20-Regular.ttf 19 1 a_font19b "$GEN" 815522 none >/dev/null
-python3 -I tools/ttf2sprites.py --chars="12369" art/font/ttf/Jersey10-Regular.ttf 17 1 a_clk "$GEN" 7D5733 none >/dev/null
+python3 -I tools/ttf2sprites.py --chars="0123456789" art/font/ttf/Jersey20-Regular.ttf 16 1 a_clk "$GEN" 583A2B none >/dev/null
 cp "$GEN"/a_font*.png "$GEN"/a_clk.png "$PNG/"
 python3 -I tools/compact_placeholder_strips.py "$PNG" "$GEN/compact_strips.lua" "$GEN/compact_dimensions.txt"
 LAYERS=$(lua5.4 -e "package.path='app/lua/?.lua;'..package.path for _, f in pairs(require('app.content.layout_$VARIANT').scenes) do

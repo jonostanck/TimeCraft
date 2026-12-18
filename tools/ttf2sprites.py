@@ -4,6 +4,7 @@ integer factor with nearest neighbour, so every stroke is exactly `scale` px (1-
 on the band). A drop shadow of `scale` px sits right-below, like the 1-px shadow at x1 (shadow=none: no shadow).
 usage: python3 -I tools/ttf2sprites.py [--aa] <font.ttf> <grid_pt> <scale> <name> <out_dir> [ink=FFF8EC] [shadow=1A1410]
   --aa: a smooth (not pixel) font: antialiased edges, no shadow (the date, owner v0.7.0: Cantarell)
+  --track=<px>: extra space between glyphs (Academy sizes under 20: the font's 1-px gaps back)
   --chars=<set>: only these characters (default: letters, digits, punctuation)
 Output: <name>.png (one-row atlas) + <name>.lua
   { file, h, cap = { top, height }, glyphs = { [ch] = { atlas_x, w, advance, left_bearing } } }
@@ -13,6 +14,9 @@ import os, subprocess, sys
 CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻ0123456789%:!?.,-/+'× "
 AA = '--aa' in sys.argv
 if AA: sys.argv.remove('--aa')
+TRACK = 0 # --track=<px>: extra space after every glyph (Jersey 20 below its 20-px grid loses its 1-px gaps)
+for a in [a for a in sys.argv if a.startswith('--track=')]:
+    TRACK = int(a[len('--track='):]); sys.argv.remove(a)
 for a in [a for a in sys.argv if a.startswith('--chars=')]:
     CHARS = a[len('--chars='):]; sys.argv.remove(a)
 
@@ -31,7 +35,7 @@ cap_h = int(hb.split('x')[1].split('+')[0]); cap_t = int(hb.split('+')[2])
 SH = S if not AA and shadow != 'none' else 0 # room for the shadow
 CH, glyphs, cells, ax = H * S + SH, [], [], 0
 for i, c in enumerate(CHARS):
-    adv = (label_w('H' + c + 'H') - hh) * S
+    adv = (label_w('H' + c + 'H') - hh + TRACK) * S
     if c == ' ':
         glyphs.append((c, ax, 0, adv, 0)); continue
     p = os.path.join(out, f'_g{i}.png')

@@ -156,15 +156,14 @@ for _, id in ipairs(Academy.GAMES) do
         for i, a in ipairs(t.ans) do
           if i ~= t.right then local w = 0 for _, c in ipairs(a.coins) do w = w + c end assert(w ~= s.price, 'two coin answers pay: ' .. where) end
         end
-      elseif id == 'coins' and s.kind == 'prices' then local sum = 0 for _, v in ipairs(s.list) do sum = sum + v end assert(tonumber(right.t) == sum, where)
-      elseif id == 'coins' and s.kind == 'price' then local pay = tonumber(t.q:match('%d+')) assert(tonumber(right.t) == pay - s.price, where)
+        assert(#right.coins <= 4, 'too many pieces: ' .. where)
       elseif id == 'clock' and s.kind == 'clock' and t.mode ~= 'clock' and not t.q:find('%d') then
         local hh, mm = right.t:match('(%d+):(%d+)')
         assert(tonumber(hh) % 12 == s.h % 12 and tonumber(mm) == s.m, where)
-      elseif id == 'colors' and s.kind == 'row' and t.mode == 'odd' then
+      elseif id == 'colors' and s.kind == 'wools' then
         local cnt = {}
-        for _, p in ipairs(s.list) do cnt[p[2]] = (cnt[p[2]] or 0) + 1 end
-        assert(cnt[s.list[t.right][2]] == 1, 'the odd one is not alone: ' .. where)
+        for _, v in ipairs(s.list) do cnt[v] = (cnt[v] or 0) + 1 end
+        assert(cnt[s.list[t.right]] == 1, 'the odd one is not alone: ' .. where)
       elseif id == 'colors' and s.kind == 'row' then
         local c, m = nil, 0
         for _, cw in ipairs(X.L.colour_wool) do if t.q:find(cw[2], 1, true) then c = cw[1] end end

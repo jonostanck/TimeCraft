@@ -37,6 +37,7 @@ function M.new(ctx)
   local F16 = Text.new(P, require('app.content.a_font16'), 'a_font16')
   local F18G = Text.new(P, require('app.content.a_font18g'), 'a_font18g')
   local F19B = Text.new(P, require('app.content.a_font19b'), 'a_font19b')
+  local F27G = Text.new(P, require('app.content.a_font27g'), 'a_font27g')
   local FCLK = Text.new(P, require('app.content.a_clk'), 'a_clk')
 
   -- ---- pictures: a strip's frame in a clip window ---------------------------------------------------
@@ -118,7 +119,7 @@ function M.new(ctx)
     o.count = K.label(o.wall, 194, 20, '', 'right')
     o.board = zimg(scr, 0, 132, 'a_board_purple')
     o.teacher = P.box(scr, 0, 360, W, 160) -- (boards: the teacher pointing, his wall behind him, y360)
-    zimg(o.teacher, 0, 0, 'a_teacher_point')
+    o.prof = zimg(o.teacher, 0, 0, 'a_teacher_point') -- (his poses: points at the task, cheers a right answer, thinks after a wrong one)
     -- header: the game's icon above its name
     o.icon_clip, o.icon = cut(scr, 82, 10, 'a_icon', 24, 22, 0)
     o.title = K.label(scr, W // 2, 68, '', 'center', F27)
@@ -174,7 +175,10 @@ function M.new(ctx)
     -- the clock: its face, the hour and minute hands (60 positions each), the pivot
     o.clock = P.box(o.show, 57, 172, 98, 98)
     zimg(o.clock, 0, 0, 'a_clock_face')
-    for _, n in ipairs({ { '12', 49, 19 }, { '3', 79, 49 }, { '6', 49, 79 }, { '9', 19, 49 } }) do K.label(o.clock, n[2], n[3], n[1], 'center', FCLK) end
+    for h = 1, 12 do -- (owner 2026-12-18: all twelve hours, dark and clear; the face without its ticks)
+      local a = h * math.pi / 6
+      K.label(o.clock, 49 + math.floor(math.sin(a) * 33 + 0.5), 49 - math.floor(math.cos(a) * 33 + 0.5), tostring(h), 'center', FCLK)
+    end
     o.hh_clip, o.hh = cut(o.clock, 0, 0, 'a_hour_hand', 49, 49, 0)
     o.mh_clip, o.mh = cut(o.clock, 0, 0, 'a_minute_hand', 49, 49, 0)
     zimg(o.clock, 44, 44, 'a_pivot')
@@ -183,7 +187,7 @@ function M.new(ctx)
     o.card = P.box(o.show, 30, 194, 152, 52)
     zimg(o.card, 0, 0, 'a_calendar_card')
     o.card_t = K.label(o.card, 76, 11, '', 'center', F16)
-    o.month = K.label(o.card, 76, 34, '', 'center', F22)
+    o.month = K.label(o.card, 76, 34, '', 'center', F27G) -- (the asked month in gold: not one of the answers, owner 2026-12-18)
     o.wd = {}
     for i = 1, 7 do
       o.wd[i] = { n = K.label(o.card, 13 + 21 * (i - 1), 28, L.days_short[i], 'center', F16), dot = zimg(o.card, 7 + 21 * (i - 1), 37, 'a_day_0') }
@@ -191,8 +195,8 @@ function M.new(ctx)
     -- the market (board pl:coins): the thing, its price in a gold frame
     o.price = zimg(o.show, 134, 238, 'a_gold_23x20')
     o.price_n = K.label(o.show, 0, 0, '', 'center', F22)
-    o.pizza = zimg(o.show, 52, 166, 'a_pizza_2')
-    o.sector = zimg(o.show, 52, 166, 'a_empty_sector_2')
+    o.plate = zimg(o.show, 52, 172, 'a_plate') -- (board pl:fractions: the plate, the piece left on it)
+    o.pizza = zimg(o.show, 52, 172, 'a_pizza_2')
     o.scale = P.box(o.show, 0, 0, W, 520)
     zimg(o.scale, 36, 186, 'a_scale_beam')
     zimg(o.scale, 96, 192, 'a_scale_base')
@@ -224,6 +228,15 @@ function M.new(ctx)
       o.cards[i] = c
     end
     -- the odd-one taps (a row of pictures)
+    -- the odd colour out (board pl:colors): four blocks in tiles, x26 + 40 each, y205
+    o.wbox, o.wools = P.box(o.show, 0, 0, W, 520), {}
+    for i = 1, 4 do
+      local b = { box = P.box(o.wbox, 26 + (i - 1) * 40, 205, 38, 44) }
+      b.frame = tile(b.box, 0, 0, 'a_tile_19x22')
+      b.clip, b.img = cut(b.box, 4, 4, 'a_wools', 15, 18, 0)
+      P.on(b.box, 'clicked', function() self:answer(i) end)
+      o.wools[i] = b
+    end
     o.taps = {}
     for i = 1, 6 do
       o.taps[i] = P.box(o.show, 0, 0, 44, 44)
@@ -259,8 +272,7 @@ function M.new(ctx)
       c.label = K.label(c.box, 28, 24, '', 'center', F22)
       for j = 1, 4 do
         local b = P.box(c.box, 0, 0, 20, 20)
-        zimg(b, 0, 0, 'a_coin_10')
-        c.coins[j] = { box = b, n = K.label(b, 10, 10, '', 'center', F19B) }
+        c.coins[j] = { box = b, img = zimg(b, 0, 0, 'a_coin_10'), n = K.label(b, 10, 10, '', 'center', F19B), nn = K.label(b, 10, 10, '', 'center', F16) } -- (nn: white on a banknote)
       end
       P.on(c.box, 'clicked', function() self:answer(i) end)
       o.ctiles[i] = c
@@ -387,7 +399,7 @@ function M.new(ctx)
     for _, l in ipairs(o.tags) do l:set('') end
     o.used = {}
     P.visible(o.path.holder, false)
-    for _, k in ipairs({ 'clock', 'card', 'pizza', 'sector', 'scale', 'gap', 'mark', 'grid', 'split', 'price' }) do P.visible(o[k], false) end
+    for _, k in ipairs({ 'clock', 'card', 'pizza', 'plate', 'wbox', 'scale', 'gap', 'mark', 'grid', 'split', 'price' }) do P.visible(o[k], false) end
     o.price_n:set('')
     for i = 1, 3 do P.visible(o.ctiles[i].box, false) end
     for _, c in ipairs(o.cards) do P.visible(c.box, false) end
@@ -438,7 +450,7 @@ function M.new(ctx)
     hide_show()
     local k = s.kind
     if k == 'pics' then
-      if s.big and t.words then o.mid[1].put(s.pic, W // 2, 216) elseif s.big then o.bigpic.put(s.pic, W // 2, 222) else many(s.pic, s.n, 214) end
+      if s.big and t.words then o.bigpic.put(s.pic, W // 2, 216) elseif s.big then o.bigpic.put(s.pic, W // 2, 222) else many(s.pic, s.n, 214) end
       if s.t then tag(W // 2, 262, s.t, K.big) end
     elseif k == 'pairs_n' then
       -- two groups side by side, a line between them (one above the other looked like one heap)
@@ -452,20 +464,15 @@ function M.new(ctx)
       tag(W // 2, 206, s.op == 1 and '+' or '-', K.big)
       tag(W // 2, 258, s.t, K.big)
     elseif k == 'pizza' then
-      P.src(o.pizza, 'a_pizza_' .. s.n) P.src(o.sector, 'a_empty_sector_' .. s.n)
-      P.visible(o.pizza, true) P.visible(o.sector, true)
+      P.src(o.pizza, 'a_pizza_' .. s.n)
+      P.visible(o.plate, true) P.visible(o.pizza, true)
     elseif k == 'scale' then P.visible(o.scale, true) o.pan1:set(s.a .. '+' .. s.b)
-    elseif k == 'price' or k == 'prices' then -- (board pl:coins: the thing 58,219, its price in gold 134,238)
-      local txt = s.price and tostring(s.price) or table.concat(s.list, '+')
-      local wide = s.list ~= nil
-      o.bigpic.put(s.pic, wide and 66 or 91, 255)
-      P.src(o.price, wide and 'a_gold_46x20' or 'a_gold_23x20')
-      P.move(o.price, wide and 110 or 134, 238)
+    elseif k == 'price' then -- (board pl:coins: the thing 58,219, its price in gold 134,238)
+      o.bigpic.put(s.pic, 91, 255)
       P.visible(o.price, true)
-      local cx = wide and 156 or 157
-      o.price_n.x, o.price_n.str = cx, nil
+      o.price_n.x, o.price_n.str = 157, nil
       P.guard(function() o.price_n.holder:set({ y = 258 - F22.cap[1] - F22.cap[2] // 2 }) end)
-      o.price_n:set(txt)
+      o.price_n:set(tostring(s.price))
     elseif k == 'clock' then
       P.visible(o.clock, true) set_clock(s.h, s.m)
       P.guard(function() o.clock:set({ y = t.mode == 'clock' and 176 or 168 }) end) -- (set: board pl:clock_set)
@@ -484,7 +491,7 @@ function M.new(ctx)
       tag(x0 + n * 24, 212, '?', K.big)
     elseif k == 'mosaic' then
       for i, c in ipairs(s.grid) do
-        local x, y = 70 + ((i - 1) % 4) * 24, 186 + ((i - 1) // 4) * 24
+        local x, y = 70 + ((i - 1) % 4) * 24, 212 + ((i - 1) // 4) * 24
         if i == s.hi then P.visible(o.gap, true) P.guard(function() o.gap:set({ x = x - 11, y = y - 11 }) end)
           P.visible(o.mark, true) P.move(o.mark, x - 12, y - 11)
         elseif (i - 1) % 4 < 2 or not s.upto or i < s.hi then o.small[i].put({ 'wool', c }, x, y) end
@@ -501,6 +508,13 @@ function M.new(ctx)
         if t.mode == 'odd' then P.visible(o.taps[i], true) P.guard(function() o.taps[i]:set({ x = x - 22, y = 192 }) end) end
       end
       if s.t then tag(W // 2, 284, s.t) end -- (board pl:riddles: "3 WSKAZÓWKI" under the clues)
+    elseif k == 'wools' then
+      P.visible(o.wbox, true)
+      for i, b in ipairs(o.wools) do
+        fset(b.frame, 'a_tile_19x22') P.opa(b.img, 255)
+        P.move(b.img, -s.list[i] * 15 * Z, 0)
+      end
+      tag(W // 2, 278, s.t)
     elseif k == 'plus' then
       o.mid[1].put(s.a, 60, 212) o.mid[2].put(s.b, 132, 212)
       tag(96, 212, '+', K.big) tag(172, 212, '=?', K.big)
@@ -542,13 +556,16 @@ function M.new(ctx)
     self.n = self.n + 1
     local t = self.tasks[self.n]
     self.task, self.tries, self.wait = t, 0, nil
+    P.src(o.prof, 'a_teacher_point')
     for i, d in ipairs(o.dots) do P.src(d, i <= self.n and 'a_dot_on' or 'a_dot_off') end
-    head(self.game, t.mode == 'clock' and L.clock_set or L.game[self.game])
+    local id = t.icon or self.game -- (boards pl:fractions, weight: a math task under its own title and icon)
+    head(id, t.mode == 'clock' and L.clock_set or L.game[id])
     local green = t.board == 'green'
     -- word answers, a clock to read (its question below it, board pl:clock) and four memory pairs need the
     -- tall board (to y420), the library below it
     local reading = t.show.kind == 'clock' and t.mode ~= 'clock'
-    local tall = t.board == 'purple' and (t.words or reading or t.show.kind == 'cards' and #t.show.list > 6)
+    local mirror = t.show.kind == 'mosaic' -- (its two-line question: the pattern and the answers lower, owner 2026-12-18)
+    local tall = t.board == 'purple' and (t.words or reading or mirror or t.show.kind == 'cards' and #t.show.list > 6)
     backdrop(tall and 'purple_144' or t.board, t.scene, green)
     if tall then lib(420, 20) end
     o.count:set(self.n .. ' / ' .. Academy.TASKS)
@@ -560,7 +577,7 @@ function M.new(ctx)
     elseif t.mode == 'path' then self:ask(up(t.q), nil, 145)
     else
       self:ask(up(t.q), t.q2 and up(t.q2))
-      if t.scene then ay = 312 end -- (boards pl:nature, pl:riddles)
+      if t.scene then ay = 312 elseif mirror then ay = 318 end -- (boards pl:nature, pl:riddles; the mirror)
     end
     for i = 1, 3 do P.guard(function() o.tiles[i].box:set({ x = TILE_X[i], y = ay }) end) end
     self.ay = ay
@@ -628,7 +645,8 @@ function M.new(ctx)
           if v then
             local row, inrow = (j - 1) // 2, math.min(2, n - (j - 1) // 2 * 2)
             P.guard(function() cn.box:set({ x = 28 - (inrow * 22 - 2) // 2 + (j - 1) % 2 * 22, y = 24 - ((n + 1) // 2 * 22 - 2) // 2 + row * 22 }) end)
-            cn.n:set(tostring(v))
+            P.src(cn.img, v >= 10 and 'a_note_10' or 'a_coin_10') -- (10, 20, 50: banknotes)
+            cn.n:set(v < 10 and tostring(v) or '') cn.nn:set(v >= 10 and tostring(v) or '')
           end
         end
       elseif t.words then
@@ -666,6 +684,7 @@ function M.new(ctx)
   end
 
   local function correct(self_)
+    P.src(parts.prof, 'a_teacher_cheer')
     self_.right = self_.right + (self_.tries == 0 and 1 or 0)
     self_.wait = 6 -- 0.6 s, then the next task
   end
@@ -699,13 +718,17 @@ function M.new(ctx)
       return
     end
     if i == t.right then
-      if t.mode ~= 'odd' then look(t, i, 'green') end
+      if t.mode ~= 'odd' then look(t, i, 'green') elseif t.show.kind == 'wools' then fset(parts.wools[i].frame, 'a_green_19x22') end
       local b = parts.tiles[i]
       if b and not t.words and t.scene ~= 'market' and t.mode ~= 'odd' then -- (board pl:correct: a tick at the green tile's corner)
         P.guard(function() b.check:set({ x = 32, y = 2 }) end)
         P.visible(b.check, true)
       end
       correct(self)
+    elseif t.show.kind == 'wools' then -- a wrong block's tile goes grey (as the other tiles, board pl:hint)
+      self.tries = self.tries + 1
+      fset(parts.wools[i].frame, 'a_locked_19x22')
+      P.src(parts.prof, 'a_teacher_think')
     elseif t.mode == 'odd' then -- a wrong picture of the row fades
       self.tries = self.tries + 1
       local slot = #t.show.list > 4 and parts.small[i] or parts.mid[i]
@@ -713,6 +736,7 @@ function M.new(ctx)
     else
       -- (board pl:hint) the wrong tile goes grey and a gold line asks to try again, 15 px above the tiles
       self.tries = self.tries + 1
+      P.src(parts.prof, 'a_teacher_think')
       look(t, i, 'locked')
       local h = parts.hint
       h.str = nil
@@ -795,6 +819,7 @@ function M.new(ctx)
     o.xp:set(string.format(L.xp_of, state.xp - from, to - from))
     head('academy', done and L.level_done or L.round_end)
     backdrop('green', nil, true)
+    P.src(parts.prof, self.right >= Academy.TASKS - 1 and 'a_teacher_cheer' or 'a_teacher_point') -- (a good round: he cheers)
     for _, d in ipairs(o.dots) do P.src(d, 'a_dot_on') end
     self.mode, self.task = 'done', nil
     only('done')

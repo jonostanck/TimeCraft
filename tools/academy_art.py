@@ -35,6 +35,9 @@ COLOURS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'white', 'black
 strip('a_shape', [src / 'shapes' / f'{s}_{c}.png' for s in SHAPES for c in COLOURS])
 index['shape'], index['colour'] = SHAPES, COLOURS
 strip('a_wool', [src / 'shapes' / f'wool_{i:02d}.png' for i in range(16)])
+# the odd colour out (board pl:colors): narrower blocks in their tiles, 15x18 (3 middle columns out, no scaling)
+m(*[a for i in range(16) for a in ('(', str(src / 'shapes' / f'wool_{i:02d}.png'), '-trim', '+repage', '-gravity', 'center', '-chop', '3x0', ')')],
+  '+append', '+repage', 'PNG32:' + str(out / 'a_wools.png'))
 EMO = ['happy', 'sad', 'angry', 'fear', 'surprise', 'tired', 'calm', 'disgust']
 strip('a_emo', [src / 'emotion' / f'{e}.png' for e in EMO])
 SIT = ['present', 'lost_toy', 'fallen_tower', 'dark_room', 'new_friend', 'sleep', 'win', 'argument']
@@ -66,12 +69,11 @@ index['lex'] = cats
 
 # single pictures, named a_<file>
 for d, names in {
-    'scene': ['wall_tile', 'library_left', 'library_window', 'library_right', 'meadow', 'market', 'cave', 'balance', 'teacher_point'],
+    'scene': ['wall_tile', 'library_left', 'library_window', 'library_right', 'meadow', 'market', 'cave', 'balance', 'teacher_point', 'teacher_cheer', 'teacher_think'],
     'ui': ['check', 'cross', 'dot_on', 'dot_off', 'star_5_full', 'star_5_empty', 'star_7_full', 'star_7_empty',
            'xp_bar', 'xp_fill_column', 'padlock', 'sword_action', 'bubble_tail', 'f_key', 'f_key_on', 'heart'],
     'time': ['clock_face', 'compass_face', 'pivot', 'calendar_card', 'day_0', 'day_1', 'day_3'],
-    'math': ['coin_10', 'coin_15', 'coin_22', 'plate', 'pizza_2', 'pizza_3', 'pizza_4', 'pizza_8',
-             'empty_sector_2', 'empty_sector_3', 'empty_sector_4', 'empty_sector_8', 'graph_axis', 'graph_bar',
+    'math': ['coin_10', 'note_10', 'coin_15', 'coin_22', 'plate', 'pizza_2', 'pizza_3', 'pizza_4', 'pizza_8', 'graph_axis', 'graph_bar',
              'scale_base', 'scale_beam', 'scale_pan', 'weight_18', 'weight_22'],
     'memory': ['card_back', 'card_empty'],
     'logic': ['flag'],
@@ -114,10 +116,9 @@ for k in range(16):
     cells.append(p)
 strip('a_needle', cells)
 for p in cells: p.unlink()
-# pizza and empty sectors come whole (a plate of n parts); the code shows k of them by turning? no: by n
 # 9-slice frames (insets 4 art px) at the sizes the screens use, in art pixels
 FRAMES = {'tile': 'ui/tile', 'green': 'ui/green', 'red': 'ui/red', 'gold': 'ui/gold', 'locked': 'ui/locked'}
-SIZES = [(24, 22), (76, 20), (32, 24), (76, 26), (24, 30), (30, 26), (46, 22), (78, 24), (37, 25), (28, 24), (23, 20), (46, 20), (92, 17), (94, 30), (94, 34)] # (78x24 the list rows, 37x25 the levels)
+SIZES = [(24, 22), (76, 20), (32, 24), (76, 26), (24, 30), (30, 26), (46, 22), (78, 24), (37, 25), (28, 24), (23, 20), (92, 17), (94, 30), (94, 34), (19, 22)] # (78x24 the list rows, 37x25 the levels)
 for k, f in FRAMES.items():
     for w, h in SIZES:
         p = src / (f + '.png')

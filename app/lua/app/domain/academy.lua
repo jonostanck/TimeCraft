@@ -237,8 +237,8 @@ function G.math(r, lv, X)
       return { q = L.result, board = 'green', show = { kind = 'text', t = (x * y) .. ' : ' .. x .. ' = ?' }, ans = texts(a), right = k }
     elseif kind == 3 then
       local n = r.pick({ 2, 3, 4, 8 })
-      local all = { '1/2', '2/3', '3/4', '7/8' }
-      local right = ({ [2] = '1/2', [3] = '2/3', [4] = '3/4', [8] = '7/8' })[n]
+      local all = { '1/2', '1/3', '1/4', '1/8' } -- (board pl:fractions: one piece of the pizza left on the plate)
+      local right = '1/' .. n
       local a, k = three(r, right, function() return r.pick(all) end)
       return { q = L.left_over, board = 'green', icon = 'fractions', show = { kind = 'pizza', n = n }, ans = texts(a), right = k }
     end
@@ -267,51 +267,34 @@ function G.math(r, lv, X)
   return { q = L.result, board = 'green', show = { kind = 'text', t = x .. sign .. y .. ' = ?' }, ans = texts(a), right = k }
 end
 
--- coins 1, 2, 5 (no currency, owner 2026-12-18): a picture of a thing with its price
-local function coin_sets(n)
-  local sets = {}
-  for c5 = 0, n // 5 do
-    for c2 = 0, (n - 5 * c5) // 2 do
-      local c1 = n - 5 * c5 - 2 * c2
-      if c1 + c2 + c5 <= 4 then
-        local s = {}
-        for _ = 1, c5 do s[#s + 1] = 5 end
-        for _ = 1, c2 do s[#s + 1] = 2 end
-        for _ = 1, c1 do s[#s + 1] = 1 end
-        sets[#sets + 1] = s
-      end
-    end
+-- money (owner 2026-12-18): a thing with its price in digits; which coins pay it. Coins 1, 2, 5 at levels
+-- 1-2, then banknotes 10, 20, 50 too (no currency); at most four pieces
+local MONEY = { { 5, 2, 1 }, { 5, 2, 1 }, { 10, 5, 2, 1 }, { 20, 10, 5, 2, 1 }, { 50, 20, 10, 5, 2, 1 }, { 50, 20, 10, 5, 2, 1 } }
+local PRICES = { { 1, 5 }, { 3, 10 }, { 6, 20 }, { 11, 40 }, { 21, 70 }, { 31, 99 } }
+local function money_sets(n, d, from, left, acc, out) -- every way to pay n with up to `left` pieces, largest first
+  if n == 0 then out[#out + 1] = { table.unpack(acc) } return out end
+  if left == 0 then return out end
+  for i = from, #d do
+    if d[i] <= n then acc[#acc + 1] = d[i] money_sets(n - d[i], d, i, left - 1, acc, out) acc[#acc] = nil end
   end
-  return sets
+  return out
 end
+M.money_sets = money_sets
 function G.coins(r, lv, X)
   local L = X.L
   local thing = lexpic(r.pick(of_cat(X, r.pick({ FOOD, 3 }))))
-  if lv <= 2 then -- which coins pay the price
-    local price = r.int(lv == 1 and 1 or 3, lv == 1 and 5 or 10)
-    local good = coin_sets(price)
-    local right = r.pick(good)
-    local key = function(s) return table.concat(s, ',') end
-    local a, k = three(r, right, function()
-      local bad = coin_sets(math.max(1, price + r.pick({ -2, -1, 1, 2 })))
-      return #bad > 0 and r.pick(bad) or nil
-    end, key)
-    local ans = {}
-    for i, s in ipairs(a) do ans[i] = { coins = s } end
-    return { q = L.which_coins, scene = 'market', show = { kind = 'price', pic = thing, price = price }, ans = ans, right = k }
-  end
-  local p1, p2 = r.int(1, lv <= 3 and 9 or 15), r.int(1, lv <= 3 and 9 or 15)
-  if lv == 3 or lv == 6 then
-    local p3 = lv == 6 and r.int(1, 15) or 0
-    local s = p1 + p2 + p3
-    local a, k = three(r, s, near(r, s, 2, 50, 3))
-    return { q = L.total, scene = 'market', show = { kind = 'prices', pic = thing, list = p3 > 0 and { p1, p2, p3 } or { p1, p2 } },
-      ans = texts(a), right = k }
-  end
-  local pay = lv == 4 and 10 or 20
-  local price = r.int(1, pay - 1)
-  local a, k = three(r, pay - price, near(r, pay - price, 1, pay, 3))
-  return { q = L.change:format(pay), scene = 'market', show = { kind = 'price', pic = thing, price = price }, ans = texts(a), right = k }
+  local d, pr = MONEY[lv], PRICES[lv]
+  local price, good
+  repeat price = r.int(pr[1], pr[2]) good = money_sets(price, d, 1, 4, {}, {}) until #good > 0
+  local right = r.pick(good)
+  local key = function(s) return table.concat(s, ',') end
+  local a, k = three(r, right, function()
+    local bad = money_sets(math.max(1, price + r.pick({ -5, -2, -1, 1, 2, 5 })), d, 1, 4, {}, {})
+    return #bad > 0 and r.pick(bad) or nil
+  end, key)
+  local ans = {}
+  for i, s in ipairs(a) do ans[i] = { coins = s } end
+  return { q = L.which_coins, scene = 'market', show = { kind = 'price', pic = thing, price = price }, ans = ans, right = k }
 end
 
 local function hhmm(h, m) return string.format('%d:%02d', h, m) end
@@ -577,8 +560,8 @@ function G.colors(r, lv, X)
       if near_[base[1]] then other = { near_[base[1]] } end
     end
     local list, k = {}, r.int(1, 4)
-    for i = 1, 4 do list[i] = { 'wool', i == k and other[1] or base[1] } end
-    return { q = L.odd_one, board = 'purple', mode = 'odd', show = { kind = 'row', list = list }, right = k }
+    for i = 1, 4 do list[i] = i == k and other[1] or base[1] end
+    return { q = L.odd_one, board = 'purple', mode = 'odd', show = { kind = 'wools', list = list, t = L.touch_block }, right = k }
   elseif lv == 2 then -- where is <colour>
     local c = r.pick(COL)
     local a, k = three(r, c, function() return r.pick(COL) end, function(v) return v[1] end)
