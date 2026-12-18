@@ -291,6 +291,23 @@ banks ride inside the bundle as lazily-called modules (the simulator has no `io`
 
 ## 10. Owner decisions
 
+**2026-12-18 (owner), over the tables above:**
+- **SKLEPIK → MONETY / COINS:** play coins 1, 2, 5 (no currency name, no emeralds), so it never mixes with TARG,
+  where emeralds really pay.
+- **RACHUNKI** also takes measuring: the balance scale ("which weight balances it?" = an equation), longer /
+  heavier / holds more. **A 6th level** for ages 9–10: times tables, division, fractions (half, quarter of a
+  pizza), reading a simple bar chart.
+- **New games:** KSZTAŁTY / SHAPES (shape names, symmetry: finish the mosaic as in a mirror, turns, above /
+  under / left / right; tap-based, a 4×4 grid fits the screen) and UCZUCIA / FEELINGS (faces and what to do).
+- **LITERY** also takes rhymes and syllables (how many syllables, which word rhymes).
+- **Age bands:** WIEK 4–5 · 6 · 7–8 · 9–10 in USTAWIENIA → TREŚCI (band D 9–10 opens level 6).
+- No separate health and safety game.
+- **SŁÓWKA = learning a foreign language** (English for the Polish version). The game ships in PL and EN first,
+  more languages later, probably one package per language (each language's banks ~140 KB).
+- Skill games: WAGONIK with generated tracks (random segments, harder the further you ride), RÓWNOWAGA,
+  KOMPAS (needs the band's magnetometer: unverified); one shared end screen. ŁOWISKO stays a menu section
+  like KOPALNIA and DRWAL, never a game.
+
 1. **Age setting** WIEK 4–5 / 6 / 7–8 in TREŚCI, and the band table (§4).
 2. **5 levels a game** instead of GDD 17's three (§3); +20 XP for each first finish (§5 of the rules) then
    comes to 70 × 20 = 1 400 XP over the whole Academy.

@@ -1,7 +1,7 @@
 # TimeCraft — podglądy gier edukacyjnych i zręcznościowych (polecenie dla GPT)
 
 Wklej całość do GPT razem z plikami z folderu `tmp/gpt_gry` (01 menu v7, 02–04 ŚWIATY, PANEL RODZICA,
-PRZERWA z pakietu v3, 05–14 referencje wybrane przez właściciela (plansza AKADEMIA — MINIGRY EDUKACYJNE, LICZENIE / ZEGAR / RÓWNOWAGA w drewnie,
+PRZERWA z pakietu v3, 15–16 panel rodzica TREŚCI i CZAS GRY (wzór wiersza z − +), 05–14 referencje wybrane przez właściciela (plansza AKADEMIA — MINIGRY EDUKACYJNE, LICZENIE / ZEGAR / RÓWNOWAGA w drewnie,
 ACADEMY: MATH i ACADEMY: PATTERNS z nauczycielem, UI KIT, MINECART RUN).
 
 ---
@@ -46,57 +46,69 @@ Po akceptacji podglądów zamówię z nich pakiet produkcyjny, tak jak przy Świ
 - Wszystko musi pasować do obecnej gry: tła ekranów, ramki, przyciski i nagłówki jak w ŚWIATACH i
   PANELU RODZICA.
 
-## Plansza 1 — AKADEMIA: wejście i wspólne ekrany (5 ekranów)
+## Plansza 1 — AKADEMIA: wejście i wspólne ekrany (6 ekranów)
 
-1. **AKADEMIA** — wybór gry: lista lub kafelki z ikoną i nazwą gry; przy każdej gwiazdki poziomu (1–5);
-   gra zablokowana przyciemniona z kłódką i numerem poziomu w prawym górnym rogu; pager 1 / 3.
-2. **Wybór poziomu** jednej gry (np. ZEGAR): poziomy 1–5, ukończone z gwiazdką, następny podświetlony.
+1. **AKADEMIA** — wybór gry: lista lub kafelki z ikoną i nazwą gry; przy każdej gwiazdki poziomu (1–6);
+   gra zablokowana przyciemniona z kłódką i numerem poziomu w prawym górnym rogu; pager 1 / 4.
+2. **Wybór poziomu** jednej gry (np. ZEGAR): poziomy 1–6, ukończone z gwiazdką, następny podświetlony.
 3. **Dobra odpowiedź** w trakcie rundy (na przykładzie RACHUNKÓW): zielony kafelek z ptaszkiem, mała iskra.
 4. **Podpowiedź** po złej odpowiedzi (na przykładzie LICZENIA): jedna błędna odpowiedź wyszarzona, nauczyciel
    wskazuje.
 5. **Koniec rundy:** „SUPER!” z nauczycielem, zdobyte +10 XP i pasek poziomu, przycisk DALEJ (zielony).
+6. **WIEK DZIECKA** w panelu rodzica (USTAWIENIA → TREŚCI), w wyglądzie panelu v3: wiersz WIEK z wartością
+   4–5 / 6 / 7–8 / 9–10 i przyciskami − +; pod spodem krótko, co się zmienia (które gry i poziomy).
 
-## Plansze 2–4 — 14 gier Akademii (po jednym ekranie na grę, 5 ekranów na planszę)
+## Plansze 2–5 — 16 gier Akademii (po jednym ekranie na grę, plus 3 dodatkowe; 5 ekranów na planszę)
 
-Na każdym ekranie przykładowe zadanie z podanego poziomu i trzy odpowiedzi.
+Na każdym ekranie przykładowe zadanie z podanego poziomu i trzy odpowiedzi. Napisy rysuje gra (gra wyjdzie po
+polsku i angielsku, później w innych językach), więc **żadnych słów w grafice**: obrazki, cyfry i symbole muszą
+być zrozumiałe w każdym języku.
 
 | Gra | Ekran przykładowy |
 |---|---|
 | LICZENIE | „ILE?” — 3 szmaragdy w drewnianej ramce, odpowiedzi 2 / 3 / 4 (poziom 1) |
 | RACHUNKI | tablica „7 + 5 = ?” z jabłkami pod spodem, odpowiedzi 11 / 12 / 13 (poziom 2) |
-| SKLEPIK | jabłko za 3 szmaragdy i sakiewka z 5, „STAĆ CIĘ?” — TAK / NIE (poziom 2) |
-| ZEGAR | duży zegar z tarczą, „KTÓRA GODZINA?” — 3:00 / 3:30 / 4:00 (poziom 2) |
-| KALENDARZ | kartka kalendarza z dniem tygodnia, „JAKI DZIEŃ PO WTORKU?” (poziom 2) |
+| RACHUNKI: WAGA | waga szalkowa: na jednej szalce ciężarek 3 i 2, na drugiej „?”, „CO ZRÓWNOWAŻY WAGĘ?” — 4 / 5 / 6 |
+| RACHUNKI: UŁAMKI | pizza podzielona na 4, dwie części zjedzone, „ILE ZOSTAŁO?” — ½ / ¼ / ¾ (poziom 6, 9–10 lat) |
+| MONETY | **udawane złote monety 1, 2, 5 bez nazwy waluty i bez szmaragdów** (nie może się mylić z TARGIEM, gdzie płaci się naprawdę): na straganie jabłko z karteczką 3, „KTÓRE MONETY?” — trzy zestawy monet (poziom 2) |
+| ZEGAR | duży zegar w drewnianej oprawie, „KTÓRA GODZINA?” — 3:00 / 3:30 / 4:00 (poziom 2) |
+| ZEGAR: USTAW | zegar z dużymi wskazówkami do przestawiania strzałkami, cel „7:15” (poziom 4) |
+| KALENDARZ | kartka kalendarza z kolorowymi kropkami dni, „JAKI DZIEŃ PO WTORKU?” (poziom 2) |
 | WZORY | rząd ■ ▲ ■ ▲ ?, odpowiedzi ■ / ▲ / ● (poziom 2) |
-| LITERY | obrazek kota, „NA JAKĄ LITERĘ?” — K / M / L (poziom 2) |
+| KSZTAŁTY | mozaika 4 × 4 z kolorowych klocków, lewa połowa gotowa, „DOKOŃCZ JAK W LUSTRZE”, pod spodem paleta 3 kolorów (poziom 3) |
+| LITERY | obrazek kota, „NA JAKĄ LITERĘ?” — trzy litery (poziom 2); w podpisie: ten sam ekran służy też rymom i sylabom |
 | CZYTANIE | dymek „KOT ŚPI NA KOCU.”, „O CZYM TO ZDANIE?” — dwa obrazki (poziom 4) |
 | KOLORY | „KTÓRY INNY?” — trzy czerwone klocki i jeden niebieski (poziom 2) |
 | PAMIĘĆ | siatka 3 × 2 zakrytych kart, dwie odkryte pary (poziom 2) |
 | LOGIKA | ścieżka na trawie z kamieniami, bohater i flaga, strzałki ↑ → ↓ do ułożenia (poziom 3) |
 | PRZYRODA | „KTO DAJE MLEKO?” — krowa / kura / świnka (poziom 1) |
 | ZAGADKI | trzy obrazki-wskazówki (ogon, mleko, miauczy), „KTO TO?” — trzy zwierzęta (poziom 1) |
-| SŁÓWKA | obrazek jabłka, „PO ANGIELSKU?” — APPLE / DOG / RED (poziom 1) |
+| UCZUCIA | duża buzia bohatera (smutna), „JAK SIĘ CZUJE?” — trzy buzie: radość / smutek / złość (poziom 1) |
+| SŁÓWKA | nauka języka obcego: obrazek jabłka, „PO ANGIELSKU?” — trzy słowa (poziom 1) |
 
-Kolejność: plansza 2 LICZENIE, RACHUNKI, SKLEPIK, ZEGAR, KALENDARZ; plansza 3 WZORY, LITERY, CZYTANIE,
-KOLORY, PAMIĘĆ; plansza 4 LOGIKA, PRZYRODA, ZAGADKI, SŁÓWKA i ZEGAR poziom 4 (ustawianie wskazówek
-przeciąganiem albo strzałkami).
+Kolejność: plansza 2 LICZENIE, RACHUNKI, RACHUNKI: WAGA, RACHUNKI: UŁAMKI, MONETY; plansza 3 ZEGAR,
+ZEGAR: USTAW, KALENDARZ, WZORY, KSZTAŁTY; plansza 4 LITERY, CZYTANIE, KOLORY, PAMIĘĆ, LOGIKA; plansza 5
+PRZYRODA, ZAGADKI, UCZUCIA, SŁÓWKA.
 
-## Plansza 5 — gry zręcznościowe (5 ekranów)
+## Plansza 6 — gry zręcznościowe (4 ekrany)
 
 Nagłówek z ikoną działu jak wszędzie; sterowanie dotykiem duże, przechylanie nadgarstka tylko jako dodatek.
 Bez limitu czasu i bez przegrywania na stałe.
 
 1. **WAGONIK** — jazda w kopalni (jak MINECART RUN): bohater w wagoniku, szyny na belkach, szmaragdy do
-   zebrania, kryształy, latarnia; u góry 3 serca i licznik; na dole dwa przyciski SKOK i SCHYL.
-2. **WAGONIK — koniec przejazdu:** zebrane szmaragdy, +5 XP, ZAGRAJ JESZCZE / WRÓĆ.
-3. **RÓWNOWAGA** — kryształ na desce nad trawą (jak na referencji), przechyl nadgarstek, żeby utrzymać go na
+   zebrania, kryształy, latarnia; u góry 3 serca i licznik przejechanych metrów; na dole dwa przyciski SKOK i
+   SCHYL. Trasa jest losowana z kawałków (dziura w torach, nisko zawieszona belka, wzniesienie) i robi się
+   trudniejsza im dalej: pokaż na ekranie dziurę i belkę przed wagonikiem. Kawałki trasy rysuj jako osobne,
+   powtarzalne elementy.
+2. **RÓWNOWAGA** — kryształ na desce nad trawą (jak na referencji), przechyl nadgarstek, żeby utrzymać go na
    jednym z trzech szerokich pól; strzałki ◀ ▶ jako zapas.
-4. **RÓWNOWAGA — udało się:** kryształ stoi na środku pola, iskry, +5 XP, ZAGRAJ JESZCZE / WRÓĆ.
-5. **KOMPAS** — kompas na środku, strzałka do wskazanej strony świata, „OBRÓĆ SIĘ NA PÓŁNOC”.
+3. **KOMPAS** — kompas na środku, strzałka do wskazanej strony świata, „OBRÓĆ SIĘ NA PÓŁNOC”.
+4. **Koniec gry** (wspólny dla wszystkich gier zręcznościowych, na przykładzie WAGONIKA): zebrane szmaragdy,
+   najlepszy wynik, +5 XP, ZAGRAJ JESZCZE / WRÓĆ.
 
 ## Czego oczekuję
 
-- 5 plansz PNG, na każdej 5 ekranów 212 × 520 obok siebie (albo 2×: 424 × 1040), z podpisem pod każdym
+- 6 plansz PNG, na każdej 4–6 ekranów 212 × 520 obok siebie (albo 2×: 424 × 1040), z podpisem pod każdym
   ekranem (nazwa ekranu, jedno zdanie, co robi gracz).
 - Wspólna paleta i ramki z naszego UI; na każdej planszy ta sama górna i dolna część ekranu.
 - Krótka lista: jakie elementy graficzne będą potrzebne do każdego ekranu (tło sceny, ramki, ikony,
