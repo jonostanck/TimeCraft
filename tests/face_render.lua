@@ -114,7 +114,7 @@ elseif hub and hub ~= '-' then
     for i = 1, 500 do ac.slot(scr, zb).put({ 'lex', i }, 106, 260, zb) end
   elseif hub:match('^ac_') then -- AKADEMIA: ac_list, ac_levels, ac_wrong, ac_right, ac_<game>_<level>[_<task>] (a task), ac_done
     local ac = g.academy
-    g.state.academy.seed = 1 -- (the same rounds as tmp find.lua: a task kind picked by its number)
+    g.state.academy.seed = tonumber(os.getenv('TC_SEED')) or 1 -- (TC_SEED: another round; a task kind picked by its number)
     ac:open()
     local what, lv, n, how = hub:match('^ac_(%a+)_?(%d*)_?(%d*)_?(%a?)$') -- (how: w/r, the task answered wrong/right)
     if what == 'levels' then -- (levels 1-2 passed: 3 open, 4-6 shut)

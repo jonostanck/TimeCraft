@@ -33,7 +33,7 @@ for n in sorted(os.listdir(bundle)):
             use[name] += size
             break
 # the data modules' share of main.lua (their package.preload chunks) is counted as data, not code
-DATA = ('app.content.places',)
+DATA = ('app.content.places', 'app.content.money', 'app.content.academy_pl', 'app.content.academy_en') # (the Academy's text banks: data, owner 2026-12-17)
 src = open(os.path.join(bundle, 'main.lua'), encoding='utf-8').read()
 for m in DATA:
     i = src.find('package.preload["%s"]' % m)

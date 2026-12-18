@@ -10,6 +10,9 @@ local Parent = require('app.domain.parent')
 local Upper = require('app.content.upper')
 local Index = require('app.content.academy_index')
 local ArcadeUI = require('app.ui.arcade')
+local Places = require('app.content.places')
+local Clock = require('app.domain.clock')
+local Money = require('app.content.money')
 local M = {}
 
 local Z = 2 -- the package's art pixel on screen
@@ -177,6 +180,8 @@ function M.new(ctx)
     for i = 1, 6 do o.mid[i] = slot(o.show, 2) end
     o.bigpic = slot(o.show, 3)
     o.big = K.label(o.show, W // 2, 210, '', 'center', K.big)
+    o.midw = K.label(o.show, W // 2, 210, '', 'center', F27) -- (a long word: smaller, inside the board)
+    o.sm = K.label(o.show, W // 2, 210, '', 'center', F22)
     o.lines = {}
     for i = 1, 4 do o.lines[i] = K.label(o.show, W // 2, 0, '') end
     o.tags, o.used = {}, {} -- small numbers (prices, coins, cards)
@@ -201,8 +206,15 @@ function M.new(ctx)
       o.wd[i] = { n = K.label(o.card, 13 + 21 * (i - 1), 28, L.days_short[i], 'center', F16), dot = zimg(o.card, 7 + 21 * (i - 1), 37, 'a_day_0') }
     end
     -- the market (board pl:coins): the thing, its price in a gold frame
-    o.price = zimg(o.show, 134, 238, 'a_gold_23x20')
+    o.price = zimg(o.show, 0, 231, 'a_gold_32x24')
     o.price_n = K.label(o.show, 0, 0, '', 'center', F22)
+    o.have = P.box(o.show, 0, 278, W, 22) -- (can I buy it: MASZ and the money, owner 2026-12-18)
+    o.have_t = K.label(o.have, 0, 11, '', 'left', F22)
+    o.have_c = {}
+    for j = 1, 4 do
+      local b = P.box(o.have, 0, 1, 20, 20)
+      o.have_c[j] = { box = b, img = zimg(b, 0, 0, 'a_coin_10'), n = K.label(b, 10, 10, '', 'center', F19B), nn = K.label(b, 10, 10, '', 'center', F16) }
+    end
     o.plate = zimg(o.show, 52, 172, 'a_plate') -- (board pl:fractions: the plate, the piece left on it)
     o.pizza = zimg(o.show, 52, 172, 'a_pizza_2')
     o.scale = P.box(o.show, 0, 0, W, 520)
@@ -421,14 +433,14 @@ function M.new(ctx)
     for _, s in ipairs(o.small) do s.hide() end
     for _, s in ipairs(o.mid) do s.hide() end
     o.bigpic.hide()
-    o.big:set('')
+    o.big:set('') o.midw:set('') o.sm:set('')
     for _, l in ipairs(o.lines) do l:set('') end
     for _, l in ipairs(o.tags) do l:set('') end
     o.used = {}
     P.visible(o.path.holder, false) P.visible(o.play.box, false)
     for _, a in ipairs(o.an) do P.visible(a, false) end
     for _, st in ipairs(o.steps) do P.visible(st.clip, false) end
-    for _, k in ipairs({ 'clock', 'card', 'pizza', 'plate', 'wbox', 'scale', 'gap', 'mark', 'grid', 'split', 'price' }) do P.visible(o[k], false) end
+    for _, k in ipairs({ 'clock', 'card', 'pizza', 'plate', 'wbox', 'scale', 'gap', 'mark', 'grid', 'split', 'price', 'have' }) do P.visible(o[k], false) end
     o.price_n:set('')
     for i = 1, 3 do P.visible(o.ctiles[i].box, false) end
     for _, c in ipairs(o.cards) do P.visible(c.box, false) end
@@ -501,7 +513,7 @@ function M.new(ctx)
       P.visible(o.split, true)
       for i = 1, s.a do o.small[i].put(s.pic, 44 + ((i - 1) % 3) * 24, 200 + ((i - 1) // 3) * 24) end
       for i = 1, s.b do o.small[10 + i].put(s.pic, 120 + ((i - 1) % 3) * 24, 200 + ((i - 1) // 3) * 24) end
-    elseif k == 'text' then o.big:set(s.t)
+    elseif k == 'text' then (K.big:width(s.t) <= 150 and o.big or F27:width(s.t) <= 156 and o.midw or o.sm):set(s.t)
     elseif k == 'sum' then
       for i = 1, s.a do o.small[i].put(s.pic, 40 + ((i - 1) % 3) * 22, 196 + ((i - 1) // 3) * 22) end
       for i = 1, s.b do o.small[10 + i].put(s.pic, 132 + ((i - 1) % 3) * 22, 196 + ((i - 1) // 3) * 22) end
@@ -511,12 +523,36 @@ function M.new(ctx)
       P.src(o.pizza, 'a_pizza_' .. s.n)
       P.visible(o.plate, true) P.visible(o.pizza, true)
     elseif k == 'scale' then P.visible(o.scale, true) o.pan1:set(s.a .. '+' .. s.b)
-    elseif k == 'price' then -- (board pl:coins: the thing 58,219, its price in gold 134,238)
-      o.bigpic.put(s.pic, 91, 255)
+    elseif k == 'price' then -- (board pl:coins: the thing, its price in gold; the two centred, the price in the
+      -- city's money, owner 2026-12-18)
+      local place = state.place or Clock.guess(Places, P.std_zone(), ctx.loc.place)
+      local str = up((Money[place] or '%d'):format(s.price))
+      local fw = F22:width(str) <= 54 and 64 or 92
+      local x = (W - 44 - 8 - fw) // 2
+      o.bigpic.put(s.pic, x + 22, 255)
+      P.src(o.price, fw == 64 and 'a_gold_32x24' or 'a_gold_46x22')
+      P.guard(function() o.price:set({ x = x + 52, y = fw == 64 and 231 or 233 }) end)
       P.visible(o.price, true)
-      o.price_n.x, o.price_n.str = 157, nil
-      P.guard(function() o.price_n.holder:set({ y = 258 - F22.cap[1] - F22.cap[2] // 2 }) end)
-      o.price_n:set(tostring(s.price))
+      o.price_n.x, o.price_n.str = x + 52 + fw // 2, nil
+      P.guard(function() o.price_n.holder:set({ y = 255 - F22.cap[1] - F22.cap[2] // 2 }) end)
+      o.price_n:set(str)
+      if s.have then -- MASZ (PŁACISZ), then the coins and notes, the row centred
+        local word = up(s.pay and L.pay or L.have)
+        local tw = F22:width(word)
+        local x = (W - tw - 6 - #s.have * 22 + 2) // 2
+        P.visible(o.have, true)
+        o.have_t.x, o.have_t.str = x, nil
+        o.have_t:set(word)
+        for j, c in ipairs(o.have_c) do
+          local v = s.have[j]
+          P.visible(c.box, v ~= nil)
+          if v then
+            P.guard(function() c.box:set({ x = x + tw + 6 + (j - 1) * 22 }) end)
+            P.src(c.img, v >= 10 and 'a_note_10' or 'a_coin_10')
+            c.n:set(v < 10 and tostring(v) or '') c.nn:set(v >= 10 and tostring(v) or '')
+          end
+        end
+      end
     elseif k == 'clock' then
       P.visible(o.clock, true) set_clock(s.h, s.m)
       P.guard(function() o.clock:set({ y = t.mode == 'clock' and 176 or 168 }) end) -- (set: board pl:clock_set)
@@ -631,7 +667,7 @@ function M.new(ctx)
     local ay = ANS_Y
     -- (the answers clear of the question: lower, owner 2026-12-18)
     if reading then ay = self:ask(up(t.q), t.q2 and up(t.q2), 278, true) and 318 or 306
-    elseif t.scene == 'market' then self:ask(up(t.q), nil, 299, nil, false, true)
+    elseif t.scene == 'market' then self:ask(up(t.q), nil, t.show.have and 309 or 299, nil, false, not t.show.have)
     elseif t.mode == 'path' then self:ask(up(t.q), nil, 145, nil, true)
     else
       self:ask(up(t.q), t.q2 and up(t.q2))
@@ -712,6 +748,8 @@ function M.new(ctx)
     for i, a in ipairs(t.ans or {}) do
       if t.scene == 'market' then -- (board pl:coins: coins two a row, their values on them)
         local c = o.ctiles[i]
+        local x0 = (W - #t.ans * 64 + 8) // 2 -- (the tiles centred: TAK and NIE too, owner 2026-12-18)
+        P.guard(function() c.box:set({ x = x0 + (i - 1) * 64, y = t.show.have and 326 or 318 }) end) -- (below MASZ and the question)
         P.visible(c.box, true) fset(c.frame, 'a_tile_28x24') P.opa(c.frame, 255)
         c.label:set(a.coins and '' or up(a.t))
         local n = a.coins and #a.coins or 0

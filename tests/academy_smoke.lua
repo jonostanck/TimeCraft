@@ -171,7 +171,8 @@ for _, id in ipairs(Academy.GAMES) do
         assert(#right.coins <= 4, 'too many pieces: ' .. where)
       elseif id == 'clock' and s.kind == 'clock' and t.mode ~= 'clock' and not t.q:find('%d') then
         local hh, mm = right.t:match('(%d+):(%d+)')
-        assert(tonumber(hh) % 12 == s.h % 12 and tonumber(mm) == s.m, where)
+        local d = t.q == ac.X.L.hour_later and 1 or t.q == ac.X.L.hour_ago and -1 or 0 -- (an hour later or ago)
+        assert(tonumber(hh) % 12 == (s.h + d) % 12 and tonumber(mm) == s.m, where)
       elseif id == 'colors' and s.kind == 'wools' then
         local cnt = {}
         for _, v in ipairs(s.list) do cnt[v] = (cnt[v] or 0) + 1 end
