@@ -1,6 +1,10 @@
 -- TimeCraft watchface entry (Xiaomi Smart Band 10, Lua 5.4 + luavgl).
 -- Built into one file by tools/bundle.lua: modules arrive through package.preload.
 local VERSION = '0.7.0'
+-- the collector starts a cycle at 110 % of the live heap, not Lua's 200 % (owner 2026-12-18: the band restarted
+-- with 1.2 MB free and 1.7 MB live: garbage could grow the heap to twice that; RedBand-GB caps the growth too),
+-- and works four times as fast a step
+pcall(collectgarbage, 'incremental', 110, 400)
 local P = require('app.platform')
 local assets = require('app.content.assets')
 local font = require('app.content.font')

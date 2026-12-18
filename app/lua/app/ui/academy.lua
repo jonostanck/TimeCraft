@@ -452,6 +452,7 @@ function M.new(ctx)
     self.level, self.mode = lv, 'task'
     self.tasks = Academy.round(state.academy, self.game, lv, X)
     self.n, self.right = 0, 0
+    pcall(collectgarbage) -- (the round's drafts out at once: the band has little memory to spare)
     P.resume(parts.timer) -- (the levels paused it: the next task, the cards and the memory wait run on it)
     only('task')
     self:next_task()

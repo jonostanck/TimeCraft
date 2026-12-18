@@ -133,6 +133,13 @@ local function ambig(w) return AMBIG[w.pl] or AMBIG[w.pl:match('^%S+')] end
 -- pictures looked like nine marbles)
 local MANY = {}
 for w in ('wiśnia fasola makaron ryż popcorn puzzle gra lornetka płatki kulki klocki kręgle karty bańki'):gmatch('%S+') do MANY[w] = true end
+-- a word's plural forms worked out when asked, not kept (500 words: the band's memory, owner 2026-12-18)
+local WORD = { __index = function(w, k)
+  local pl, first = w.pl, w.pl:match('^%S+')
+  if k == 'plural' then return PLURAL[pl] or PLURAL[first]
+  elseif k == 'plural_en' then return en_plural(w.en)
+  elseif k == 'many' then return PLURAL[pl] or PLURAL[first] or MANY[pl] or MANY[first] or pl == 'winogrono' or pl == 'groszek' or nil end
+end }
 function M.lexicon(words, index)
   local list, cat, k, n, at = {}, 1, 0, 0, {}
   for line in words:gmatch('[^\n]+') do
@@ -141,10 +148,8 @@ function M.lexicon(words, index)
       k = k + 1
       while k > (index.lex[cat] or 0) do k, cat = k - (index.lex[cat] or 0), cat + 1 end
       en = en:gsub('%s*%(.-%)', '')
-      local first = pl:match('^%S+')
       n = n + 1
-      local w = { pl = pl:lower(), en = en:lower(), cat = cat, i = n, plural = PLURAL[pl] or PLURAL[first],
-        plural_en = en_plural(en:lower()), many = PLURAL[pl] or PLURAL[first] or MANY[pl] or MANY[first] or pl == 'winogrono' or pl == 'groszek' }
+      local w = setmetatable({ pl = pl:lower(), en = en:lower(), cat = cat, i = n }, WORD)
       at[n] = w
       list[#list + 1] = w
     end
@@ -384,22 +389,28 @@ end
 -- 6 all of it further
 local MONTH_DAYS = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
 local MONTH_SEASON = { 4, 4, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4 }
+-- a season (base 4) or a part of the day (base 0) as a question: the right one dealt from a shuffled four, so
+-- each comes as often; three pictures of the four, spring and summer too (owner 2026-12-18: summer again and
+-- again, and the only green picture was always right)
+local function seasons(r, X, base)
+  X.deck = X.deck or {}
+  local d = X.deck[base]
+  if not d or #d == 0 then d = { 1, 2, 3, 4 } r.shuffle(d) X.deck[base] = d end
+  local q = X.dealt or table.remove(d) -- (a task tried again keeps its card: the round's retries skewed the deal)
+  X.dealt = q
+  local a, k = three(r, q, function() return r.int(1, 4) end)
+  local ans = {}
+  for i, v in ipairs(a) do ans[i] = { p = { 'time', base + v } } end
+  return q, ans, k
+end
 function G.calendar(r, lv, X)
   local L = X.L
-  local function pics4(q, base)
-    local a, k = three(r, q, function() local v = r.int(1, 4) if base == 0 or v + q ~= 3 then return v end end) -- (spring and summer look alike)
-    local ans = {}
-    for i, v in ipairs(a) do ans[i] = { p = { 'time', base + v } } end
-    return ans, k
-  end
   if lv == 1 then -- the parts of the day: pictures
-    local q = r.int(1, 4)
-    local ans, k = pics4(q, 0)
+    local q, ans, k = seasons(r, X, 0)
     return { q = r.pick(L.daypart[q]), board = 'purple', show = { kind = 'none' }, ans = ans, right = k }
   end
   if lv == 2 then -- the seasons: pictures
-    local q = r.int(1, 4)
-    local ans, k = pics4(q, 4)
+    local q, ans, k = seasons(r, X, 4)
     return { q = r.pick(L.season[q]), board = 'purple', show = { kind = 'none' }, ans = ans, right = k }
   end
   local kind = r.int(1, 4)
@@ -419,7 +430,9 @@ function G.calendar(r, lv, X)
   end
   if lv >= 5 and kind == 1 then -- a month's season
     local m = r.int(1, 12)
-    local ans, k = pics4(MONTH_SEASON[m], 4)
+    local a, k = three(r, MONTH_SEASON[m], function() return r.int(1, 4) end)
+    local ans = {}
+    for i, v in ipairs(a) do ans[i] = { p = { 'time', 4 + v } } end
     return { q = L.which_season, board = 'purple', show = { kind = 'week', i = m, t = L.months[m], months = true }, ans = ans, right = k }
   end
   if lv >= 5 and kind == 2 then -- days in a month
@@ -964,10 +977,7 @@ function G.nature(r, lv, X)
     for k in REL_LV[l]:gmatch('%S+') do keys[#keys + 1] = k if l == lv or lv >= 5 then keys[#keys + 1] = k end end
   end
   if lv == 3 and r.int(1, 2) == 1 or lv == 6 and r.int(1, 2) == 1 then -- seasons and weather
-    local q = r.int(1, 4)
-    local a, k = three(r, q, function() return r.int(1, 4) end)
-    local ans = {}
-    for i, v in ipairs(a) do ans[i] = { p = { 'time', 4 + v } } end
+    local q, ans, k = seasons(r, X, 4)
     return { q = r.pick(L.season[q]), scene = 'meadow', show = { kind = 'none' }, ans = ans, right = k }
   end
   local key = r.pick(keys)
@@ -1226,6 +1236,7 @@ function M.round(a, g, lv, X)
   local function key(v) if type(v) ~= 'table' then return tostring(v) end local t = {} for k, x in pairs(v) do t[#t + 1] = tostring(k) .. '=' .. key(x) end table.sort(t) return '{' .. table.concat(t, ',') .. '}' end
   for t = 1, M.TASKS do
     local ok, task, k, fresh
+    if X then X.dealt = nil end
     for _ = 1, 12 do
       ok, task = pcall(G[g], r, lv, X)
       if not ok then task = G.count(r, 1, X) end -- (a generator fault: the tests catch it, the band never stops)

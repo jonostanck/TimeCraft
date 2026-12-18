@@ -106,6 +106,11 @@ See [LINKS.md](../LINKS.md) for sources.
   of Lua heap (all of it loaded at the start). Every section's screen was built at the start and kept (2046
   objects in the Academy's WORDS). The mine, the backpack, the workshop, the hero and the worlds are now built when
   opened and deleted back in the menu: 1242 objects there (desktop count).
+- **Next restart (2026-12-18, owner):** `LETTERS 1 W1263 N612 L1673 C5`: 1.2 MB free, yet it restarted 4 s after
+  the level opened. Measured on the desktop (Lua 5.4.0, the bytecode): with Lua's default collector (pause 200 %)
+  opening a level grew the heap by up to 2.25 MB of garbage (the lexicon, the round's drafts) before a cycle ran;
+  with `collectgarbage('incremental', 110, 400)` at the start of main.lua it grows by 0.6 MB. A full collection
+  also runs after each round is made. The 500 lexicon words compute their plural forms when asked.
 - Unverified: whether the `os.time()` wall clock stays correct after a reboot before the phone syncs. GameGate never shortens a break when the clock goes backwards.
 
 
