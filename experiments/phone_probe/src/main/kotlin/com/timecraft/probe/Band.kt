@@ -7,7 +7,7 @@ import java.security.SecureRandom
 class Msg(val type: Int, val id: Int, val body: ByteArray)
 
 /** The logged-in band: typed messages over a Link. */
-class Band(private val link: Link, private val log: (String) -> Unit) {
+class Band(private val link: Link, private val log: (String) -> Unit) : InstallTransport {
     private var keys: Keys? = null
 
     private fun send(type: Int, id: Int, field: Int, body: ByteArray?) {
@@ -29,11 +29,18 @@ class Band(private val link: Link, private val log: (String) -> Unit) {
 
     fun next(ms: Long, pick: (Msg) -> Boolean): Msg? = link.wait(ms) { f -> runCatching { decode(f) }.getOrNull()?.takeIf(pick) }
 
-    private fun ask(type: Int, id: Int, field: Int, body: ByteArray? = null): Map<Int, Any> {
+    override fun ask(type: Int, id: Int, field: Int, body: ByteArray?): Map<Int, Any> {
         send(type, id, field, body)
         val m = next(10_000) { it.type == type && it.id == id } ?: throw IOException("no answer to $type/$id")
         return Pb.parse(m.body)
     }
+
+    override fun bulk(parts: List<ByteArray>) = link.sendBulk(parts) { sent, total ->
+        if (sent == total || sent % 20 == 0) log("Wysłano $sent/$total części")
+    }
+
+    override fun waitResult(type: Int, id: Int, timeoutMs: Long): Map<Int, Any>? =
+        next(timeoutMs) { it.type == type && it.id == id }?.let { Pb.parse(it.body) }
 
     /** true: logged in; false: the band did not accept our signature */
     fun login(key: ByteArray, appFirst: Boolean): Boolean {

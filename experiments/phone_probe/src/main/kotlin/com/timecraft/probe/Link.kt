@@ -15,6 +15,7 @@ import kotlin.concurrent.thread
 class Link(private val dev: BluetoothDevice, private val log: (String) -> Unit) : Closeable {
     private lateinit var socket: BluetoothSocket
     private val inbox = LinkedBlockingQueue<Frame>()
+    private val acks = LinkedBlockingQueue<Frame>()
     private var seq = 0
     private var expected = 0
 
@@ -55,9 +56,10 @@ class Link(private val dev: BluetoothDevice, private val log: (String) -> Unit) 
                     if (f.type == Frame.DATA) {
                         val fresh = f.seq == expected
                         if (fresh) expected = expected + 1 and 0xFF
-                        send(Frame(Frame.ACK, expected, ByteArray(0)))
+                        send(Frame(Frame.ACK, (expected - 1) and 0xFF, ByteArray(0)))
                         if (!fresh) continue // sent again or out of order
                     }
+                    if (f.type == Frame.ACK || f.type == Frame.NAK) { acks.put(f); continue }
                     inbox.put(f)
                 }
             }
@@ -70,7 +72,37 @@ class Link(private val dev: BluetoothDevice, private val log: (String) -> Unit) 
     @Synchronized
     fun send(f: Frame) { socket.outputStream.write(f.encode()) }
 
-    fun sendData(l2: ByteArray) { send(Frame(Frame.DATA, seq, l2)); seq = seq + 1 and 0xFF }
+    @Synchronized
+    fun sendData(l2: ByteArray): Int {
+        val number = seq
+        send(Frame(Frame.DATA, number, l2))
+        seq = seq + 1 and 0xFF
+        return number
+    }
+
+    /** One outstanding bulk frame, waiting for the band's acknowledgement. */
+    fun sendBulk(parts: List<ByteArray>, progress: (Int, Int) -> Unit) {
+        for ((index, part) in parts.withIndex()) {
+            acks.clear()
+            val payload = bytes(2, 1) + part
+            val number = sendData(payload)
+            var acknowledged = false
+            for (attempt in 0..2) {
+                val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15)
+                while (true) {
+                    val remaining = deadline - System.nanoTime()
+                    if (remaining <= 0) break
+                    val ack = acks.poll(remaining, TimeUnit.NANOSECONDS) ?: break
+                    if (ack.type == Frame.ACK && ack.seq == number) { acknowledged = true; break }
+                    if (ack.type == Frame.NAK && ack.seq == number) break
+                }
+                if (acknowledged) break
+                if (attempt < 2) send(Frame(Frame.DATA, number, payload))
+            }
+            if (!acknowledged) throw IOException("No acknowledgement for part ${index + 1}")
+            progress(index + 1, parts.size)
+        }
+    }
 
     /** The first frame for which pick gives a value, within the time; null: none came */
     fun <T> wait(ms: Long, pick: (Frame) -> T?): T? {

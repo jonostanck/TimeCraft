@@ -10,8 +10,8 @@ android {
         applicationId = "com.timecraft.backupprobe" // the same as the quick app on the band
         minSdk = 29
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4"
+        versionCode = 17
+        versionName = "0.17"
     }
 }
 kotlin { jvmToolchain(21) }

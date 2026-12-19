@@ -1,0 +1,7 @@
+Regional Xiaomi health request compatibility is adapted from
+https://github.com/lzghzr/ha_miband at commit 01766976fe82d9149e5dc65061b952575185fb41,
+licensed under Apache License 2.0 (see HA_MIBAND_APACHE-2.0.txt).
+The upstream cloud module credits Piotr Machowski's Xiaomi-cloud-tokens-extractor,
+MIT License (see XIAOMI_CLOUD_TOKENS_EXTRACTOR_MIT.txt).
+TimeCraft changes include Kotlin adaptation, restricted host and redirect handling,
+strict key selection, no secret logging, and fallback only for missing/null lists.

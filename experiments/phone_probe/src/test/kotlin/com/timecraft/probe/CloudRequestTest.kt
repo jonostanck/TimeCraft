@@ -24,6 +24,17 @@ class CloudRequestTest {
         ), result)
     }
 
+    @Test fun encryptsRegionalRequestWithIndependentRc4Streams() {
+        val result = CloudRequest.encryptRegional("POST", "/app/v1/source/get_source_list",
+            mapOf("data" to "{\"page_size\":50,\"status\":1}"),
+            "AAECAwQFBgcICQoLDA0ODw==", "oKGio6SlpqcBmU6A")
+        assertEquals("gzVVDK/FD5BLM+1bapSsN4JFVsdn8oRQPvBu", result["data"])
+        assertEquals("gFR9VYSUYNEXIf0xOOXoSdkOducg4pMHQo1k6A==", result["rc4_hash__"])
+        assertEquals("5hDPkMW/ubjBM1AnhRgqRP1qeyQ=", result["signature"])
+        assertEquals("AAECAwQFBgcICQoLDA0ODw==", result["ssecurity"])
+        assertEquals("oKGio6SlpqcBmU6A", result["_nonce"])
+    }
+
     @Test fun encryptsSortedParametersWithOneCipherStream() {
         val result = CloudRequest.encrypt("post", "/test", mapOf("z" to "żółć", "a" to "first"),
             "AAECAwQFBgcICQoLDA0ODw==", "oKGio6SlpqcBmU6A")

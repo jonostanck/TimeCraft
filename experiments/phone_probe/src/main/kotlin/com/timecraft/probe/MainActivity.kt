@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -21,12 +22,13 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import java.io.IOException
+import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
+import java.util.Collections
 import kotlin.concurrent.thread
 
 /**
- * Probe 0.4: how does the band want to be paired, and, with the key of an existing pairing, can we log in,
- * read lists and exchange messages with our quick app? No key is made or changed, nothing is installed.
+ * Probe 0.8: diagnostic login and experimental face / app installation with an existing key.
  * The typed account number and key stay in this screen: not saved, not logged.
  */
 @SuppressLint("MissingPermission", "SetTextI18n") // asked for in act(); a test screen, not a product
@@ -34,7 +36,9 @@ class MainActivity : Activity() {
     private val bt by lazy { getSystemService(BluetoothManager::class.java).adapter }
     private lateinit var out: TextView
     private lateinit var buttons: List<Button>
-    private val found = LinkedHashMap<String, BluetoothDevice>()
+    private lateinit var keyInput: EditText
+    private lateinit var regionInput: EditText
+    private val found = Collections.synchronizedMap(LinkedHashMap<String, BluetoothDevice>())
     private val perms = if (Build.VERSION.SDK_INT >= 31) arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
         else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
 
@@ -63,8 +67,27 @@ class MainActivity : Activity() {
         val account = input("Numer konta Xiaomi (same cyfry)")
         val ask = button("A. Zapytaj o parowanie") { val id = account.text.toString().trim(); act { pairing(id) } }
         val key = input("Klucz opaski (32 znaki)")
+        key.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        keyInput = key
+        regionInput = input("Region Xiaomi (np. de)").apply { setText("de") }
+        val cloud = button("Pobierz klucz z konta Xiaomi") {
+            if (ready()) {
+                when (val result = LoginAttemptStore.begin(this, System.currentTimeMillis())) {
+                    is LoginAttemptStore.Result.Limited ->
+                        log("Kolejna próba logowania będzie możliwa za ${(result.waitMillis - 1) / 3_600_000 + 1} godz.")
+                    LoginAttemptStore.Result.StorageFailure -> log("Nie można zapisać limitu prób.")
+                    LoginAttemptStore.Result.Recorded -> {
+                        keyInput.text.clear()
+                        @Suppress("DEPRECATION")
+                        startActivityForResult(Intent(this, XiaomiLoginActivity::class.java), 12)
+                    }
+                }
+            }
+        }
         val login = button("B. Zaloguj kluczem") { val k = key.text.toString(); act { login(k) } }
-        buttons = listOf(ask, login)
+        val face = button("C. Wgraj tarczę .face") { chooseFile(10) }
+        val app = button("D. Wgraj aplikację .rpk") { chooseFile(11) }
+        buttons = listOf(ask, cloud, login, face, app)
         button("Wyślij wynik") {
             startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, out.text.toString()), null))
         }
@@ -76,7 +99,7 @@ class MainActivity : Activity() {
             i
         }
         setContentView(scroll)
-        log("TC PHONE TEST 0.4, Android ${Build.VERSION.RELEASE}")
+        log("TC PHONE TEST 0.8, Android ${Build.VERSION.RELEASE}")
         registerReceiver(seen, IntentFilter(BluetoothDevice.ACTION_FOUND))
     }
 
@@ -86,15 +109,21 @@ class MainActivity : Activity() {
 
     private fun isBand(d: BluetoothDevice) = d.name?.startsWith("Xiaomi Smart Band 10") == true
 
-    private fun act(job: () -> Unit) {
+    private fun ready(): Boolean {
         if (perms.any { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }) {
             log("Zgódź się na Bluetooth i naciśnij jeszcze raz.")
-            return requestPermissions(perms, 1)
+            requestPermissions(perms, 1)
+            return false
         }
-        if (bt?.isEnabled != true) return log("Włącz Bluetooth i naciśnij jeszcze raz.")
+        if (bt?.isEnabled != true) { log("Włącz Bluetooth i naciśnij jeszcze raz."); return false }
+        return true
+    }
+
+    private fun act(job: () -> Unit) {
+        if (!ready()) return
         buttons.forEach { it.isEnabled = false }
         thread {
-            try { job() } catch (e: Exception) { log("KONIEC: ${e.message}") }
+            try { job() } catch (_: Exception) { log("KONIEC: operacja nie powiodła się") }
             runOnUiThread { buttons.forEach { it.isEnabled = true } }
         }
     }
@@ -108,7 +137,7 @@ class MainActivity : Activity() {
         bt.startDiscovery()
         for (i in 1..30) { Thread.sleep(500); if (found.isNotEmpty()) break }
         bt.cancelDiscovery()
-        return found.values.firstOrNull() ?: paired.firstOrNull()
+        return synchronized(found) { found.values.firstOrNull() } ?: paired.firstOrNull()
     }
 
     private fun <T> session(use: (Link) -> T): T? {
@@ -152,5 +181,79 @@ class MainActivity : Activity() {
             }
             if (done != false) return
         }
+    }
+
+    private fun chooseFile(request: Int) {
+        if (!ready()) return
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        @Suppress("DEPRECATION")
+        startActivityForResult(intent, request)
+    }
+
+    @Deprecated("Activity result API is sufficient for this test screen")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode == RESULT_OK && requestCode == 12 && data != null) {
+            val user = data.getStringExtra("user").orEmpty()
+            val pass = data.getStringExtra("pass").orEmpty()
+            val cuser = data.getStringExtra("cuser").orEmpty()
+            val region = regionInput.text.toString().trim().lowercase()
+            act {
+                try {
+                    val device = band()
+                    if (device == null) {
+                        log("Nie widzę opaski. Sprawdź Bluetooth i spróbuj ponownie.")
+                        return@act
+                    }
+                    val key = CloudLogin().keyFor(user, pass, cuser, device.address, region)
+                    runOnUiThread { keyInput.setText(key) }
+                    log("Klucz pobrany. Możesz wybrać plik do instalacji.")
+                } catch (e: CloudFailure) {
+                    log("Nie udało się pobrać klucza. ${e.message}")
+                } catch (_: Exception) {
+                    log("Nie udało się pobrać klucza. Sprawdź konto, region i połączenie z internetem.")
+                }
+            }
+            return
+        }
+        val uri = data?.data ?: return
+        if (resultCode != RESULT_OK || requestCode !in 10..11) return
+        val text = keyInput.text.toString()
+        act { install(uri, requestCode == 10, text) }
+    }
+
+    private fun readFile(uri: Uri): ByteArray = contentResolver.openInputStream(uri)?.use { input ->
+        val out = ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            require(out.size() + n <= 8 * 1024 * 1024) { "Plik przekracza 8 MiB" }
+            out.write(buf, 0, n)
+        }
+        out.toByteArray()
+    } ?: throw IOException("Nie można otworzyć pliku")
+
+    private fun install(uri: Uri, face: Boolean, text: String) {
+        val hex = text.filterNot { it.isWhitespace() }.removePrefix("0x")
+        require(hex.matches(Regex("[0-9a-fA-F]{32}"))) { "Podaj klucz opaski: 32 znaki 0-9 i a-f" }
+        val data = readFile(uri)
+        val file = if (face) InstallFile.face(data) else InstallFile.app(data)
+        val key = hex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        log("Instalowanie ${if (face) "tarczy" else "aplikacji"}: ${data.size} B")
+        var authenticated = false
+        for (appFirst in listOf(true, false)) {
+            val done = session { link ->
+                val band = Band(link, ::log)
+                if (!band.login(key, appFirst)) return@session false
+                authenticated = true
+                val installer = Installer(band, ::log)
+                if (face) installer.installFace(file, data) else installer.installApp(file, data)
+                log("INSTALACJA POTWIERDZONA NA LIŚCIE OPASKI")
+                true
+            }
+            if (done != false || authenticated) return
+        }
+        throw IOException("Nie udało się zalogować do opaski")
     }
 }

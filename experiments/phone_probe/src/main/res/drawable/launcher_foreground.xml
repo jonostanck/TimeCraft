@@ -1,0 +1,4 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="24dp" android:height="53dp" android:gravity="center"
+        android:drawable="@drawable/tc_watch_mark" />
+</layer-list>

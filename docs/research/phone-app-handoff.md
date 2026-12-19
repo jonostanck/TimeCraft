@@ -13,6 +13,10 @@ face/RPK installation and quick-app messaging, and documents non-root key import
 See `openmemeband.md`; its fresh-band binding is unverified, and the log import is an optional test or
 migration path, not a replacement for the standalone onboarding requirement.
 
+New research: `band10-onboarding-alternatives.md` compares other implementations, including a Kotlin
+WebView Xiaomi login and device-discovery example. Their combined no-log-export path has not yet been
+tested end-to-end or on the owner's band; review the source's licensing and token-handling concerns.
+
 ## Owner's rules
 - The parent bought a band and needs nothing else. No choice of mode: the app finds out whether the band is new,
   or already paired with Mi Fitness, and does the rest with the fewest steps.

@@ -39,6 +39,20 @@ object CloudRequest {
         return encrypted + mapOf("signature" to signature(method, path, encrypted, encodedKey), "_nonce" to nonce)
     }
 
+    /** Regional MIoT variant uses an independent RC4 stream for each value. */
+    fun encryptRegional(method: String, path: String, params: Map<String, String>, security: String, nonce: String): Map<String, String> {
+        require(params.keys.none { it in setOf("rc4_hash__", "signature", "_nonce", "ssecurity") })
+        val key = digest("SHA-256", un64(security) + un64(nonce))
+        val encodedKey = b64(key)
+        val plain = params + ("rc4_hash__" to signature(method, path, params, encodedKey))
+        val encrypted = plain.toSortedMap().mapValues { (_, value) ->
+            val cipher = Rc4(key)
+            cipher.apply(ByteArray(1024))
+            b64(cipher.apply(value.toByteArray(Charsets.UTF_8)))
+        }
+        return encrypted + mapOf("signature" to signature(method, path, encrypted, encodedKey), "ssecurity" to security, "_nonce" to nonce)
+    }
+
     fun decrypt(body: String, security: String, nonce: String): String {
         val key = digest("SHA-256", un64(security) + un64(nonce))
         val cipher = Rc4(key)
