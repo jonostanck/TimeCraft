@@ -49,7 +49,7 @@ return {
   before_n = { 'WHAT DAY %d DAYS AGO?', 'WHAT MONTH %d MONTHS AGO?' },
   next = 'WHAT COMES NEXT?', where_shape = 'WHERE IS THE %s?', corners = 'HOW MANY CORNERS?', mirror = 'FINISH IT LIKE A MIRROR',
   shape = { 'CIRCLE', 'SQUARE', 'TRIANGLE', 'RECTANGLE', 'STAR', 'HEART' },
-  same = 'FIND THE SAME', first = 'WHAT LETTER FIRST?', syllables = 'HOW MANY SYLLABLES?', count_letters = 'HOW MANY LETTERS?',
+  same = { 'FIND THE SMALL LETTER', 'FIND THE CAPITAL LETTER', 'FIND IT IN SMALL LETTERS', 'FIND IT IN CAPITALS' }, first = 'WHAT LETTER FIRST?', syllables = 'HOW MANY SYLLABLES?', count_letters = 'HOW MANY LETTERS?',
   rhyme = 'WHAT RHYMES WITH %s?', missing_letter = 'WHICH LETTER IS MISSING?', spelling = 'HOW IS IT SPELT?',
   what_is = 'WHAT IS IT?', find_it = 'FIND THE PICTURE', about = 'WHAT IS IT ABOUT?', is_it = 'IS THIS THE %s?', yes = 'YES', no = 'NO',
   odd_word = 'WHICH DOES NOT FIT?',

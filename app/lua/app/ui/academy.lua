@@ -813,7 +813,7 @@ function M.new(ctx)
         local b = o.tiles[i]
         P.visible(b.box, true) fset(b.frame, 'a_tile_24x22') P.opa(b.frame, 255)
         P.visible(b.ar_clip, false) P.visible(b.check, false)
-        local s_ = a.t and up(a.t) or ''
+        local s_ = a.t and (a.low and a.t or up(a.t)) or '' -- (low: small letters, LITERY)
         local fits = F22:width(s_) <= 42
         b.label:set(fits and s_ or '')
         b.small:set(fits and '' or s_)

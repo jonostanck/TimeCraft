@@ -55,12 +55,15 @@ python3 -I tools/item_names.py "$GEN" $ICONS
 TEXT_CHARS=$(lua5.4 tools/text_strings.lua app/lua/app/content/locale_pl.lua app/lua/app/content/places.lua app/lua/app/content/money.lua "$GEN/names_pl.lua" app/lua/app/content/academy_pl.lua "$GEN/academy_words.lua" |
   python3 -I tools/font_chars.py art/font/ttf/Jersey10-Regular.ttf "$GEN/upper.lua")
 python3 -I tools/ttf2sprites.py --chars="$TEXT_CHARS" art/font/ttf/Jersey10-Regular.ttf 18.6667 1 font "$GEN" FFF8EC 1A1410 >/dev/null
-python3 -I tools/ttf2sprites.py --chars="$TEXT_CHARS" art/font/ttf/Jersey20-Regular.ttf 34 1 font_big "$GEN" FFF8EC 1A1410 >/dev/null
+# small letters only where LITERY shows them: the letter asked (34) and the answers (22) (owner 2026-12-19:
+# a capital and its small letter, not the same letter twice)
+LOWER="abcdefghijklmnopqrstuvwxyząćęłńóśźż"
+python3 -I tools/ttf2sprites.py --chars="$TEXT_CHARS$LOWER" art/font/ttf/Jersey20-Regular.ttf 34 1 font_big "$GEN" FFF8EC 1A1410 >/dev/null
 cp "$GEN"/font{,_big}.png "$PNG/"
 # AKADEMIA: Jersey 20 at the package boards' sizes (labels 19, questions and answers 22, titles and level
 # numbers 27; DALEJ and padlock numbers gold 16)
 for s in 19 22 27; do
-  python3 -I tools/ttf2sprites.py --chars="$TEXT_CHARS" art/font/ttf/Jersey20-Regular.ttf $s 1 a_font$s "$GEN" FFF8EC 1A1410 >/dev/null
+  python3 -I tools/ttf2sprites.py --chars="$TEXT_CHARS$([ $s = 22 ] && echo "$LOWER")" art/font/ttf/Jersey20-Regular.ttf $s 1 a_font$s "$GEN" FFF8EC 1A1410 >/dev/null
 done
 python3 -I tools/ttf2sprites.py --track=1 --chars="DALEJ0123456789" art/font/ttf/Jersey20-Regular.ttf 16 1 a_font16g "$GEN" F9D985 1A1410 >/dev/null
 # (small white: the calendar card, the games' counters; gold 18 / 27: the part of the day, the skill games'

@@ -389,15 +389,27 @@ end
 -- 6 all of it further
 local MONTH_DAYS = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
 local MONTH_SEASON = { 4, 4, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4 }
+-- the subject of a task (a shape, a season) dealt from a shuffled 1..n: none again before all came (owner
+-- 2026-12-19: the triangle twice in a row); a task tried again keeps its card (the retries skewed the deal)
+local function deal(r, X, name, n)
+  X.deck, X.dealt = X.deck or {}, X.dealt or {}
+  if X.dealt[name] then return X.dealt[name] end
+  local d = X.deck[name]
+  if not d or #d == 0 then
+    local last = d and d.last
+    d = {} for i = 1, n do d[i] = i end r.shuffle(d)
+    if d[#d] == last and n > 1 then d[1], d[#d] = d[#d], d[1] end -- (not the last card again across the shuffle)
+    X.deck[name] = d
+  end
+  local v = table.remove(d)
+  d.last, X.dealt[name] = v, v
+  return v
+end
 -- a season (base 4) or a part of the day (base 0) as a question: the right one dealt from a shuffled four, so
 -- each comes as often; three pictures of the four, spring and summer too (owner 2026-12-18: summer again and
 -- again, and the only green picture was always right)
 local function seasons(r, X, base)
-  X.deck = X.deck or {}
-  local d = X.deck[base]
-  if not d or #d == 0 then d = { 1, 2, 3, 4 } r.shuffle(d) X.deck[base] = d end
-  local q = X.dealt or table.remove(d) -- (a task tried again keeps its card: the round's retries skewed the deal)
-  X.dealt = q
+  local q = deal(r, X, 'time' .. base, 4)
   local a, k = three(r, q, function() return r.int(1, 4) end)
   local ans = {}
   for i, v in ipairs(a) do ans[i] = { p = { 'time', base + v } } end
@@ -522,8 +534,10 @@ local SHAPE_THINGS = { 'piłka,pomarańcza,guzik,talerz,pączek,hula-hop,koło r
 local function things(X, s) local t = {} for w in SHAPE_THINGS[s]:gmatch('[^,]+') do t[#t + 1] = assert(X.lex.by[w], w) end return t end
 function G.shapes(r, lv, X)
   local L = X.L
-  if lv <= 2 and r.int(1, 2) == 1 then -- what is round / square / triangular / rectangular
-    local s = r.int(1, 4)
+  -- one deal for both kinds: not CO JEST TRÓJKĄTNE? and then GDZIE JEST TRÓJKĄT? (owner 2026-12-19)
+  local s1 = lv == 1 and deal(r, X, 'shape1', 6) or lv == 2 and deal(r, X, 'shape2', 4)
+  if lv <= 2 and s1 <= 4 and r.int(1, 2) == 1 then -- what is round / square / triangular / rectangular
+    local s = s1
     local w = r.pick(things(X, s))
     local a, k = three(r, w, function() local o = r.int(1, 4) if o ~= s and o + s ~= 6 then return r.pick(things(X, o)) end end, function(o) return o.i end)
     local p = {}
@@ -531,14 +545,14 @@ function G.shapes(r, lv, X)
     return { q = L.shape_of[s], board = 'purple', show = { kind = 'none' }, ans = pics(p), right = k }
   end
   if lv == 1 then
-    local s = r.int(1, 6)
+    local s = s1
     local a, k = three(r, s, function() local v = r.int(1, 6) if not (s + v == 6 and s * v == 8) then return v end end) -- (a square is a rectangle)
     local c = r.int(1, 7)
     local p = {}
     for i, v in ipairs(a) do p[i] = { 'shape', v, c } end
     return { q = L.where_shape:format(L.shape[s]), board = 'purple', show = { kind = 'none' }, ans = pics(p), right = k }
   elseif lv == 2 then
-    local s = r.int(1, 4)
+    local s = s1
     local a, k = three(r, CORNERS[s], function() return r.int(0, 6) end)
     return { q = L.corners, board = 'purple', show = { kind = 'pics', pic = { 'shape', s, r.int(1, 7) }, n = 1 }, ans = texts(a), right = k }
   end
@@ -566,18 +580,26 @@ function G.letters(r, lv, X)
   local w = r.pick(pool)
   local ls = letters(w[lang])
   local function up(s) return X.up(s) end
-  if lv == 1 and r.int(1, 2) == 1 then -- the same two letters: a word's start (owner 2026-12-18: many questions)
-    local function start(o) local t = letters(o[lang]) return #t >= 2 and up(t[1] .. t[2]) or nil end
-    local c = start(w)
-    while not c do w = r.pick(pool) c = start(w) end
+  if lv == 1 then -- a capital and its small letter, either way, one letter or a word's first two (owner 2026-12-19:
+    -- not the same letter twice in the same font; the wrong ones often shaped alike: b d p, n m u)
+    local two = r.int(1, 2) == 1
+    local function low(o) local t = letters(o[lang]) if two then return #t >= 2 and t[1] .. t[2] or nil end return r.pick(t) end
+    local c = low(w)
+    local SAME = { c = 1, k = 1, o = 1, p = 1, s = 1, u = 1, v = 1, w = 1, x = 1, z = 1, ['ó'] = 1, ['ś'] = 1, ['ź'] = 1,
+      ['ż'] = 1, ['ć'] = 1 } -- (a small letter only a smaller capital: no question alone)
+    while not c or c:find('[^%a\128-\255]') or not two and SAME[c] do w = r.pick(pool) c = low(w) end
     local cl = letters(c)
-    local a, k = three(r, c, function() local o = r.pick(pool) return r.int(1, 2) == 1 and cl[2] .. cl[1] or start(o) end)
-    return { q = L.same, board = 'purple', show = { kind = 'text', t = c }, ans = texts(a), right = k }
-  end
-  if lv == 1 then -- the same letter
-    local c = up(r.pick(ls))
-    local a, k = three(r, c, function() return up(r.pick(letters(r.pick(pool)[lang]))) end)
-    return { q = L.same, board = 'purple', show = { kind = 'text', t = c }, ans = texts(a), right = k }
+    local function alike(ch) for set_ in ('bdpqg nmuh aoec iljtf sz vwy kx'):gmatch('%S+') do
+      if set_:find(ch, 1, true) then local o = r.int(1, #set_) return set_:sub(o, o) end end end
+    local a, k = three(r, c, function()
+      if two then local o = low(r.pick(pool)) if r.int(1, 2) == 1 then o = cl[2] .. cl[1] end return o end
+      return r.int(1, 2) == 1 and alike(c) or r.pick(letters(r.pick(pool)[lang]))
+    end)
+    local to_low = r.int(1, 2) == 1 -- the capital asked, the small one answered (else the other way)
+    local ans = {}
+    for i_, v in ipairs(a) do ans[i_] = to_low and { t = v, low = true } or { t = up(v) } end
+    return { q = L.same[(two and 2 or 0) + (to_low and 1 or 2)], board = 'purple',
+      show = { kind = 'text', t = to_low and up(c) or c }, ans = ans, right = k }
   elseif lv == 2 then -- the first letter of a picture (Polish: no cz, sz, rz, ch, dz words: one sound, two letters)
     if lang == 'pl' then
       while w.pl:find('^[cdrs][zh]') or w.pl:find('^d[żź]') or w.pl:find('^ch') do w = r.pick(pool) end
@@ -1236,7 +1258,7 @@ function M.round(a, g, lv, X)
   local function key(v) if type(v) ~= 'table' then return tostring(v) end local t = {} for k, x in pairs(v) do t[#t + 1] = tostring(k) .. '=' .. key(x) end table.sort(t) return '{' .. table.concat(t, ',') .. '}' end
   for t = 1, M.TASKS do
     local ok, task, k, fresh
-    if X then X.dealt = nil end
+    if X then X.dealt = {} end
     for _ = 1, 12 do
       ok, task = pcall(G[g], r, lv, X)
       if not ok then task = G.count(r, 1, X) end -- (a generator fault: the tests catch it, the band never stops)

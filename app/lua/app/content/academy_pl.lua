@@ -56,7 +56,7 @@ return {
   before_n = { 'JAKI DZIEŃ BYŁ %d DNI TEMU?', 'JAKI BYŁ %d MIESIĄCE TEMU?' },
   next = 'CO DALEJ?', where_shape = 'GDZIE JEST %s?', corners = 'ILE ROGÓW?', mirror = 'DOKOŃCZ JAK W LUSTRZE',
   shape = { 'KOŁO', 'KWADRAT', 'TRÓJKĄT', 'PROSTOKĄT', 'GWIAZDA', 'SERCE' },
-  same = 'ZNAJDŹ TAKĄ SAMĄ', first = 'NA JAKĄ LITERĘ?', syllables = 'ILE SYLAB?', count_letters = 'ILE LITER?',
+  same = { 'ZNAJDŹ MAŁĄ LITERĘ', 'ZNAJDŹ WIELKĄ LITERĘ', 'ZNAJDŹ TO SAMO MAŁYMI', 'ZNAJDŹ TO SAMO WIELKIMI' }, first = 'NA JAKĄ LITERĘ?', syllables = 'ILE SYLAB?', count_letters = 'ILE LITER?',
   rhyme = 'CO RYMUJE SIĘ Z: %s?', missing_letter = 'JAKIEJ LITERY BRAKUJE?', spelling = 'JAK SIĘ TO PISZE?',
   what_is = 'CO TO JEST?', find_it = 'ZNAJDŹ OBRAZEK', about = 'O CZYM TO ZDANIE?', is_it = 'CZY TO %s?', yes = 'TAK', no = 'NIE',
   odd_word = 'KTÓRE NIE PASUJE?',
